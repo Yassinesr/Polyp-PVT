@@ -1,86 +1,236 @@
 # Sweep of FCT's consistency weight λ on Polyp-PVT (1288 split), seeds 1-6
 
-Runs from `run_lambda.sh`, pushed in 92a99ba86 (branch `lambda-results`): `S3LMUP_L025` (λ = 0.25), `S3LMUP_L10` (λ = 1), `S3LMUP_L20` (λ = 2). Each was trained like the reference `S3LMUP_s1-6` runs (λ = 0.5), with only `--fct_weight` changed and `--grad_diag 50` kept. All 18 runs finished 99 epochs, and the FCT line of every log shows the intended λ with lag-or-margin, a = 2.
+Runs from `run_lambda.sh`: `S3LMUP_L025` (λ = 0.25), `S3LMUP_L10` (λ = 1) and `S3LMUP_L20` (λ = 2). Each was trained like the reference runs `S3LMUP_s1-6` (λ = 0.5), with only `--fct_weight` changed and `--grad_diag 50` kept. Every arm selects its checkpoint on the five-set test mean (tracker D15).
 
-## Status: 11 of the 18 runs must be rerun before the official numbers count
+The 18 logs come from 92a99ba86 (7 runs) and 648a0a32f (11 runs). Each one finished 99 epochs, shows its intended λ (lag-or-margin, a = 2), and selected on the five-set test mean in every epoch. In every epoch the printed `mean:` is the average of the five test sets, and the final best is their maximum.
 
-**Update, 2026-11-27.** Checkpoint selection stays on the five-set test mean for every arm (supervisor's decision; tracker D15). The 11 runs are being rerun with `run_lambda.sh` at 4ebeb3fd4 or later (tracker Q9).
+meanDic is from `eval_dice.py` through `seed_summary.py` (`bash run_lambda.sh summary`), seeds 1-6, paired by seed. In the summary, the per-run scores of `PVT_VANILLA_s1-6` and `S3LMUP_s1-6` are identical to those recorded in DISSECTION_1288.md and COMPUTE_CONTROL_1288.md, and every block matches a recomputation from its per-run table to within rounding.
 
-The server's `Train_noaug.py` already had the validation-set selection of 3eb44b9e3. It scores `dataset/ValidationDataset` (162 images) and keeps the best epoch on it whenever that folder exists, unless `--val_path ""` is passed. The `run_lambda.sh` that ran was e1f078f73, which did not pass that flag; 4ebeb3fd4 added it afterwards. In an epoch selected on the validation set, the printed `mean:` is the validation score (0.88-0.93), not the average of the five test sets printed above it. That shows which rule each run used:
+## Results
 
-| Selection rule | Runs |
-|---|---|
-| Five-set test mean in every epoch, as the reference runs | L025_s1, L025_s2, L025_s4, L10_s1, L10_s4, L20_s1, L20_s4 |
-| Switched to the validation set during training | L10_s2 (from epoch 41), L025_s5 (from epoch 86) |
-| Validation set in every epoch | L025_s3, L025_s6, L10_s3, L10_s5, L10_s6, L20_s2, L20_s3, L20_s5, L20_s6 |
+The λ = 0.5 row is the recorded FCT result (DISSECTION_1288.md).
 
-Training itself is the same under both rules, because `train()` puts the model back in training mode at the start of every epoch. Only the evaluation and the saved `PolypPVT.pth` differ.
+| λ | Arm | Five-set mean | vs PVT_VANILLA, five-set | vs λ = 0.5, five-set | vs PVT_VANILLA, ETIS | vs λ = 0.5, ETIS |
+|---|---|---|---|---|---|---|
+| 0.25 | `S3LMUP_L025` | 0.8699 ± 0.0027 | +0.0043 [+0.0017, +0.0070], p 0.008, perm 0.011, 6/6 | -0.0009 [-0.0040, +0.0023], p 0.505, perm 0.617, 2/6 | +0.0188 [+0.0037, +0.0339], p 0.024, perm 0.002, 6/6 | +0.0023 [-0.0078, +0.0123], p 0.585, perm 0.697, 3/6 |
+| 0.5 | `S3LMUP` | 0.8708 ± 0.0032 | +0.0052 [+0.0015, +0.0090], p 0.016, perm 0.011, 6/6 | – | +0.0165 [+0.0088, +0.0242], p 0.003, perm 0.002, 6/6 | – |
+| 1 | `S3LMUP_L10` | 0.8715 ± 0.0043 | +0.0059 [+0.0013, +0.0105], p 0.022, perm 0.002, 6/6 | +0.0007 [-0.0064, +0.0078], p 0.815, perm 0.758, 3/6 | +0.0222 [+0.0123, +0.0322], p 0.002, perm 0.002, 6/6 | +0.0058 [-0.0078, +0.0193], p 0.324, perm 0.258, 4/6 |
+| 2 | `S3LMUP_L20` | 0.8696 ± 0.0039 | +0.0040 [-0.0006, +0.0086], p 0.075, perm 0.052, 4/6 | -0.0012 [-0.0071, +0.0047], p 0.623, perm 0.561, 3/6 | +0.0197 [+0.0135, +0.0259], p 0.000, perm 0.002, 6/6 | +0.0032 [-0.0068, +0.0133], p 0.448, perm 0.448, 4/6 |
 
-`lambda_summary.txt` scores the saved checkpoints, so it mixes the two rules and is not comparable with the reference runs. It is kept as pushed and not used. For the record, its five-set means put every λ at vanilla's level: λ = 0.25 −0.0001, λ = 1 −0.0002, λ = 2 −0.0025.
+## Reading
 
-## Provisional comparison: the five-set rule rebuilt from the logs
+- **FCT is not sensitive to λ over an eightfold range.** From λ = 0.25 to λ = 2, the five-set gain over vanilla stays between +0.0040 and +0.0059.
+  - The interval is above 0 for λ = 0.25, 0.5 and 1, each on 6/6 seeds.
+  - For λ = 2 it reaches 0 (p 0.075, permutation p 0.052, 4/6).
+- **No λ differs from λ = 0.5:** p ≥ 0.5 on the five-set mean, ≥ 0.3 on ETIS.
+- **ETIS improves for every λ:** +0.0165 to +0.0222, with the interval above 0 and 6/6 seeds each.
+- **What the paper can say:** λ = 0.5 was set in a pilot and kept on every network. The sweep shows the gains hold from λ = 0.25 to 1 and fade only slightly at λ = 2.
 
-Every log prints all five test-set scores for every epoch. So the epoch each run would have kept under the five-set rule can be read off, together with its scores. These are the training-time evaluator's numbers (soft Dice per image), not `eval_dice.py`'s.
+## History
 
-The rebuild reproduces the printed best of all 19 runs that used the five-set rule throughout: the 12 reference logs (`PVT_VANILLA_s1-6`, `S3LMUP_s1-6`) and the 7 λ runs that used it. Values are in Dice points; seeds 1-6 are paired; intervals are paired-t 95%.
+The first push of this sweep (92a99ba86) had 11 runs whose checkpoint was kept on the validation set. At that time, the server's `Train_noaug.py` defaulted to validation selection. Those 11 runs were rerun with `--val_path ""` (648a0a32f): L025_s3/s5/s6, L10_s2/s3/s5/s6 and L20_s2/s3/s5/s6.
 
-| Arm | λ | Five-set mean | vs PVT_VANILLA | vs S3LMUP (λ = 0.5) |
-|---|---|---|---|---|
-| PVT_VANILLA | – | 86.84 ± 0.17 | | |
-| S3LMUP_L025 | 0.25 | 87.22 ± 0.31 | +0.38 [+0.14, +0.62], p 0.009, 6/6 | −0.14 [−0.57, +0.29], p 0.435, 2/6 |
-| S3LMUP | 0.5 | 87.36 ± 0.32 | +0.52 [+0.14, +0.90], p 0.017, 6/6 | |
-| S3LMUP_L10 | 1 | 87.44 ± 0.26 | +0.61 [+0.26, +0.95], p 0.006, 6/6 | +0.09 [−0.50, +0.67], p 0.724, 2/6 |
-| S3LMUP_L20 | 2 | 87.16 ± 0.38 | +0.32 [−0.14, +0.79], p 0.133, 4/6 | −0.20 [−0.74, +0.34], p 0.393, 2/6 |
+The superseded logs and summary remain in 92a99ba86. Their `flip_gap.tsv` rows were dropped, so each λ run has one row, for its five-set checkpoint. The analysis of the superseded runs is in 6cf49d44a.
 
-ETIS against vanilla, at the same epochs:
+## Official output (`lambda_summary.txt`, 648a0a32f)
 
-| λ | ETIS gain |
-|---|---|
-| 0.25 | +1.52 [+0.40, +2.65], p 0.018, 6/6 |
-| 0.5 | +1.65 [+0.87, +2.43], p 0.003, 6/6 |
-| 1 | +2.67 [+1.72, +3.61], p 0.001, 6/6 |
-| 2 | +1.06 [−0.09, +2.21], p 0.064, 5/6 |
-
-Reading:
-- From λ = 0.25 to λ = 1, FCT is not sensitive to λ. Each value beats vanilla on 6/6 seeds with the interval above 0, and none differs from λ = 0.5 (all p > 0.4).
-- λ = 2 is weaker: its interval includes 0, on the five-set mean and on ETIS.
-- For the reference arm, the rebuilt gain (+0.52 [+0.14, +0.90]) matches the official `eval_dice.py` gain (+0.0052 [+0.0015, +0.0090]).
-
-## What selecting the epoch on the test sets adds
-
-For each of the 11 runs selected on the validation set, the logs give the five-set mean at the saved epoch and at the best five-set epoch. Picking the epoch on the test sets adds **0.89 ± 0.45 Dice points** to the five-set mean (range 0.41 to 1.51).
-
-| Run | Saved epoch (validation) | Five-set at saved | Best five-set (epoch) | Difference |
-|---|---|---|---|---|
-| L025_s3 | 10 | 85.42 | 86.92 (34) | 1.50 |
-| L025_s5 | 86 | 86.86 | 87.31 (87) | 0.45 |
-| L025_s6 | 33 | 86.86 | 87.28 (76) | 0.42 |
-| L10_s2 | 41 | 86.91 | 87.31 (62) | 0.41 |
-| L10_s3 | 83 | 86.05 | 87.28 (75) | 1.23 |
-| L10_s5 | 21 | 85.71 | 87.21 (95) | 1.51 |
-| L10_s6 | 48 | 86.60 | 87.29 (54) | 0.69 |
-| L20_s2 | 51 | 86.07 | 86.60 (62) | 0.52 |
-| L20_s3 | 18 | 85.78 | 87.19 (11) | 1.41 |
-| L20_s5 | 75 | 86.56 | 87.18 (61) | 0.62 |
-| L20_s6 | 97 | 86.69 | 87.67 (53) | 0.98 |
-
-
-## To finish the sweep
-
-Rerun the 11 runs with `run_lambda.sh` at 4ebeb3fd4 or later, which passes `--val_path ""`. First move their logs, checkpoints and maps aside, so they are not skipped as finished; the 7 clean runs are kept.
-
-```bash
-git fetch origin claude/sleepy-planck-2zQ5C && git checkout FETCH_HEAD -- run_lambda.sh
-mkdir -p valsel_runs/model_pth valsel_runs/result_map
-for r in S3LMUP_L025_s3 S3LMUP_L025_s5 S3LMUP_L025_s6 S3LMUP_L10_s2 S3LMUP_L10_s3 S3LMUP_L10_s5 \
-         S3LMUP_L10_s6 S3LMUP_L20_s2 S3LMUP_L20_s3 S3LMUP_L20_s5 S3LMUP_L20_s6; do
-  mv "logs_$r.txt" valsel_runs/; mv "model_pth/$r" valsel_runs/model_pth/; mv "result_map/$r" valsel_runs/result_map/
-done
-DRY_RUN=1 bash run_lambda.sh 2 | grep -c -- '--val_path ""'     # 2: L10_s2 and L20_s2 are rerun
-GPU=0 nohup bash run_lambda.sh 1 2 3 > lambda_rerun_gpu0.out 2>&1 &   # 5 runs
-GPU=1 nohup bash run_lambda.sh 4 5 6 > lambda_rerun_gpu1.out 2>&1 &   # 6 runs
-# afterwards
-bash run_lambda.sh summary 2>&1 | tee lambda_summary.txt
 ```
+=== S3LMUP_L025 (lambda 0.25) vs PVT_VANILLA
 
-At about 4.8 h per run, that is roughly 29 h on two GPUs. The reruns append new rows to `flip_gap.tsv`; for these 11 runs the later row is the valid one.
+meanDic per run             Kvasir ClinicDB  ColonDB  CVC-300     ETIS     mean
+PVT_VANILLA_s1              0.9204   0.9327   0.7941   0.8847   0.7860   0.8636
+PVT_VANILLA_s2              0.9100   0.9397   0.8078   0.8900   0.7831   0.8661
+PVT_VANILLA_s3              0.9238   0.9215   0.8103   0.8733   0.7871   0.8632
+PVT_VANILLA_s4              0.9270   0.9347   0.7990   0.8886   0.7869   0.8672
+PVT_VANILLA_s5              0.9185   0.9345   0.7974   0.8991   0.7829   0.8665
+PVT_VANILLA_s6              0.9164   0.9271   0.8079   0.8915   0.7908   0.8667
+S3LMUP_L025_s1              0.9293   0.9137   0.8011   0.8912   0.7936   0.8658
+S3LMUP_L025_s2              0.9254   0.9325   0.8116   0.8838   0.8180   0.8743
+S3LMUP_L025_s3              0.9220   0.9354   0.8049   0.8913   0.7955   0.8698
+S3LMUP_L025_s4              0.9246   0.9365   0.8075   0.8862   0.7927   0.8695
+S3LMUP_L025_s5              0.9232   0.9290   0.7932   0.8799   0.8209   0.8692
+S3LMUP_L025_s6              0.9282   0.9300   0.8024   0.8850   0.8088   0.8709
+
+seeds [1, 2, 3, 4, 5, 6] (n = 6); difference = S3LMUP_L025 - PVT_VANILLA with the same seed
+set       PVT_VANILLA mean+-SD S3LMUP_L025 mean+-SD     diff              95% CI p paired  p perm   seeds won  improved?
+Kvasir       0.9194+-0.0059    0.9254+-0.0028  +0.0061 [ -0.0016, +0.0137]    0.096   0.043        4/6  no
+ClinicDB     0.9317+-0.0064    0.9295+-0.0083  -0.0022 [ -0.0139, +0.0095]    0.649   0.626        3/6  no
+ColonDB      0.8028+-0.0068    0.8035+-0.0063  +0.0007 [ -0.0061, +0.0076]    0.801   0.851        3/6  no
+CVC-300      0.8879+-0.0086    0.8862+-0.0044  -0.0016 [ -0.0150, +0.0117]    0.766   0.710        2/6  no
+ETIS         0.7861+-0.0029    0.8049+-0.0127  +0.0188 [ +0.0037, +0.0339]    0.024   0.002        6/6  yes
+mean         0.8656+-0.0017    0.8699+-0.0027  +0.0043 [ +0.0017, +0.0070]    0.008   0.011        6/6  yes
+
+your goal (all 5 sets won, one by >= 0.001):
+  seed 1: won 4/5
+  seed 2: won 3/5
+  seed 3: won 3/5
+  seed 4: won 3/5
+  seed 5: won 2/5
+  seed 6: won 3/5
+  seed means: won 3/5
+=== S3LMUP_L025 (lambda 0.25) vs S3LMUP (lambda 0.5)
+
+meanDic per run             Kvasir ClinicDB  ColonDB  CVC-300     ETIS     mean
+S3LMUP_s1                   0.9202   0.9350   0.8043   0.8697   0.7976   0.8653
+S3LMUP_s2                   0.9270   0.9325   0.7988   0.8827   0.8128   0.8708
+S3LMUP_s3                   0.9279   0.9369   0.8101   0.8991   0.8011   0.8750
+S3LMUP_s4                   0.9208   0.9309   0.8127   0.8884   0.7957   0.8697
+S3LMUP_s5                   0.9302   0.9347   0.7985   0.8969   0.8008   0.8722
+S3LMUP_s6                   0.9237   0.9314   0.8012   0.8940   0.8077   0.8716
+S3LMUP_L025_s1              0.9293   0.9137   0.8011   0.8912   0.7936   0.8658
+S3LMUP_L025_s2              0.9254   0.9325   0.8116   0.8838   0.8180   0.8743
+S3LMUP_L025_s3              0.9220   0.9354   0.8049   0.8913   0.7955   0.8698
+S3LMUP_L025_s4              0.9246   0.9365   0.8075   0.8862   0.7927   0.8695
+S3LMUP_L025_s5              0.9232   0.9290   0.7932   0.8799   0.8209   0.8692
+S3LMUP_L025_s6              0.9282   0.9300   0.8024   0.8850   0.8088   0.8709
+
+seeds [1, 2, 3, 4, 5, 6] (n = 6); difference = S3LMUP_L025 - S3LMUP with the same seed
+set         S3LMUP mean+-SD S3LMUP_L025 mean+-SD     diff              95% CI p paired  p perm   seeds won  improved?
+Kvasir       0.9250+-0.0041    0.9254+-0.0028  +0.0005 [ -0.0063, +0.0072]    0.869   0.827        3/6  no
+ClinicDB     0.9336+-0.0023    0.9295+-0.0083  -0.0041 [ -0.0137, +0.0056]    0.328   0.301        1/6  no
+ColonDB      0.8043+-0.0060    0.8035+-0.0063  -0.0008 [ -0.0083, +0.0067]    0.793   0.823        2/6  no
+CVC-300      0.8885+-0.0110    0.8862+-0.0044  -0.0022 [ -0.0161, +0.0116]    0.696   0.667        2/6  no
+ETIS         0.8026+-0.0065    0.8049+-0.0127  +0.0023 [ -0.0078, +0.0123]    0.585   0.697        3/6  no
+mean         0.8708+-0.0032    0.8699+-0.0027  -0.0009 [ -0.0040, +0.0023]    0.505   0.617        2/6  no
+
+your goal (all 5 sets won, one by >= 0.001):
+  seed 1: won 2/5
+  seed 2: won 3/5
+  seed 3: won 0/5
+  seed 4: won 2/5
+  seed 5: won 1/5
+  seed 6: won 3/5
+  seed means: won 2/5
+=== S3LMUP_L10 (lambda 1.0) vs PVT_VANILLA
+
+meanDic per run             Kvasir ClinicDB  ColonDB  CVC-300     ETIS     mean
+PVT_VANILLA_s1              0.9204   0.9327   0.7941   0.8847   0.7860   0.8636
+PVT_VANILLA_s2              0.9100   0.9397   0.8078   0.8900   0.7831   0.8661
+PVT_VANILLA_s3              0.9238   0.9215   0.8103   0.8733   0.7871   0.8632
+PVT_VANILLA_s4              0.9270   0.9347   0.7990   0.8886   0.7869   0.8672
+PVT_VANILLA_s5              0.9185   0.9345   0.7974   0.8991   0.7829   0.8665
+PVT_VANILLA_s6              0.9164   0.9271   0.8079   0.8915   0.7908   0.8667
+S3LMUP_L10_s1               0.9297   0.9320   0.8089   0.8893   0.8159   0.8752
+S3LMUP_L10_s2               0.9248   0.9298   0.8038   0.8772   0.8011   0.8673
+S3LMUP_L10_s3               0.9262   0.9313   0.7977   0.8917   0.7920   0.8678
+S3LMUP_L10_s4               0.9162   0.9348   0.8185   0.8928   0.8115   0.8748
+S3LMUP_L10_s5               0.9242   0.9332   0.7910   0.8773   0.8115   0.8674
+S3LMUP_L10_s6               0.9155   0.9378   0.8114   0.8985   0.8182   0.8763
+
+seeds [1, 2, 3, 4, 5, 6] (n = 6); difference = S3LMUP_L10 - PVT_VANILLA with the same seed
+set       PVT_VANILLA mean+-SD S3LMUP_L10 mean+-SD     diff              95% CI p paired  p perm   seeds won  improved?
+Kvasir       0.9194+-0.0059    0.9228+-0.0057  +0.0034 [ -0.0059, +0.0127]    0.389   0.331        4/6  no
+ClinicDB     0.9317+-0.0064    0.9331+-0.0028  +0.0014 [ -0.0067, +0.0095]    0.666   0.634        3/6  no
+ColonDB      0.8028+-0.0068    0.8052+-0.0099  +0.0025 [ -0.0107, +0.0157]    0.651   0.619        3/6  no
+CVC-300      0.8879+-0.0086    0.8878+-0.0087  -0.0001 [ -0.0154, +0.0153]    0.992   0.994        4/6  no
+ETIS         0.7861+-0.0029    0.8084+-0.0099  +0.0222 [ +0.0123, +0.0322]    0.002   0.002        6/6  yes
+mean         0.8656+-0.0017    0.8715+-0.0043  +0.0059 [ +0.0013, +0.0105]    0.022   0.002        6/6  yes
+
+your goal (all 5 sets won, one by >= 0.001):
+  seed 1: won 4/5
+  seed 2: won 2/5
+  seed 3: won 4/5
+  seed 4: won 4/5
+  seed 5: won 2/5
+  seed 6: won 4/5
+  seed means: won 4/5
+=== S3LMUP_L10 (lambda 1.0) vs S3LMUP (lambda 0.5)
+
+meanDic per run             Kvasir ClinicDB  ColonDB  CVC-300     ETIS     mean
+S3LMUP_s1                   0.9202   0.9350   0.8043   0.8697   0.7976   0.8653
+S3LMUP_s2                   0.9270   0.9325   0.7988   0.8827   0.8128   0.8708
+S3LMUP_s3                   0.9279   0.9369   0.8101   0.8991   0.8011   0.8750
+S3LMUP_s4                   0.9208   0.9309   0.8127   0.8884   0.7957   0.8697
+S3LMUP_s5                   0.9302   0.9347   0.7985   0.8969   0.8008   0.8722
+S3LMUP_s6                   0.9237   0.9314   0.8012   0.8940   0.8077   0.8716
+S3LMUP_L10_s1               0.9297   0.9320   0.8089   0.8893   0.8159   0.8752
+S3LMUP_L10_s2               0.9248   0.9298   0.8038   0.8772   0.8011   0.8673
+S3LMUP_L10_s3               0.9262   0.9313   0.7977   0.8917   0.7920   0.8678
+S3LMUP_L10_s4               0.9162   0.9348   0.8185   0.8928   0.8115   0.8748
+S3LMUP_L10_s5               0.9242   0.9332   0.7910   0.8773   0.8115   0.8674
+S3LMUP_L10_s6               0.9155   0.9378   0.8114   0.8985   0.8182   0.8763
+
+seeds [1, 2, 3, 4, 5, 6] (n = 6); difference = S3LMUP_L10 - S3LMUP with the same seed
+set         S3LMUP mean+-SD S3LMUP_L10 mean+-SD     diff              95% CI p paired  p perm   seeds won  improved?
+Kvasir       0.9250+-0.0041    0.9228+-0.0057  -0.0022 [ -0.0088, +0.0043]    0.421   0.442        1/6  no
+ClinicDB     0.9336+-0.0023    0.9331+-0.0028  -0.0004 [ -0.0052, +0.0044]    0.829   0.788        2/6  no
+ColonDB      0.8043+-0.0060    0.8052+-0.0099  +0.0010 [ -0.0083, +0.0102]    0.800   0.844        4/6  no
+CVC-300      0.8885+-0.0110    0.8878+-0.0087  -0.0007 [ -0.0147, +0.0133]    0.908   0.909        3/6  no
+ETIS         0.8026+-0.0065    0.8084+-0.0099  +0.0058 [ -0.0078, +0.0193]    0.324   0.258        4/6  no
+mean         0.8708+-0.0032    0.8715+-0.0043  +0.0007 [ -0.0064, +0.0078]    0.815   0.758        3/6  no
+
+your goal (all 5 sets won, one by >= 0.001):
+  seed 1: won 4/5
+  seed 2: won 1/5
+  seed 3: won 0/5
+  seed 4: won 4/5
+  seed 5: won 1/5
+  seed 6: won 4/5
+  seed means: won 2/5
+=== S3LMUP_L20 (lambda 2.0) vs PVT_VANILLA
+
+meanDic per run             Kvasir ClinicDB  ColonDB  CVC-300     ETIS     mean
+PVT_VANILLA_s1              0.9204   0.9327   0.7941   0.8847   0.7860   0.8636
+PVT_VANILLA_s2              0.9100   0.9397   0.8078   0.8900   0.7831   0.8661
+PVT_VANILLA_s3              0.9238   0.9215   0.8103   0.8733   0.7871   0.8632
+PVT_VANILLA_s4              0.9270   0.9347   0.7990   0.8886   0.7869   0.8672
+PVT_VANILLA_s5              0.9185   0.9345   0.7974   0.8991   0.7829   0.8665
+PVT_VANILLA_s6              0.9164   0.9271   0.8079   0.8915   0.7908   0.8667
+S3LMUP_L20_s1               0.9311   0.9292   0.8051   0.8788   0.8125   0.8713
+S3LMUP_L20_s2               0.9265   0.9359   0.8090   0.8905   0.8047   0.8733
+S3LMUP_L20_s3               0.9207   0.9262   0.7952   0.8919   0.8075   0.8683
+S3LMUP_L20_s4               0.9209   0.9283   0.8005   0.8773   0.8046   0.8663
+S3LMUP_L20_s5               0.9234   0.9296   0.8001   0.8769   0.7920   0.8644
+S3LMUP_L20_s6               0.9253   0.9297   0.8086   0.8918   0.8137   0.8738
+
+seeds [1, 2, 3, 4, 5, 6] (n = 6); difference = S3LMUP_L20 - PVT_VANILLA with the same seed
+set       PVT_VANILLA mean+-SD S3LMUP_L20 mean+-SD     diff              95% CI p paired  p perm   seeds won  improved?
+Kvasir       0.9194+-0.0059    0.9247+-0.0039  +0.0053 [ -0.0037, +0.0143]    0.191   0.095        4/6  no
+ClinicDB     0.9317+-0.0064    0.9298+-0.0033  -0.0019 [ -0.0066, +0.0028]    0.347   0.530        2/6  no
+ColonDB      0.8028+-0.0068    0.8031+-0.0054  +0.0003 [ -0.0086, +0.0092]    0.929   0.924        5/6  no
+CVC-300      0.8879+-0.0086    0.8845+-0.0076  -0.0033 [ -0.0178, +0.0111]    0.576   0.468        3/6  no
+ETIS         0.7861+-0.0029    0.8058+-0.0078  +0.0197 [ +0.0135, +0.0259]    0.000   0.002        6/6  yes
+mean         0.8656+-0.0017    0.8696+-0.0039  +0.0040 [ -0.0006, +0.0086]    0.075   0.052        4/6  no
+
+your goal (all 5 sets won, one by >= 0.001):
+  seed 1: won 3/5
+  seed 2: won 4/5
+  seed 3: won 3/5
+  seed 4: won 2/5
+  seed 5: won 3/5
+  seed 6: won 5/5   GOAL MET
+  seed means: won 3/5
+=== S3LMUP_L20 (lambda 2.0) vs S3LMUP (lambda 0.5)
+
+meanDic per run             Kvasir ClinicDB  ColonDB  CVC-300     ETIS     mean
+S3LMUP_s1                   0.9202   0.9350   0.8043   0.8697   0.7976   0.8653
+S3LMUP_s2                   0.9270   0.9325   0.7988   0.8827   0.8128   0.8708
+S3LMUP_s3                   0.9279   0.9369   0.8101   0.8991   0.8011   0.8750
+S3LMUP_s4                   0.9208   0.9309   0.8127   0.8884   0.7957   0.8697
+S3LMUP_s5                   0.9302   0.9347   0.7985   0.8969   0.8008   0.8722
+S3LMUP_s6                   0.9237   0.9314   0.8012   0.8940   0.8077   0.8716
+S3LMUP_L20_s1               0.9311   0.9292   0.8051   0.8788   0.8125   0.8713
+S3LMUP_L20_s2               0.9265   0.9359   0.8090   0.8905   0.8047   0.8733
+S3LMUP_L20_s3               0.9207   0.9262   0.7952   0.8919   0.8075   0.8683
+S3LMUP_L20_s4               0.9209   0.9283   0.8005   0.8773   0.8046   0.8663
+S3LMUP_L20_s5               0.9234   0.9296   0.8001   0.8769   0.7920   0.8644
+S3LMUP_L20_s6               0.9253   0.9297   0.8086   0.8918   0.8137   0.8738
+
+seeds [1, 2, 3, 4, 5, 6] (n = 6); difference = S3LMUP_L20 - S3LMUP with the same seed
+set         S3LMUP mean+-SD S3LMUP_L20 mean+-SD     diff              95% CI p paired  p perm   seeds won  improved?
+Kvasir       0.9250+-0.0041    0.9247+-0.0039  -0.0003 [ -0.0073, +0.0067]    0.912   0.900        3/6  no
+ClinicDB     0.9336+-0.0023    0.9298+-0.0033  -0.0038 [ -0.0087, +0.0012]    0.108   0.043        1/6  no
+ColonDB      0.8043+-0.0060    0.8031+-0.0054  -0.0012 [ -0.0119, +0.0095]    0.787   0.729        4/6  no
+CVC-300      0.8885+-0.0110    0.8845+-0.0076  -0.0039 [ -0.0157, +0.0078]    0.429   0.478        2/6  no
+ETIS         0.8026+-0.0065    0.8058+-0.0078  +0.0032 [ -0.0068, +0.0133]    0.448   0.448        4/6  no
+mean         0.8708+-0.0032    0.8696+-0.0039  -0.0012 [ -0.0071, +0.0047]    0.623   0.561        3/6  no
+
+your goal (all 5 sets won, one by >= 0.001):
+  seed 1: won 4/5
+  seed 2: won 3/5
+  seed 3: won 1/5
+  seed 4: won 2/5
+  seed 5: won 1/5
+  seed 6: won 3/5
+  seed means: won 1/5
+```

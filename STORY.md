@@ -205,6 +205,7 @@ Code and run names: layers 1 and 2 are `--fct_weit 5 --fct_up 1` (S3RELUP); with
 | More than flip augmentation | Vanilla trained three times as long with rotation-and-flip augmentation (`--orientation_aug 1`, PVT_VANILLA_3X_FLIP): five-set −0.11 [−0.39, +0.17] over vanilla; it gains on ETIS (+1.75) and loses on ColonDB (−0.98). FCT beats it on the five-set mean by +0.63 [+0.11, +1.15], 5 of 6 seeds; ETIS level (−0.10 [−1.12, +0.91]) | Have (rotation and flips; the flip-only control is the views alone, S3) |
 | More than extra training | Vanilla trained three times as long: +0.00 [−0.48, +0.48] over vanilla. FCT beats it by +0.52 [+0.08, +0.96], ETIS +2.13 [+0.90, +3.35] | Have |
 | Nothing to tune | Five-set gain +0.33 to +0.52 for a = 0.5, 1, 1.5, 2 and without the add-on. PolypGen +0.81 to +1.00 for the four values of a, every interval above 0 | Have |
+| Not sensitive to the consistency weight λ | λ = 0.25, 0.5, 1, 2 (six seeds each): five-set gain +0.40 to +0.59 over vanilla, interval above 0 for λ = 0.25 to 1 (λ = 2: +0.40, p 0.075); no λ differs from 0.5; ETIS +1.65 to +2.22, 6/6 for every λ (results/LAMBDA_SWEEP_1288.md) | Have |
 | No test-time cost; training costs 3.6× (Polyp-PVT), 3.3× (PraNet-V2) | Timing from the logs | Have |
 
 **What Dice cannot say yet.** On Polyp-PVT, six seeds do not separate the layers:
