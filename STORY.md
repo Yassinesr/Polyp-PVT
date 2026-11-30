@@ -221,6 +221,11 @@ Code and run names: layers 1 and 2 are `--fct_weit 5 --fct_up 1` (S3RELUP); with
   rotation-and-flip baseline is lower still, 7.1%, so a low flip gap is not specific to FCT.
   (The six-seed rows for the views alone are back in flip_gap.tsv since 9b2678e29.)
 
+**Planned test (30 Nov).** PraNet-V2 gains three times as much from FCT as Polyp-PVT (+1.68) and has the larger flip gap
+(15.6% against 12.5%), so it is where the consistency has most to correct. `run_pranetv2_views.sh` trains PraNet-V2 with
+the flipped views alone (PRANETV2_S3, λ = 0), seeds 1-6. If FCT minus views alone has its five-set interval above 0
+there, the paper claims that the consistency adds Dice (on PraNet-V2). The result is reported either way.
+
 So the story claims the Dice gains for FCT as a whole. For the label's direction it claims the
 design and its effect on the gradient. The paper should say this in one sentence; a reviewer
 who finds it unaided will read it as overclaiming.
