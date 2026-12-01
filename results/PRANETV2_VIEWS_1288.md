@@ -42,9 +42,12 @@ meanDic from `eval_dice.py` through `seed_summary.py`, seeds 1-6, paired by seed
   - FCT minus views alone: +0.17 points [−0.54, +0.87], with FCT lower on only 1/6 seeds.
   - On Polyp-PVT, FCT minus views alone is −0.33 points, not significant (tracker, Analyses A4).
 - **The gain is no steadier with the consistency.** On Polyp-PVT, adding the label-directed consistency to the views (S3RELUP, without lag-or-margin) narrowed the interval over vanilla from [−0.01, +0.74] to [+0.10, +0.57] points. On PraNet-V2, FCT's interval over vanilla, [+0.69, +2.67] points, is wider than the views alone's, [+0.86, +2.14]. PraNet-V2 has no S3RELUP run.
-- **The flip-augmentation result belongs to the views.** On Polyp-PVT the views alone also beat the rotation-and-flip baseline: +0.0047 [+0.0010, +0.0085], 5/6 seeds (tracker, Results_5sets R33). That figure is recomputed from the per-run scores; no seed_summary output exists for it yet, and the baseline's logs are not checked yet (FLIP_BASELINE_1288.md). FCT beats the same baseline by +0.0063 [+0.0011, +0.0115] (FLIP_BASELINE_1288.md).
+- **The flip-augmentation result belongs to the views.** On Polyp-PVT the views alone also beat the rotation-and-flip baseline: +0.0048 [+0.0010, +0.0085], p 0.022, permutation p 0.013, 5/6 seeds (`s3_vs_flip3x_summary.txt`, 718079723; tracker, Results_5sets R33). FCT beats the same baseline by +0.0063 [+0.0011, +0.0115]. Both comparisons rest on the baseline's runs, whose logs are not checked yet (FLIP_BASELINE_1288.md).
 - **What is left for the consistency term.** On both networks it changes neither Dice nor the flip gap measurably beyond the views. Its evidence is the gradient agreement (tracker, Analyses A5).
-- **PolypGen comes next, as a secondary read.** `run_polypgen.sh` scores these runs on the six PolypGen centres. That result is reported whatever it shows, and it cannot overturn the five-set result.
+- **PolypGen, the secondary read (1 Dec), agrees.** It was to be reported whatever it showed and could not overturn the five-set result.
+  - FCT minus views alone, pooled over the six centres: +0.0021 [−0.0068, +0.0109], p 0.575, permutation p 0.524, 3/6 seeds. No centre's interval excludes 0.
+  - Views alone minus vanilla, pooled: +0.0215 [+0.0055, +0.0375], p 0.018, permutation p 0.009, 6/6 seeds, with intervals above 0 on C1, C3 and C6. That is about 90% of FCT's pooled gain of +0.0236 (POLYPGEN_1288.md).
+  - All six maps runs finished every centre, and the vanilla and FCT per-run scores are identical to those in `polypgen_pranetv2_summary.txt`.
 
 ## Official output (`pranetv2_views_summary.txt`, 75f4f4727)
 
@@ -115,4 +118,76 @@ your goal (all 5 sets won, one by >= 0.001):
   seed 5: won 2/5
   seed 6: won 1/5
   seed means: won 4/5
+```
+
+## PolypGen output (`pranetv2_views_polypgen_summary.txt`, 718079723)
+
+The file opens with the progress lines and warnings of the six `Test_maps.py` runs; every centre of every run ends with "Finish!". The `seed_summary.py` part follows verbatim.
+
+```
+meanDic per run              PG-C1    PG-C2    PG-C3    PG-C4    PG-C5    PG-C6   pooled
+PRANETV2_VANILLA_s1         0.7777   0.7850   0.8672   0.5539   0.5905   0.7727   0.7572
+PRANETV2_VANILLA_s2         0.8090   0.8128   0.8786   0.6302   0.6199   0.8041   0.7858
+PRANETV2_VANILLA_s3         0.7820   0.7445   0.8551   0.5197   0.5980   0.7622   0.7432
+PRANETV2_VANILLA_s4         0.7864   0.7967   0.8716   0.5673   0.5739   0.7830   0.7620
+PRANETV2_VANILLA_s5         0.7966   0.7680   0.8616   0.6063   0.5896   0.7775   0.7610
+PRANETV2_VANILLA_s6         0.7892   0.7770   0.8723   0.5879   0.5657   0.7891   0.7602
+PRANETV2_S3_s1              0.8189   0.8007   0.8897   0.6194   0.6072   0.7981   0.7855
+PRANETV2_S3_s2              0.8292   0.8035   0.8844   0.6210   0.6018   0.8237   0.7870
+PRANETV2_S3_s3              0.8278   0.8148   0.8769   0.6044   0.6303   0.8185   0.7886
+PRANETV2_S3_s4              0.8359   0.7997   0.8827   0.5879   0.6194   0.8292   0.7864
+PRANETV2_S3_s5              0.8203   0.7790   0.8669   0.5809   0.6149   0.7992   0.7714
+PRANETV2_S3_s6              0.8201   0.7880   0.8784   0.6192   0.5908   0.8388   0.7796
+
+seeds [1, 2, 3, 4, 5, 6] (n = 6); difference = PRANETV2_S3 - PRANETV2_VANILLA with the same seed
+set       PRANETV2_VANILLA mean+-SD PRANETV2_S3 mean+-SD     diff              95% CI p paired  p perm   seeds won  improved?
+PG-C1        0.7902+-0.0112    0.8253+-0.0067  +0.0352 [ +0.0225, +0.0479]    0.001   0.002        6/6  yes
+PG-C2        0.7807+-0.0236    0.7976+-0.0125  +0.0169 [ -0.0120, +0.0459]    0.193   0.152        5/6  no
+PG-C3        0.8678+-0.0084    0.8798+-0.0078  +0.0121 [ +0.0037, +0.0205]    0.014   0.037        6/6  yes
+PG-C4        0.5775+-0.0393    0.6055+-0.0175  +0.0279 [ -0.0164, +0.0723]    0.166   0.134        4/6  no
+PG-C5        0.5896+-0.0190    0.6107+-0.0139  +0.0211 [ -0.0014, +0.0437]    0.061   0.058        5/6  no
+PG-C6        0.7814+-0.0144    0.8179+-0.0164  +0.0365 [ +0.0197, +0.0533]    0.003   0.006        6/6  yes
+pooled       0.7616+-0.0137    0.7831+-0.0065  +0.0215 [ +0.0055, +0.0375]    0.018   0.009        6/6  yes
+
+your goal (all 6 sets won, one by >= 0.001):
+  seed 1: won 6/6   GOAL MET
+  seed 2: won 3/6
+  seed 3: won 6/6   GOAL MET
+  seed 4: won 6/6   GOAL MET
+  seed 5: won 5/6
+  seed 6: won 6/6   GOAL MET
+  seed means: won 6/6   GOAL MET
+
+meanDic per run              PG-C1    PG-C2    PG-C3    PG-C4    PG-C5    PG-C6   pooled
+PRANETV2_S3_s1              0.8189   0.8007   0.8897   0.6194   0.6072   0.7981   0.7855
+PRANETV2_S3_s2              0.8292   0.8035   0.8844   0.6210   0.6018   0.8237   0.7870
+PRANETV2_S3_s3              0.8278   0.8148   0.8769   0.6044   0.6303   0.8185   0.7886
+PRANETV2_S3_s4              0.8359   0.7997   0.8827   0.5879   0.6194   0.8292   0.7864
+PRANETV2_S3_s5              0.8203   0.7790   0.8669   0.5809   0.6149   0.7992   0.7714
+PRANETV2_S3_s6              0.8201   0.7880   0.8784   0.6192   0.5908   0.8388   0.7796
+PRANETV2_S3LMUP_s1          0.8153   0.8165   0.8875   0.6073   0.6219   0.8298   0.7899
+PRANETV2_S3LMUP_s2          0.8291   0.7953   0.8737   0.6172   0.6379   0.8183   0.7865
+PRANETV2_S3LMUP_s3          0.8122   0.8098   0.8784   0.5806   0.6131   0.8195   0.7805
+PRANETV2_S3LMUP_s4          0.8409   0.7918   0.8818   0.5841   0.6318   0.8221   0.7865
+PRANETV2_S3LMUP_s5          0.8350   0.8120   0.8810   0.6141   0.6056   0.8240   0.7885
+PRANETV2_S3LMUP_s6          0.8114   0.7932   0.8661   0.6215   0.6313   0.8008   0.7790
+
+seeds [1, 2, 3, 4, 5, 6] (n = 6); difference = PRANETV2_S3LMUP - PRANETV2_S3 with the same seed
+set       PRANETV2_S3 mean+-SD PRANETV2_S3LMUP mean+-SD     diff              95% CI p paired  p perm   seeds won  improved?
+PG-C1        0.8253+-0.0067    0.8240+-0.0127  -0.0013 [ -0.0125, +0.0098]    0.769   0.814        2/6  no
+PG-C2        0.7976+-0.0125    0.8031+-0.0109  +0.0055 [ -0.0117, +0.0227]    0.447   0.429        3/6  no
+PG-C3        0.8798+-0.0078    0.8781+-0.0074  -0.0018 [ -0.0118, +0.0083]    0.669   0.690        2/6  no
+PG-C4        0.6055+-0.0175    0.6041+-0.0175  -0.0014 [ -0.0215, +0.0188]    0.869   0.857        2/6  no
+PG-C5        0.6107+-0.0139    0.6236+-0.0124  +0.0129 [ -0.0116, +0.0373]    0.234   0.123        4/6  no
+PG-C6        0.8179+-0.0164    0.8191+-0.0098  +0.0012 [ -0.0251, +0.0275]    0.914   0.868        3/6  no
+pooled       0.7831+-0.0065    0.7851+-0.0044  +0.0021 [ -0.0068, +0.0109]    0.575   0.524        3/6  no
+
+your goal (all 6 sets won, one by >= 0.001):
+  seed 1: won 3/6
+  seed 2: won 1/6
+  seed 3: won 2/6
+  seed 4: won 2/6
+  seed 5: won 5/6
+  seed 6: won 3/6
+  seed means: won 3/6
 ```
