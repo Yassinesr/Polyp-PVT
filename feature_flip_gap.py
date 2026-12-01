@@ -44,14 +44,35 @@ Pre-specified reading (fixed on 1 Dec 2026, before any measurement)
     removed, and whether the output-level consistency moved the features at all.
   This check says whether there is room for a pull. It cannot say whether a pull raises Dice.
 
+Origin check and position probe (rules fixed on 1 Dec 2026, 13:40 UTC, before either was
+measured; from the council of 1 Dec)
+  * --imagenet also measures the network as built, with its untouched ImageNet backbone and no
+    checkpoint loaded, as arm IMAGENET. ImageNet training flips images horizontally but never
+    vertically, so part of the asymmetry may be inherited rather than learned from polyp data.
+  * Kill rule. Non-remappable excess = map gap - map floor. On Polyp-PVT at stage 3, for each
+    flip, inherited share = excess(IMAGENET) / excess(views alone, mean over seeds). The feature
+    pull is CANCELLED if the inherited share is >= 0.8 for both flips; if it is >= 0.8 for one
+    flip only, the pull is built for the other flip alone. PraNet-V2 (secondary) uses the same
+    rule at stage 3 for the vertical flip only (its horizontal flip had no room).
+  * Position probe (stages 2 and 3). A linear probe, fitted on half the images and scored on the
+    other half, predicts each cell's signed position along the flipped axis (-1 at one edge,
+    +1 at the other) from (a) the upright features, (b) the flip residual F(x) - T^-1 F(T x),
+    (c) the null copy's residual. A position mechanism may be claimed later only if, on the
+    views-alone runs at stage 3 (mean over seeds), the residual's R^2 is >= 0.25 and >= 2 x the
+    null copy's, for the flip(s) that are pulled.
+
 Usage (on the GPU machine, from the polyp-pvt folder; one network per call):
   python feature_flip_gap.py --out feature_flip_gap.tsv 2>&1 | tee feature_flip_gap_pvt.txt
   python feature_flip_gap.py --host pranetv2 --host_root ../PraNet-V2/binary_seg \\
       --out feature_flip_gap.tsv 2>&1 | tee feature_flip_gap_pranetv2.txt
+  python feature_flip_gap.py --imagenet --out feature_origin.tsv 2>&1 | tee feature_origin_pvt.txt
+  python feature_flip_gap.py --host pranetv2 --host_root ../PraNet-V2/binary_seg --imagenet \\
+      --out feature_origin.tsv 2>&1 | tee feature_origin_pranetv2.txt
   python feature_flip_gap.py --selftest          # CPU checks of the measurement itself
 
-Defaults: the vanilla, views-alone and FCT arms of the chosen host, seeds 1-6, 200 training
-images drawn once with a fixed seed (the same images for every checkpoint), size 352.
+Defaults: the vanilla, views-alone and FCT arms of the chosen host (with --imagenet: the
+views-alone arm only), seeds 1-6, 200 training images drawn once with a fixed seed (the same
+images for every checkpoint), size 352.
 """
 import argparse
 import copy
@@ -74,6 +95,9 @@ CANDIDATES = (2, 3)                   # pre-specified candidate stages (1-based)
 ARMS = {'polyppvt': ['PVT_VANILLA', 'S3', 'S3LMUP'],
         'pranetv2': ['PRANETV2_VANILLA', 'PRANETV2_S3', 'PRANETV2_S3LMUP']}
 VIEWS = {'polyppvt': 'S3', 'pranetv2': 'PRANETV2_S3'}
+KILL_STAGE, KILL_SHARE = 3, 0.8       # pre-specified origin rule (see the header)
+KILL_FLIPS = {'polyppvt': ('h', 'v'), 'pranetv2': ('v',)}
+PROBE_R2, PROBE_X = 0.25, 2.0         # pre-specified position rule (see the header)
 MEAN, STD = [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]
 
 
@@ -210,6 +234,55 @@ class MapFit:
         return rss / tss if tss > 0 else float('nan')
 
 
+class ProbeFit:
+    """Sufficient statistics for a linear probe y ~ x w + b on two folds of images, where y is a
+    cell's signed position along the flipped axis (-1 at one edge, +1 at the other)."""
+
+    def __init__(self):
+        self.s = [None, None]
+
+    def add(self, X, a, dim, folds):
+        """X: maps (N, C, H, W) already cropped like A in _crop; `a` gives the full axis length."""
+        L = a.shape[dim]
+        pos = (2 * torch.arange(BORDER, L - BORDER, device=X.device, dtype=torch.float64) - (L - 1)) / (L - 1)
+        shape = (1, 1, -1) if dim == 3 else (1, -1, 1)
+        y_map = pos.view(shape).expand(X.shape[0], X.shape[2], X.shape[3])
+        f_map = folds.view(-1, 1, 1).expand_as(y_map)
+        c = X.shape[1]
+        Xr = X.permute(0, 2, 3, 1).reshape(-1, c).double()
+        y, fr = y_map.reshape(-1), f_map.reshape(-1)
+        for k in (0, 1):
+            m = fr == k
+            if not bool(m.any()):
+                continue
+            Xk, yk = Xr[m], y[m]
+            new = [Xk.shape[0], Xk.sum(0), yk.sum(), (yk * yk).sum(), Xk.T @ Xk, Xk.T @ yk]
+            self.s[k] = new if self.s[k] is None else [u + v for u, v in zip(self.s[k], new)]
+
+    def r2(self):
+        """1 - SSE / TSS on each fold with the probe fitted on the other fold; pooled over folds."""
+        if None in self.s:
+            return float('nan')
+        sse = tss = 0.0
+        for fit, ev in ((0, 1), (1, 0)):
+            n, sx, sy, _, xx, xy = self.s[fit]
+            if n < 10 * xx.shape[0]:
+                print('!! position probe fitted on {} cells for {} channels: too few, use more --n_images'.format(
+                    n, xx.shape[0]))
+            m, c = sx / n, sy / n
+            cxx = xx - n * torch.outer(m, m)
+            lam = 1e-3 * torch.diagonal(cxx).mean().clamp(min=1e-12)     # light ridge: stable with few images
+            w = torch.linalg.solve(cxx + lam * torch.eye(cxx.shape[0], dtype=cxx.dtype, device=cxx.device),
+                                   xy - n * m * c)
+            n2, sx2, sy2, syy2, xx2, xy2 = self.s[ev]
+            a = syy2 - 2 * c * sy2 + n2 * c * c                       # sum (y - c)^2
+            b = xy2 - m * sy2 - c * sx2 + n2 * c * m                  # sum (y - c)(x - m)
+            q = xx2 - torch.outer(m, sx2) - torch.outer(sx2, m) + n2 * torch.outer(m, m)
+            sse += max((a - 2 * (b @ w) + w @ (q @ w)).item(), 0.0)
+            tss += (syy2 - sy2 * sy2 / n2).item()
+        return 1.0 - sse / tss if tss > 0 else float('nan')
+
+
 @torch.no_grad()
 def measure(model, names, images, batch, device, map_stages=CANDIDATES):
     """Per flip and stage, at the null copy's best alignment: the gaps of the model and of its null
@@ -232,7 +305,7 @@ def measure(model, names, images, batch, device, map_stages=CANDIDATES):
                     for a in ALIGNS:
                         pre[(f, s + 1, a)] = pre.get((f, s + 1, a), 0.0) + compare(nu[s], nfb[s], d, a)[0].sum().item()
         align = {(f, s): min(ALIGNS, key=lambda a: pre[(f, s, a)]) for (f, s, _) in pre}
-        sums, fits, shapes, count = {}, {}, None, 0
+        sums, fits, probes, shapes, count = {}, {}, {}, None, 0
         for i in range(0, len(images), batch):
             x = torch.stack(images[i:i + batch]).to(device)
             folds = torch.arange(i, i + x.shape[0], device=device) % 2
@@ -250,6 +323,11 @@ def measure(model, names, images, batch, device, map_stages=CANDIDATES):
                             acc[1] += rg.sum().item()
                         if s + 1 in map_stages:
                             fits.setdefault((f, s + 1, which), MapFit()).add(a, b, d, align[(f, s + 1)], folds)
+                            A, B = _crop(a, b, d, align[(f, s + 1)])
+                            key = 'res' if which == 'model' else 'nres'
+                            probes.setdefault((f, s + 1, key), ProbeFit()).add(A - B, a, d, folds)
+                            if which == 'model':
+                                probes.setdefault((f, s + 1, 'feat'), ProbeFit()).add(A, a, d, folds)
             count += x.shape[0]
     finally:
         for t in [tap] + list(ntap.values()):
@@ -267,9 +345,12 @@ def measure(model, names, images, batch, device, map_stages=CANDIDATES):
             n = [v / count for v in sums[(f, s, sh, 'null')]]
             mg = fits[(f, s, 'model')].gap() if (f, s, 'model') in fits else float('nan')
             ng = fits[(f, s, 'null')].gap() if (f, s, 'null') in fits else float('nan')
+            pr = {k: probes[(f, s, k)].r2() if (f, s, k) in probes else float('nan')
+                  for k in ('feat', 'res', 'nres')}
             rows.append(dict(flip=f, stage=s, align=sh, channels=shapes[s - 1][0],
                              cells='{}x{}'.format(*shapes[s - 1][1:]), gap=m[0], floor=n[0],
-                             map_gap=mg, map_floor=ng, rel_gap=m[1], rel_floor=n[1]))
+                             map_gap=mg, map_floor=ng, rel_gap=m[1], rel_floor=n[1],
+                             probe_feat=pr['feat'], probe_res=pr['res'], probe_null=pr['nres']))
     return rows, shapes
 
 
@@ -301,12 +382,13 @@ def _ratio(a, b):
 
 
 def summarize(table, host_name, views_arm, arms):
-    """table: {arm: rows of every seed}. Prints the per-arm table and the pre-specified reading."""
+    """table: {arm: rows of every seed}. Prints the tables and the pre-specified readings."""
     print('\nFEATURE FLIP GAP, mean (sd) over seeds; ratio = gap / floor (null copy, same alignment)')
     print('{:<17s} {:<4s} {:<5s} {:>5s}  {:<15s} {:<15s} {:>6s}  {:<15s} {:<15s} {:>6s}'.format(
         'arm', 'flip', 'stage', 'align', 'gap', 'floor', 'ratio', 'map gap', 'map floor', 'ratio'))
     agg = {}
-    for arm in arms:
+    order = (['IMAGENET'] if 'IMAGENET' in table else []) + [a for a in arms if a != 'IMAGENET']
+    for arm in order:
         rows = table.get(arm, [])
         for f, _ in FLIPS:
             for s in sorted({r['stage'] for r in rows}):
@@ -315,10 +397,23 @@ def summarize(table, host_name, views_arm, arms):
                 fl, fls = _ms([r['floor'] for r in rs])
                 mg, mgs = _ms([r['map_gap'] for r in rs])
                 mf, mfs = _ms([r['map_floor'] for r in rs])
-                agg[(arm, f, s)] = (g, fl, mg, mf, len(rs))
+                agg[(arm, f, s)] = dict(gap=g, floor=fl, map=mg, map_floor=mf, n=len(rs),
+                                        pf=_ms([r['probe_feat'] for r in rs])[0],
+                                        pres=_ms([r['probe_res'] for r in rs])[0],
+                                        pnull=_ms([r['probe_null'] for r in rs])[0])
                 print('{:<17s} {:<4s} {:<5d} {:>5s}  {:<15s} {:<15s} {:>6.2f}  {:<15s} {:<15s} {:>6.2f}'.format(
                     arm, f, s, ','.join('%+d' % a for a in sorted({r['align'] for r in rs})),
                     gs, fls, _ratio(g, fl), mgs, mfs, _ratio(mg, mf)))
+    print('\nPOSITION PROBE, cross-validated R^2 of a cell\'s signed position along the flipped axis, '
+          'mean over seeds')
+    print('{:<17s} {:<4s} {:<5s} {:>9s} {:>9s} {:>9s}'.format('arm', 'flip', 'stage', 'features', 'residual', 'null res'))
+    for arm in order:
+        for f, _ in FLIPS:
+            for s in CANDIDATES:
+                if (arm, f, s) in agg:
+                    a = agg[(arm, f, s)]
+                    print('{:<17s} {:<4s} {:<5d} {:>9.3f} {:>9.3f} {:>9.3f}'.format(arm, f, s, a['pf'], a['pres'], a['pnull']))
+
     print('\nREADING (pre-specified: views-alone arm {}, stages {}, room if gap/floor >= {:g} and '
           'map gap/floor >= {:g})'.format(views_arm, ' and '.join(map(str, CANDIDATES)), RATIO, RATIO))
     if not any(k[0] == views_arm for k in agg):
@@ -329,14 +424,14 @@ def summarize(table, host_name, views_arm, arms):
         for f, _ in FLIPS:
             if (views_arm, f, s) not in agg:
                 continue
-            g, fl, mg, mf, n = agg[(views_arm, f, s)]
-            r, rm = _ratio(g, fl), _ratio(mg, mf)
+            a = agg[(views_arm, f, s)]
+            r, rm = _ratio(a['gap'], a['floor']), _ratio(a['map'], a['map_floor'])
             room = r >= RATIO and rm >= RATIO
             why = 'ROOM' if room else ('a channel map explains it' if r >= RATIO else 'at the grid floor')
-            ctx = ['{} {:.4f}'.format(arm, agg[(arm, f, s)][0]) for arm in arms
+            ctx = ['{} {:.4f}'.format(arm, agg[(arm, f, s)]['gap']) for arm in order
                    if arm != views_arm and (arm, f, s) in agg]
             print('  stage {} flip {}: gap/floor {:.2f}, map gap/floor {:.2f} (n = {}) -> {}   [gap of {}]'.format(
-                s, f, r, rm, n, why, '; '.join(ctx) or 'no other arms'))
+                s, f, r, rm, a['n'], why, '; '.join(ctx) or 'no other arms'))
             if room and (best is None or r > best[0]):
                 best = (r, s, f)
     if best is None:
@@ -346,6 +441,41 @@ def summarize(table, host_name, views_arm, arms):
         print('VERDICT {}: GO. Most room at stage {}, flip {} (gap/floor {:.2f}). There is room for '
               'a pull; whether a pull raises Dice is the training test\'s question.'.format(
                   host_name, best[1], best[2], best[0]))
+
+    flips = KILL_FLIPS.get(host_name, ('h', 'v'))
+    print('\nPOSITION READING (pre-specified: views-alone arm, stage {}, signed position claimed only if '
+          'residual R^2 >= {:g} and >= {:g} x the null copy\'s)'.format(KILL_STAGE, PROBE_R2, PROBE_X))
+    for f in flips:
+        a = agg.get((views_arm, f, KILL_STAGE))
+        if a is not None:
+            ok = a['pres'] >= PROBE_R2 and a['pres'] >= PROBE_X * a['pnull']
+            print('  flip {}: residual R^2 {:.3f}, null copy {:.3f}, features {:.3f} -> {}'.format(
+                f, a['pres'], a['pnull'], a['pf'], 'signed position in the asymmetry' if ok else 'no position claim'))
+
+    if any(k[0] == 'IMAGENET' for k in agg):
+        print('\nORIGIN (pre-specified kill rule: stage {}, flips {}; inherited share = excess of the '
+              'ImageNet backbone / excess of {}, excess = map gap - map floor; cancel if >= {:g})'.format(
+                  KILL_STAGE, ' and '.join(flips), views_arm, KILL_SHARE))
+        keep = []
+        for s in CANDIDATES:
+            for f, _ in FLIPS:
+                a, b = agg.get(('IMAGENET', f, s)), agg.get((views_arm, f, s))
+                if a is None or b is None:
+                    continue
+                ex_in, ex_v = a['map'] - a['map_floor'], b['map'] - b['map_floor']
+                share = ex_in / ex_v if ex_v > 0 else float('inf')
+                rule = s == KILL_STAGE and f in flips
+                verdict = ('inherited' if share >= KILL_SHARE else 'learned in training') if rule else 'context'
+                print('  stage {} flip {}: excess ImageNet {:.4f}, views alone {:.4f}; inherited share {:.2f} -> {}'
+                      .format(s, f, ex_in, ex_v, share, verdict))
+                if rule and share < KILL_SHARE:
+                    keep.append(f)
+        if not keep:
+            print('ORIGIN VERDICT {}: CANCEL the feature pull: the asymmetry it would remove is mostly '
+                  'inherited from ImageNet pretraining.'.format(host_name))
+        else:
+            print('ORIGIN VERDICT {}: BUILD the feature pull for flip{} {}.'.format(
+                host_name, 's' if len(keep) > 1 else '', ' and '.join(keep)))
 
 
 # ---------------------------------------------------------------- self-test (CPU)
@@ -448,7 +578,28 @@ def selftest():
         check('PVT-v2 symmetric, flip {}: model = null copy'.format(f),
               all(abs(r['gap'] - r['floor']) < 1e-6 for r in r352 if r['flip'] == f))
 
-    # 5. the unsymmetrized weights: real gaps above the grid floor
+    # 5. the position probe: an explicit x-coordinate channel is found in the h residual and in the
+    #    features, but not in the v residual; a symmetric net's residual carries no position
+    class CoordCat(nn.Module):
+        def forward(self, x):
+            n, _, h, w_ = x.shape
+            xs = torch.linspace(-1, 1, w_, device=x.device).view(1, 1, 1, w_).expand(n, 1, h, w_)
+            return torch.cat([x, xs], 1)
+
+    coord = symmetrized(symmetrized(Toy(nn.Conv2d(3, 8, 3, 1, 1)).eval(), 3), 2)
+    coord.layer2, coord.layer3, coord.layer4 = CoordCat(), nn.Identity(), nn.Identity()
+    rows, _ = measure(coord, stage_modules(coord, 'toy'), small, 2, 'cpu', map_stages=(2,))
+    rh = [r for r in rows if r['flip'] == 'h' and r['stage'] == 2][0]
+    rv = [r for r in rows if r['flip'] == 'v' and r['stage'] == 2][0]
+    check('position probe: x coordinate found in the h residual and features, not in the v residual',
+          rh['probe_res'] > 0.99 and rh['probe_feat'] > 0.99 and rv['probe_res'] < 0.1,
+          'h res {:.3f} feat {:.3f} | v res {:.3f}'.format(rh['probe_res'], rh['probe_feat'], rv['probe_res']))
+    rows, _ = measure(toy, stage_modules(toy, 'toy'), small, 2, 'cpu', map_stages=(2, 3))
+    pr = [r['probe_res'] for r in rows if r['stage'] in (2, 3)]
+    check('position probe: no signed position in the residual of a symmetric net', all(p < 0.1 for p in pr),
+          ' '.join('%.3f' % p for p in pr))
+
+    # 6. the unsymmetrized weights: real gaps above the grid floor
     rows, _ = measure(w, names, imgs352, 2, 'cpu')
     check('PVT-v2, kernels as they are: gap above its floor at every stage and flip',
           all(r['gap'] > r['floor'] for r in rows),
@@ -474,6 +625,8 @@ if __name__ == '__main__':
     parser.add_argument('--stages', nargs='+', default=None, help='module names of the stages (default: found)')
     parser.add_argument('--device', type=str, default='cuda' if torch.cuda.is_available() else 'cpu')
     parser.add_argument('--out', type=str, default='', help='TSV file; rows are appended')
+    parser.add_argument('--imagenet', action='store_true',
+                        help='also measure the network as built (untouched ImageNet backbone), as arm IMAGENET')
     parser.add_argument('--selftest', action='store_true')
     opt = parser.parse_args()
 
@@ -483,47 +636,58 @@ if __name__ == '__main__':
     from hosts import get_host
     from Test_maps import resolve_checkpoint
     host = get_host(opt.host, opt.host_root)
-    arms = opt.arms or ARMS.get(opt.host)
     views_arm = opt.views_arm or VIEWS.get(opt.host)
-    if not arms:
-        sys.exit('pass --arms for host ' + opt.host)
+    arms = opt.arms or ([views_arm] if opt.imagenet else ARMS.get(opt.host))
+    if not arms or None in arms:
+        sys.exit('pass --arms (and --views_arm) for host ' + opt.host)
+    header = ('host\trun\tarm\tseed\tflip\tstage\tchannels\tcells\talign\tgap\tfloor\tmap_gap\t'
+              'map_floor\trel_gap\trel_floor\tprobe_feat\tprobe_res\tprobe_null\tn_images\tsize')
+    if opt.out and os.path.isfile(opt.out):
+        with open(opt.out) as fh:
+            if fh.readline().rstrip('\n') != header:
+                sys.exit('{} has other columns (an older version of this script); pass a new --out'.format(opt.out))
     images, files = load_images(opt.images, opt.n_images, opt.size)
-    print('== host {} | {} images from {} at {} | arms {} | seeds {} | device {}'.format(
-        opt.host, len(images), opt.images, opt.size, ' '.join(arms), ' '.join(map(str, opt.seeds)), opt.device))
+    print('== host {} | {} images from {} at {} | arms {}{} | seeds {} | device {}'.format(
+        opt.host, len(images), opt.images, opt.size, 'IMAGENET ' if opt.imagenet else '', ' '.join(arms),
+        ' '.join(map(str, opt.seeds)), opt.device))
 
+    jobs = [('IMAGENET', 0)] if opt.imagenet else []
+    jobs += [(arm, seed) for arm in arms for seed in opt.seeds]
     table, lines = {}, []
-    for arm in arms:
-        for seed in opt.seeds:
+    for arm, seed in jobs:
+        model = host.build()
+        if arm == 'IMAGENET':                      # as built: ImageNet backbone, no checkpoint
+            run, ck = 'IMAGENET', 'no checkpoint: the ImageNet backbone as built'
+        else:
             run = '{}_s{}'.format(arm, seed)
             d = os.path.join(opt.model_root, run)
             if not os.path.isdir(d):
                 print('!! {}: no {} -- skipped'.format(run, d))
                 continue
             ck = resolve_checkpoint(d)
-            model = host.build()
             model.load_state_dict(torch.load(ck, map_location='cpu'))
-            model.to(opt.device).eval()
-            names = opt.stages or stage_modules(model, opt.host)
-            rows, _ = measure(model, names, images, opt.batch, opt.device)
-            table.setdefault(arm, []).extend(rows)
-            print('-- {} ({}) stages {}'.format(run, ck, ', '.join(names)))
-            for r in rows:
-                print('   {} stage {} {:>4d}ch {:<7s} align {:+d}  gap {:.4f} floor {:.4f}  '
-                      'map {:.4f}/{:.4f}  rel {:.4f}/{:.4f}'.format(
-                          r['flip'], r['stage'], r['channels'], r['cells'], r['align'], r['gap'], r['floor'],
-                          r['map_gap'], r['map_floor'], r['rel_gap'], r['rel_floor']))
-                lines.append('\t'.join(str(v) for v in [
-                    opt.host, run, arm, seed, r['flip'], r['stage'], r['channels'], r['cells'], r['align'],
-                    '%.5f' % r['gap'], '%.5f' % r['floor'], '%.5f' % r['map_gap'], '%.5f' % r['map_floor'],
-                    '%.5f' % r['rel_gap'], '%.5f' % r['rel_floor'], len(images), opt.size]))
-            del model
-            if opt.device.startswith('cuda'):
-                torch.cuda.empty_cache()
+        model.to(opt.device).eval()
+        names = opt.stages or stage_modules(model, opt.host)
+        rows, _ = measure(model, names, images, opt.batch, opt.device)
+        table.setdefault(arm, []).extend(rows)
+        print('-- {} ({}) stages {}'.format(run, ck, ', '.join(names)))
+        for r in rows:
+            print('   {} stage {} {:>4d}ch {:<7s} align {:+d}  gap {:.4f} floor {:.4f}  map {:.4f}/{:.4f}  '
+                  'rel {:.4f}/{:.4f}  probe R2 feat {:.3f} res {:.3f} null {:.3f}'.format(
+                      r['flip'], r['stage'], r['channels'], r['cells'], r['align'], r['gap'], r['floor'],
+                      r['map_gap'], r['map_floor'], r['rel_gap'], r['rel_floor'],
+                      r['probe_feat'], r['probe_res'], r['probe_null']))
+            lines.append('\t'.join(str(v) for v in [
+                opt.host, run, arm, seed, r['flip'], r['stage'], r['channels'], r['cells'], r['align'],
+                '%.5f' % r['gap'], '%.5f' % r['floor'], '%.5f' % r['map_gap'], '%.5f' % r['map_floor'],
+                '%.5f' % r['rel_gap'], '%.5f' % r['rel_floor'], '%.5f' % r['probe_feat'],
+                '%.5f' % r['probe_res'], '%.5f' % r['probe_null'], len(images), opt.size]))
+        del model
+        if opt.device.startswith('cuda'):
+            torch.cuda.empty_cache()
 
     summarize(table, opt.host, views_arm, arms)
     if opt.out and lines:
-        header = ('host\trun\tarm\tseed\tflip\tstage\tchannels\tcells\talign\tgap\tfloor\tmap_gap\t'
-                  'map_floor\trel_gap\trel_floor\tn_images\tsize')
         new = not os.path.isfile(opt.out)
         with open(opt.out, 'a') as fh:
             fh.write(('' if not new else header + '\n') + '\n'.join(lines) + '\n')
