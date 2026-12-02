@@ -208,6 +208,7 @@ Code and run names: layers 1 and 2 are `--fct_weit 5 --fct_up 1` (S3RELUP); with
 | Nothing to tune | Five-set gain +0.33 to +0.52 for a = 0.5, 1, 1.5, 2 and without the add-on. PolypGen +0.81 to +1.00 for the four values of a, every interval above 0 | Have |
 | Not sensitive to the consistency weight λ | λ = 0.25, 0.5, 1, 2 (six seeds each): five-set gain +0.40 to +0.59 over vanilla, interval above 0 for λ = 0.25 to 1 (λ = 2: +0.40, p 0.075); no λ differs from 0.5; ETIS +1.65 to +2.22, 6/6 for every λ (results/LAMBDA_SWEEP_1288.md) | Have |
 | No test-time cost; training costs 3.6× (Polyp-PVT), 3.3× (PraNet-V2) | Timing from the logs | Have |
+| Flip consistency forms after the middle stages; their asymmetry is inherited from ImageNet | Feature checks of 1-2 Dec (results/FEATURE_FLIP_GAP_1288.md, FEATURE_ORIGIN_1288.md): from vanilla to views alone the stage 2-3 mismatch falls only 2-19% while the output flip gap falls by about a third; the untouched ImageNet backbones already carry 71-114% of the views-alone mismatch that no channel map explains | Have (analysis). A feature-level flip pull was cancelled by the rule fixed beforehand (D17) |
 
 **What Dice cannot say yet.** On Polyp-PVT, six seeds do not separate the layers (the PraNet-V2 notes are marked):
 
