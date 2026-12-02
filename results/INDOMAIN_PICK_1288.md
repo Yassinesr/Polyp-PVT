@@ -39,8 +39,8 @@
   - Polyp-PVT, last 10 epochs: −0.63 [−1.74, +0.48], 2/6.
   - Both are near zero under the other two rules.
   - Not planned, and in opposite directions on the two networks, so this is exploratory only and no claim is made. One possible reading: PraNet-V2's views-alone runs lose more in their late epochs (their oracle epochs fall at 3–15 of 29), and the consistency keeps the late epochs better. Picking the peak would hide that.
-- **PolypGen remains the clean evidence.** It was never used for picking (scored on the oracle checkpoints): FCT +0.86 [+0.37, +1.34] on Polyp-PVT and +2.36 [+1.00, +3.71] on PraNet-V2.
-- **For the paper:** on Polyp-PVT, unseen-centre claims should rest on PolypGen, not on ColonDB, CVC-300 and ETIS under the oracle rule. On PraNet-V2 they hold under every rule.
+- **PolypGen was never used for picking, but it is not entirely free of it.** It was scored on the oracle checkpoints, which were picked on a five-set mean that includes ColonDB, CVC-300 and ETIS, three unseen-centre sets; such a pick can carry over to other unseen centres. On those checkpoints FCT gains +0.86 [+0.37, +1.34] on Polyp-PVT and +2.36 [+1.00, +3.71] on PraNet-V2. Checkpoints picked on Kvasir + ClinicDB (`--save_indomain 1`, from 2 Dec) are the clean ones.
+- **For the paper:** on Polyp-PVT, the unseen-set gains on ColonDB, CVC-300 and ETIS do not survive an in-domain pick, so they should not be claimed from the oracle rule. PolypGen gives the stronger evidence, with the caveat above. On PraNet-V2 the unseen-set gain holds without any pick (last 10 epochs); with the in-domain pick it is similar in size but not significant.
 
 ## Full output (`results/indomain_pick.txt`)
 
