@@ -1,5 +1,7 @@
 # FCT story: flipped views, consistency the label directs, lag-or-margin as an add-on
 
+> **3 Dec 2026, read first.** The flips-only control on PraNet-V2 matches FCT: FCT − random flips at the same compute is −0.03 [−1.04, +0.99], and random flips − vanilla is +2.44 [+1.31, +3.56] over the last 10 evaluations (results/FLIP_CONTROL_1288.md). Every claim below that credits FCT, the views or the consistency over flip augmentation does not hold on PraNet-V2, and on Polyp-PVT the unseen-set gains depend on test-set picking (results/INDOMAIN_PICK_1288.md). This story is to be revised, which is your decision with your supervisor.
+
 Version of 13 November 2026. **Status: confirmed by you on 13 November**, on the condition
 that is now built in: the paper focuses on the flipped views and the consistency between
 them, and lag-or-margin is an add-on (tracker: Decisions D12). The method and every result are
