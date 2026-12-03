@@ -130,5 +130,53 @@ g_plain = [p.grad.clone() for p in model.parameters()]
 check('all upright: equals the mean supervised loss of the three passes', rel(g_ctrl, g_plain) < 1e-5,
       'rel %.1e' % rel(g_ctrl, g_plain))
 
+# 7. Eight orientations: each code is the exact symmetry it names, all eight differ, and the
+#    flips coincide with the three-orientation codes (4 = left-right, 6 = upside-down).
+x1, _ = batch(1, 9)
+ref = {0: x1, 1: torch.rot90(x1, 1, (-2, -1)), 2: torch.rot90(x1, 2, (-2, -1)), 3: torch.rot90(x1, 3, (-2, -1)),
+       4: x1.flip(-1), 5: torch.rot90(x1.flip(-1), 1, (-2, -1)), 6: torch.rot90(x1.flip(-1), 2, (-2, -1)),
+       7: torch.rot90(x1.flip(-1), 3, (-2, -1))}
+outs = {c: T._orient8_each(x1, torch.tensor([c])) for c in range(8)}
+check('_orient8_each: every code is its symmetry', all(torch.equal(outs[c], ref[c]) for c in range(8)))
+check('_orient8_each: the eight orientations all differ',
+      all(not torch.equal(outs[a], outs[b]) for a in range(8) for b in range(a + 1, 8)))
+check('_orient8_each: 4 is left-right and 6 upside-down, as codes 1 and 2 of _flip_each',
+      torch.equal(outs[4], T._flip_each(x1, torch.tensor([1]))) and torch.equal(outs[6], T._flip_each(x1, torch.tensor([2]))))
+xm = torch.stack([x1[0]] * 8)
+check('_orient8_each: a mixed batch orients each sample by its own code',
+      torch.equal(T._orient8_each(xm, torch.arange(8)), torch.cat([ref[c] for c in range(8)])))
+
+# 8. Standard cost (--flip_passes 1) with eight orientations: gradients match a direct computation.
+opt1 = argparse.Namespace(batchsize=B, amp=0, flip_passes=1, orientations=8)
+
+
+def ref8_grads(model, x, y, gen_seed):
+    model.zero_grad()
+    g = torch.Generator().manual_seed(gen_seed)
+    o = torch.randint(0, 8, (x.shape[0],), generator=g)
+    xo = torch.cat([T._orient8_each(x[i:i + 1], o[i:i + 1]) for i in range(len(o))])
+    yo = torch.cat([T._orient8_each(y[i:i + 1], o[i:i + 1]) for i in range(len(o))])
+    l = T.HOST.sup_loss(T.HOST.heads(model(xo)), yo)
+    l.backward()
+    return [p.grad.clone() for p in model.parameters()], float(l)
+
+
+model.zero_grad()
+x, y = batch(B, 12)
+st1 = {'flip_gen': torch.Generator().manual_seed(21)}
+s0 = torch.get_rng_state()
+l_step = float(T._flip_control_step(model, x, y, [], opt1, st1, lambda t, retain=False: t.backward(retain_graph=retain)))
+g_step = [p.grad.clone() for p in model.parameters()]
+g_ref, l_ref = ref8_grads(model, x, y, 21)
+check('one pass, eight orientations: gradients match the direct computation', rel(g_step, g_ref) < 1e-5,
+      'rel %.1e' % rel(g_step, g_ref))
+check('one pass: weight 1, logged loss equals the batch loss', abs(l_step - l_ref) < 1e-5, '%.5f vs %.5f' % (l_step, l_ref))
+check('one pass: {} images, eight counters'.format(B), len(st1['flip_counts']) == 8 and sum(st1['flip_counts']) == B,
+      str(st1['flip_counts']))
+check('eight orientations: global RNG untouched', torch.equal(s0, torch.get_rng_state()))
+draws8 = torch.randint(0, 8, (80000,), generator=torch.Generator().manual_seed(5))
+share8 = [float((draws8 == k).float().mean()) for k in range(8)]
+check('eight orientations uniform', all(abs(s - 1 / 8) < 0.006 for s in share8), ' '.join('%.3f' % s for s in share8))
+
 print('TEST_FLIP_CONTROL', 'PASSED' if ok else 'FAILED')
 sys.exit(0 if ok else 1)

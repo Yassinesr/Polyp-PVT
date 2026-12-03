@@ -559,6 +559,25 @@ def _flip_each(t, o):
     return torch.where(h, t.flip(-1), torch.where(v, t.flip(-2), t))
 
 
+def _orient8_each(t, o):
+    """Orient each sample of a square (N, C, H, W) batch by one of the 8 exact symmetries of the
+    square: o = 4 f + k means a left-right flip if f = 1, then k quarter turns (torch.rot90 over
+    H, W). o = 0 upright, 2 a half turn, 4 left-right, 6 upside-down (left-right, then a half
+    turn); 1, 3, 5, 7 are the quarter turns, with and without the flip. No interpolation."""
+    out = t.clone()
+    for code in range(8):
+        idx = (o == code).nonzero(as_tuple=True)[0]
+        if idx.numel() == 0:
+            continue
+        x = t[idx]
+        if code >= 4:
+            x = x.flip(-1)
+        if code % 4:
+            x = torch.rot90(x, code % 4, dims=(-2, -1))
+        out[idx] = x
+    return out
+
+
 def _flip_control_step(model, images, gts, extra, opt, state, _bw):
     """The flips-only control of the three supervised views (--flip_control 1).
 
@@ -572,22 +591,29 @@ def _flip_control_step(model, images, gts, extra, opt, state, _bw):
     shows three batches, each in a random orientation. Orientations come from their own
     generator (state['flip_gen']), so the global RNG -- data order, depth masks -- is untouched.
     Returns the mean supervised loss over the passes, for the log.
+
+    With --flip_passes 1 the loader serves one ordinary batch, run as one pass: standard flip
+    augmentation at the stock cost per step. With --orientations 8 each image takes one of the
+    eight exact symmetries of the square (_orient8_each) instead of the views' three.
     """
     b = opt.batchsize
+    passes = getattr(opt, 'flip_passes', 3)
+    n_or = getattr(opt, 'orientations', 3)
+    orient = _flip_each if n_or == 3 else _orient8_each
     gen = state['flip_gen']
     total = 0.0
     for s in range(0, images.shape[0], b):
         x, y = images[s:s + b], gts[s:s + b]
-        o = torch.randint(0, 3, (x.shape[0],), generator=gen).to(x.device)
-        x, y = _flip_each(x, o), _flip_each(y, o)
-        ex = [_flip_each(e[s:s + b], o) for e in extra]
+        o = torch.randint(0, n_or, (x.shape[0],), generator=gen).to(x.device)
+        x, y = orient(x, o), orient(y, o)
+        ex = [orient(e[s:s + b], o) for e in extra]
         with autocast(enabled=bool(opt.amp)):
             loss = HOST.sup_loss(HOST.heads(model(x)), y, *ex)
-        w = x.shape[0] / (3.0 * b)
+        w = x.shape[0] / (float(passes) * b)
         _bw(w * loss)                          # frees this pass's graph NOW
         total += float(loss.detach()) * w
-        state['flip_counts'] = state.get('flip_counts', [0, 0, 0])
-        for k in range(3):
+        state['flip_counts'] = state.get('flip_counts', [0] * n_or)
+        for k in range(n_or):
             state['flip_counts'][k] += int((o == k).sum())
     return torch.tensor(total)
 
@@ -967,6 +993,14 @@ if __name__ == '__main__':
                              'and steps per optimizer step as the views; give it 3x their epochs '
                              '(and --eval_every 3) to match their steps and evaluations. Needs '
                              '--fct 0 and --orientation_aug 0')
+    parser.add_argument('--flip_passes', type=int, default=3,
+                        help='--flip_control: passes of --batchsize different images per optimizer '
+                             'step; the loader serves this many x --batchsize. 3 = the views\' '
+                             'compute per step; 1 = standard augmentation, one ordinary batch per step')
+    parser.add_argument('--orientations', type=int, default=3, choices=[3, 8],
+                        help='--flip_control: 3 = upright, left-right, upside-down (the views\' '
+                             'three); 8 = the eight exact symmetries of the square (flips and '
+                             'quarter turns, no interpolation)')
     parser.add_argument('--save_indomain', type=int, default=0,
                         help='1 = also keep the epoch best on Kvasir + CVC-ClinicDB '
                              '(PolypPVT_indomain.pth; PolypPVT_ema_indomain.pth with --ema)')
@@ -995,6 +1029,10 @@ if __name__ == '__main__':
               'labels reach the otherwise unsupervised flipped views.')
     if opt.flip_control and (opt.fct or opt.orientation_aug or opt.accum > 1):
         parser.error('--flip_control 1 needs --fct 0, --orientation_aug 0 and --accum 1')
+    if opt.flip_passes < 1:
+        parser.error('--flip_passes must be >= 1')
+    if (opt.flip_passes != 3 or opt.orientations != 3) and not opt.flip_control:
+        parser.error('--flip_passes and --orientations apply to --flip_control 1 only')
 
     logging.basicConfig(filename='train_log_noaug.log',
                         format='[%(asctime)s-%(filename)s-%(levelname)s:%(message)s]',
@@ -1055,7 +1093,7 @@ if __name__ == '__main__':
         _aug = 'True' if opt.orientation_aug else False
         # --flip_control: three passes of different images per optimizer step
         train_loader = get_loader(image_root, gt_root,
-                                  batchsize=opt.batchsize * (3 if opt.flip_control else 1),
+                                  batchsize=opt.batchsize * (opt.flip_passes if opt.flip_control else 1),
                                   trainsize=opt.trainsize, augmentation=_aug)
 
     print('#' * 20, 'Start Training (no orientation augmentation)', '#' * 20)
@@ -1146,9 +1184,11 @@ if __name__ == '__main__':
         print('  FCT: off')
 
     if opt.flip_control:
-        print('  FLIPS-ONLY CONTROL: per optimizer step, three passes of {} different images (the loader '
-              'serves {}), each turned at random to upright / left-right / upside-down, each pass '
-              'weighted 1/3'.format(opt.batchsize, 3 * opt.batchsize))
+        print('  FLIPS-ONLY CONTROL: per optimizer step, {} pass(es) of {} different images (the loader '
+              'serves {}), each turned at random to {}, each pass weighted 1/{}'.format(
+                  opt.flip_passes, opt.batchsize, opt.flip_passes * opt.batchsize,
+                  'upright / left-right / upside-down' if opt.orientations == 3 else
+                  'one of the 8 exact symmetries of the square (flips and quarter turns)', opt.flip_passes))
     print('  weight EMA: {}'.format(opt.ema if opt.ema > 0 else 'off'))
     if opt.eval_every > 1:
         print('  evaluation every {} epochs'.format(opt.eval_every))
@@ -1172,8 +1212,11 @@ if __name__ == '__main__':
             adjust_lr(optimizer, opt.lr, epoch, 0.1, lr_decay_epoch)
         train(train_loader, model, optimizer, epoch, opt, state)
     if opt.flip_control:
-        c = state.get('flip_counts', [0, 0, 0])
-        print('  flips-only control, orientations drawn: upright {}, left-right {}, upside-down {}'.format(*c))
+        c = state.get('flip_counts', [0] * opt.orientations)
+        if opt.orientations == 3:
+            print('  flips-only control, orientations drawn: upright {}, left-right {}, upside-down {}'.format(*c))
+        else:
+            print('  flips-only control, orientations drawn (codes 0-7, 4 f + k): {}'.format(' '.join(map(str, c))))
     # run_seeds.sh looks for this line to tell a finished run from an interrupted one.
     print('=== training finished: {} epochs, best five-set mean {:.4f}'.format(
         opt.epoch - 1, state['best']))
