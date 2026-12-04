@@ -16,8 +16,19 @@
 #               cost. Below 0: they cost Dice. Otherwise: no difference shown at six seeds.
 #    Secondary  reported whatever they show: the unseen mean (ColonDB, CVC-300, ETIS) under the
 #               same rule; the epoch picked on Kvasir + ClinicDB; the last evaluation; the best
-#               five-set epoch ("oracle", official eval_dice); the flip gap. Not tests: the views
-#               alone (S3) and FCT (S3LMUP) against PVT_FLIP1. PolypGen only with your go-ahead.
+#               five-set epoch ("oracle", official eval_dice); the flip gap. Not a test: the views
+#               alone (S3) against PVT_FLIP1. PolypGen only with your go-ahead.
+#
+#  ADDED 4 Dec 2026, after the six runs were launched and before any of them had finished or been
+#  scored (no PVT_FLIP1 score seen):
+#    FCT test   FCT (S3LMUP, the existing six runs) - PVT_FLIP1, five-set mean, averaged over the
+#               last 10 evaluations, seeds 1-6 paired, 95% t interval. Interval above 0: FCT beats
+#               plain flips on Polyp-PVT. Below 0: plain flips beat FCT. Otherwise: no difference
+#               shown at six seeds.
+#               Secondary, reported whatever they show: the unseen mean under the same rule; the
+#               epoch picked on Kvasir + ClinicDB; the last evaluation; the oracle (official eval_dice).
+#    Rule       a network gets an FCT claim only if its own pre-registered FCT test is above 0. Every
+#               test is reported, including PraNet-V2's (FCT - random flips -0.03 [-1.04, +0.99]).
 #
 #  Each run: Train_noaug.py -> model_pth/<run>/ and logs_<run>.txt; Test_maps.py on PolypPVT.pth ->
 #  result_map/<run>/; flip_gap.py -> one row in flip_gap.tsv.
@@ -44,12 +55,15 @@ if [ "${1:-}" = summary ]; then
   echo "=== PRIMARY: plain flips (PVT_FLIP1) minus vanilla (PVT_VANILLA), and the secondary rules"
   python indomain_pick.py --compare PVT_FLIP1 PVT_VANILLA --n_ep 99
   echo
-  echo "=== Not tests: views alone (S3) minus plain flips, FCT (S3LMUP) minus plain flips"
-  python indomain_pick.py --compare S3 PVT_FLIP1 --n_ep 99
+  echo "=== FCT TEST (added 4 Dec, before any PVT_FLIP1 score): FCT (S3LMUP) minus plain flips"
   python indomain_pick.py --compare S3LMUP PVT_FLIP1 --n_ep 99
   echo
-  echo "=== Oracle checkpoints, official eval_dice: plain flips vs vanilla"
+  echo "=== Not a test: views alone (S3) minus plain flips"
+  python indomain_pick.py --compare S3 PVT_FLIP1 --n_ep 99
+  echo
+  echo "=== Oracle checkpoints, official eval_dice: plain flips vs vanilla, then FCT vs plain flips"
   python seed_summary.py --seeds 1 2 3 4 5 6 --arms PVT_VANILLA PVT_FLIP1
+  python seed_summary.py --seeds 1 2 3 4 5 6 --arms PVT_FLIP1 S3LMUP
   exit 0
 fi
 SEEDS="${*:-1 2 3 4 5 6}"
