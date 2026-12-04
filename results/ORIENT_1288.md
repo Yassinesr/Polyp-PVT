@@ -54,6 +54,9 @@ ROT8 − vanilla: last 10 evaluations +3.45 [+2.11, +4.80], 6/6; unseen +4.75 [+
 ## Reading
 
 - **Standard flip augmentation, at the vanilla cost per step, gives PraNet-V2 its whole gain:** +3.01 over the last 10 evaluations (6/6) and +4.40 on the unseen sets. Three times the compute per step adds nothing shown.
+  - **Much of this gap is vanilla's decline late in training** under the constant learning rate. From its best epoch to its last 10 evaluations, vanilla's logged five-set mean falls 5.4 points; the flip arms fall 3.3–4.0.
+  - **The gain is smaller where the rule yields a checkpoint someone could use, and not significant at six seeds:** +1.45 [−0.72, +3.62] with the epoch picked on Kvasir + ClinicDB, and +1.84 [−0.27, +3.95] at the last evaluation.
+  - **What would settle it:** more seeds, or a validation split carved from the training images.
 - **Quarter turns on top of the flips add nothing shown at six seeds.**
 - **With FLIP_CONTROL_1288.md:** on PraNet-V2, nothing tested improves on plain flip augmentation. That covers FCT, the three supervised views, random flips at three times the compute, and eight orientations.
-- **The views do worse at the end of training.** At their best epoch they match plain flips, but over the last 10 evaluations they fall 1.65 points behind it on every seed. This was not planned and is reported as an observation.
+- **The views do worse at the end of training.** At their best epoch they match plain flips, but over the last 10 evaluations they fall 1.65 points behind it on every seed. This was not planned and is reported as an observation only: the views also take three times the effective batch per step, and random flips at that batch (FLIP3) are −0.57 against FLIP1.
