@@ -5,6 +5,8 @@
 > **4 Dec 2026.** Standard flip augmentation at the normal cost per step gives PraNet-V2 its whole gain: +3.01 [+2.33, +3.69] over vanilla across the last 10 evaluations, 6 of 6 seeds. Much of that gap is vanilla's decline late in training. With an epoch picked on Kvasir + ClinicDB, a checkpoint someone could use, the gain is +1.45 [−0.72, +3.62], not significant at six seeds. Eight orientations add nothing shown on top (+0.44 [−0.62, +1.50]). See results/ORIENT_1288.md.
 >
 > **5 Dec 2026.** On Polyp-PVT, plain flips do not change Dice (+0.03 [−0.64, +0.69]). FCT leans above them under every rule, but the pre-registered test is not met at six seeds: +0.40 [−0.22, +1.02], with the oracle pick at +0.48 [−0.00, +0.97]. See results/PVT_FLIPS_1288.md.
+>
+> **5 Dec 2026, PolypGen.** FCT minus plain flips, pooled over the six centres: +0.57 [−0.18, +1.32] on PraNet-V2 and +0.11 [−0.50, +0.72] on Polyp-PVT. Neither is shown. Plain flips alone gain +1.79 and +0.74 over vanilla there. All four pre-registered FCT tests against flips are not met. See results/FCT_VS_FLIPS_POLYPGEN_1288.md.
 
 Version of 13 November 2026. **Status: confirmed by you on 13 November**, on the condition
 that is now built in: the paper focuses on the flipped views and the consistency between
