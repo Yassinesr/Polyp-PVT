@@ -26,9 +26,10 @@
 - **FCT's gains on unseen centres over vanilla are mostly reproduced by plain flip augmentation on both networks:**
   - PraNet-V2: FCT +2.36 against plain flips +1.79 (random flips at matched compute: +2.26);
   - Polyp-PVT: FCT +0.86 against plain flips +0.74.
-- **Every pre-registered FCT test against flips is now in.** No interval clears zero, on either network, on the five test sets or on PolypGen:
-  - PraNet-V2, five sets: −0.03 at matched compute;
+- **All three pre-registered FCT tests against flips are now in, and none is met:**
   - Polyp-PVT, five sets: +0.40 [−0.22, +1.02];
   - PraNet-V2, PolypGen: +0.57 [−0.18, +1.32];
   - Polyp-PVT, PolypGen: +0.11 [−0.50, +0.72].
+- **One unplanned comparison agrees:** PraNet-V2, five sets, FCT − random flips at matched compute, −0.03 [−1.04, +0.99] (FLIP_CONTROL_1288.md).
+- **The intervals cap any FCT advantage over flips at about one Dice point,** at 3.3–3.6 times the training cost.
 - **On Polyp-PVT, plain flips help on PolypGen (+0.74, 6/6) though not on the five test sets (+0.03).**
