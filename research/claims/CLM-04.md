@@ -15,4 +15,6 @@ experiments: [EXP-14]
 
 **Experiments:** [EXP-14](../experiments/EXP-14.md)
 
+**Reports (the evidence):** [FLIP_CONTROL_1288.md](../../research/reports/FLIP_CONTROL_1288.md)
+
 **Safe version (what the paper can say):** At the same compute, showing an image in all three orientations in one step does no better than showing different images in random orientations.

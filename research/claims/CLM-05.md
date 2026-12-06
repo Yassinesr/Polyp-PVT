@@ -15,4 +15,6 @@ experiments: [EXP-15, EXP-16, EXP-17]
 
 **Experiments:** [EXP-15](../experiments/EXP-15.md), [EXP-16](../experiments/EXP-16.md), [EXP-17](../experiments/EXP-17.md)
 
+**Reports (the evidence):** [FCT_VS_FLIPS_POLYPGEN_1288.md](../../research/reports/FCT_VS_FLIPS_POLYPGEN_1288.md), [ORIENT_1288.md](../../research/reports/ORIENT_1288.md), [PVT_FLIPS_1288.md](../../research/reports/PVT_FLIPS_1288.md)
+
 **Safe version (what the paper can say):** Plain random flips at no extra cost improve PraNet-V2 and both networks on unseen hospitals; part of PraNet-V2's last-10 gap is vanilla declining late in training.

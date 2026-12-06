@@ -15,4 +15,6 @@ experiments: [EXP-10, EXP-11]
 
 **Experiments:** [EXP-10](../experiments/EXP-10.md), [EXP-11](../experiments/EXP-11.md)
 
+**Reports (the evidence):** [FEATURE_FLIP_GAP_1288.md](../../research/reports/FEATURE_FLIP_GAP_1288.md), [FEATURE_ORIGIN_1288.md](../../research/reports/FEATURE_ORIGIN_1288.md)
+
 **Safe version (what the paper can say):** Most of the backbone's flip asymmetry is already in the ImageNet weights; training with flips does not remove it.

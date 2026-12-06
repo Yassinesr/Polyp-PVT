@@ -15,6 +15,8 @@ experiments: [EXP-01, EXP-06, EXP-09, EXP-12]
 
 **Experiments:** [EXP-01](../experiments/EXP-01.md), [EXP-06](../experiments/EXP-06.md), [EXP-09](../experiments/EXP-09.md), [EXP-12](../experiments/EXP-12.md)
 
+**Reports (the evidence):** [DISSECTION_1288.md](../../research/reports/DISSECTION_1288.md), [INDOMAIN_PICK_1288.md](../../research/reports/INDOMAIN_PICK_1288.md), [POLYPGEN_1288.md](../../research/reports/POLYPGEN_1288.md), [PRANETV2_VIEWS_1288.md](../../research/reports/PRANETV2_VIEWS_1288.md)
+
 **Safe version (what the paper can say):** FCT improves Dice over vanilla on both networks, on the five test sets (oracle checkpoint) and on unseen hospitals (PolypGen). On Polyp-PVT the unseen-set gain on the five test sets depends on picking the epoch on those sets.
 
 **Discrepancies and caveats:** Discrepancy, not resolved here: POLYPGEN_PER_IMAGE.md gives a different pooled column for PVT_VANILLA and S3LMUP than POLYPGEN_1288.md (e.g. 0.7976 vs 0.8230), probably a different pooling. The tracker uses POLYPGEN_1288.md.

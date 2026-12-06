@@ -15,4 +15,6 @@ experiments: [EXP-14, EXP-16, EXP-17]
 
 **Experiments:** [EXP-14](../experiments/EXP-14.md), [EXP-16](../experiments/EXP-16.md), [EXP-17](../experiments/EXP-17.md)
 
+**Reports (the evidence):** [FCT_VS_FLIPS_POLYPGEN_1288.md](../../research/reports/FCT_VS_FLIPS_POLYPGEN_1288.md), [FLIP_CONTROL_1288.md](../../research/reports/FLIP_CONTROL_1288.md), [PVT_FLIPS_1288.md](../../research/reports/PVT_FLIPS_1288.md)
+
 **Safe version (what the paper can say):** No pre-registered test shows FCT beating plain flips. The intervals cap FCT's advantage at about one Dice point, at 3.3-3.6x the training cost.

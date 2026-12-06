@@ -15,6 +15,8 @@ experiments: [EXP-02]
 
 **Experiments:** [EXP-02](../experiments/EXP-02.md)
 
+**Reports (the evidence):** [COMPUTE_CONTROL_1288.md](../../research/reports/COMPUTE_CONTROL_1288.md)
+
 **Safe version (what the paper can say):** Training vanilla three times as long does not reproduce FCT's gain on Polyp-PVT.
 
 **Discrepancies and caveats:** The commit message of 759515db7 says +0.0016; its own summary file says -0.0000. The report notes this; the summary file is the evidence.

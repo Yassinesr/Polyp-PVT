@@ -15,6 +15,8 @@ experiments: []
 
 **Experiments:** none (see evidence)
 
+**Reports (the evidence):** [HANDOVER.md](../../research/history/HANDOVER.md)
+
 **Safe version (what the paper can say):** Vanilla networks are less stable under upside-down flips than left-right ones; this fits ImageNet pretraining (left-right flips only) but does not prove it.
 
 **Discrepancies and caveats:** Not on every test set (Polyp-PVT Kvasir and ETIS show none). After FCT the difference shrinks to +0.51 / +0.65.

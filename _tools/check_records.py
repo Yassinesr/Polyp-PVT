@@ -120,6 +120,41 @@ for st in sorted((ROOT / 'workflows').glob('[0-9][0-9]_*')):
     if tokens > 8000:
         fails.append('{}: inputs about {} tokens (budget 8000)'.format(st.name, tokens))
 
+
+# walk test: from AGENTS.md, every claim's evidence (the reports it links) within 3 links
+def _links(path):
+    out = []
+    for m in re.finditer(r'\[[^\]]*\]\(([^)\s#]+)', path.read_text(encoding='utf-8')):
+        t = m.group(1)
+        if re.match(r'^[a-z]+:', t) or t.startswith('/'):
+            continue
+        q = (path.parent / t).resolve()
+        if q.is_dir():
+            q = q / '_index.md'
+        if q.suffix == '.md' and q.is_file():
+            out.append(q)
+    return out
+
+
+dist, frontier = {(ROOT / 'AGENTS.md').resolve(): 0}, [(ROOT / 'AGENTS.md').resolve()]
+while frontier:
+    nxt = []
+    for f in frontier:
+        for n in _links(f):
+            if n not in dist:
+                dist[n] = dist[f] + 1
+                nxt.append(n)
+    frontier = nxt
+for p in sorted((ROOT / 'research' / 'claims').glob('CLM-*.md')):
+    reps = [q for q in _links(p) if 'reports' in q.parts or 'history' in q.parts]
+    if not reps:
+        fails.append('walk: {} links no report'.format(p.name))
+    for q in reps:
+        d = dist.get(q, 99)
+        if d > 3:
+            fails.append('walk: {} evidence {} is {} links from AGENTS.md'.format(p.name, q.name, d))
+    notes.append('walk: {} -> evidence in {} links'.format(p.name, max([dist.get(q, 99) for q in reps] or [99])))
+
 fails += ['stale: ' + s for s in stale()]
 status = 'pass' if not fails else 'fail: {} problem(s)'.format(len(fails))
 body = [status, '', 'Written by `python -I _tools/check_records.py`. Experiments {}, claims {}, decisions {}.'.format(

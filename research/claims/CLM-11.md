@@ -15,4 +15,6 @@ experiments: [EXP-04, EXP-05]
 
 **Experiments:** [EXP-04](../experiments/EXP-04.md), [EXP-05](../experiments/EXP-05.md)
 
+**Reports (the evidence):** [LAMBDA_SWEEP_1288.md](../../research/reports/LAMBDA_SWEEP_1288.md), [POLYPGEN_1288.md](../../research/reports/POLYPGEN_1288.md)
+
 **Safe version (what the paper can say):** FCT needs no tuning of λ or a.

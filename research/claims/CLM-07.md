@@ -15,4 +15,6 @@ experiments: [EXP-06, EXP-17]
 
 **Experiments:** [EXP-06](../experiments/EXP-06.md), [EXP-17](../experiments/EXP-17.md)
 
+**Reports (the evidence):** [FCT_VS_FLIPS_POLYPGEN_1288.md](../../research/reports/FCT_VS_FLIPS_POLYPGEN_1288.md), [POLYPGEN_1288.md](../../research/reports/POLYPGEN_1288.md)
+
 **Safe version (what the paper can say):** Plain flips reproduce 76-86% of FCT's PolypGen gain.
