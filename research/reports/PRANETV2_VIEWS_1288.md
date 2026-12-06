@@ -18,7 +18,7 @@ PraNet-V2 trained on FCT's three views (upright, horizontal flip, vertical flip)
   - batch 8, Adam at a constant 1e-4;
   - "flipped views supervised True, consistency bce x 0.000" and "consistency OFF: this is the supervised-flips control".
 - **Selection.** Each run trained 29 epochs and ends with "=== training finished". In every epoch the printed mean is the mean of the five test sets, and each "best" line is the running maximum of that mean. So the checkpoints are selected on the five-set test mean, as for every other arm. Final best five-set means: 0.8256, 0.8295, 0.8186, 0.8274, 0.8211, 0.8143.
-- **Reference runs unchanged.** The summary's vanilla and FCT per-run scores are identical to those recorded from `seeds_pranetv2.out`.
+- **Reference runs unchanged.** The summary's vanilla and FCT per-run scores are identical to those recorded from `evidence/runs/seeds_pranetv2.out`.
 - **Recomputation.** Recomputed from the per-run table, every interval agrees to within rounding.
 
 ## Results
@@ -29,7 +29,7 @@ meanDic from `eval_dice.py` through `seed_summary.py`, seeds 1-6, paired by seed
 |---|---|---|---|---|
 | Views alone − vanilla | +0.0150 [+0.0086, +0.0214] | 0.002 / 0.006 | 6/6 | +0.0348 [+0.0104, +0.0592], 6/6 |
 | **FCT − views alone (the planned test)** | **+0.0018 [−0.0032, +0.0067]** | 0.402 / 0.610 | 4/6 | +0.0013 [−0.0252, +0.0278], 2/6 |
-| FCT − vanilla (`seeds_pranetv2.out`) | +0.0168 [+0.0069, +0.0267] | 0.007 / 0.004 | 6/6 | +0.0361 [+0.0023, +0.0699], 5/6 |
+| FCT − vanilla (`evidence/runs/seeds_pranetv2.out`) | +0.0168 [+0.0069, +0.0267] | 0.007 / 0.004 | 6/6 | +0.0361 [+0.0023, +0.0699], 5/6 |
 
 ## Reading
 
@@ -42,14 +42,14 @@ meanDic from `eval_dice.py` through `seed_summary.py`, seeds 1-6, paired by seed
   - FCT minus views alone: +0.17 points [−0.54, +0.87], with FCT lower on only 1/6 seeds.
   - On Polyp-PVT, FCT minus views alone is −0.33 points, not significant (tracker, Analyses A4).
 - **The gain is no steadier with the consistency.** On Polyp-PVT, adding the label-directed consistency to the views (S3RELUP, without lag-or-margin) narrowed the interval over vanilla from [−0.01, +0.74] to [+0.10, +0.57] points. On PraNet-V2, FCT's interval over vanilla, [+0.69, +2.67] points, is wider than the views alone's, [+0.86, +2.14]. PraNet-V2 has no S3RELUP run.
-- **The flip-augmentation result belongs to the views.** On Polyp-PVT the views alone also beat the rotation-and-flip baseline: +0.0048 [+0.0010, +0.0085], p 0.022, permutation p 0.013, 5/6 seeds (`s3_vs_flip3x_summary.txt`, 718079723; tracker, Results_5sets R33). FCT beats the same baseline by +0.0063 [+0.0011, +0.0115]. Both comparisons rest on the baseline's runs, whose logs are not checked yet (FLIP_BASELINE_1288.md).
+- **The flip-augmentation result belongs to the views.** On Polyp-PVT the views alone also beat the rotation-and-flip baseline: +0.0048 [+0.0010, +0.0085], p 0.022, permutation p 0.013, 5/6 seeds (`evidence/runs/s3_vs_flip3x_summary.txt`, 718079723; tracker, Results_5sets R33). FCT beats the same baseline by +0.0063 [+0.0011, +0.0115]. Both comparisons rest on the baseline's runs, whose logs are not checked yet (FLIP_BASELINE_1288.md).
 - **What is left for the consistency term.** On both networks it changes neither Dice nor the flip gap measurably beyond the views. Its evidence is the gradient agreement (tracker, Analyses A5).
 - **PolypGen, the secondary read (1 Dec), agrees.** It was to be reported whatever it showed and could not overturn the five-set result.
   - FCT minus views alone, pooled over the six centres: +0.0021 [−0.0068, +0.0109], p 0.575, permutation p 0.524, 3/6 seeds. No centre's interval excludes 0.
   - Views alone minus vanilla, pooled: +0.0215 [+0.0055, +0.0375], p 0.018, permutation p 0.009, 6/6 seeds, with intervals above 0 on C1, C3 and C6. That is about 90% of FCT's pooled gain of +0.0236 (POLYPGEN_1288.md).
-  - All six maps runs finished every centre, and the vanilla and FCT per-run scores are identical to those in `polypgen_pranetv2_summary.txt`.
+  - All six maps runs finished every centre, and the vanilla and FCT per-run scores are identical to those in `evidence/runs/polypgen_pranetv2_summary.txt`.
 
-## Official output (`pranetv2_views_summary.txt`, 75f4f4727)
+## Official output (`evidence/runs/pranetv2_views_summary.txt`, 75f4f4727)
 
 ```
 === PRANETV2_S3 (views alone) vs PRANETV2_VANILLA
@@ -120,7 +120,7 @@ your goal (all 5 sets won, one by >= 0.001):
   seed means: won 4/5
 ```
 
-## PolypGen output (`pranetv2_views_polypgen_summary.txt`, 718079723)
+## PolypGen output (`evidence/runs/pranetv2_views_polypgen_summary.txt`, 718079723)
 
 The file opens with the progress lines and warnings of the six `Test_maps.py` runs; every centre of every run ends with "Finish!". The `seed_summary.py` part follows verbatim.
 

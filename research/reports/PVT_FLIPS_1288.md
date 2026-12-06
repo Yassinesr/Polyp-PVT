@@ -7,7 +7,7 @@
 - **Checks:**
   - All six runs finished with 99 evaluations each, at 81 batches per epoch (vanilla's).
   - Orientations came out in equal shares (seed 1: 127,506 / 127,334 / 127,696, which is 1,288 × 99 × 3).
-  - Both tests below, recomputed from the raw logs, match `pvt_flips_summary.txt`.
+  - Both tests below, recomputed from the raw logs, match `evidence/runs/pvt_flips_summary.txt`.
 
 ## Pre-registered results
 

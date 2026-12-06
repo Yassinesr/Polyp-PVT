@@ -4,7 +4,7 @@
   - PRANETV2_FLIP3, the control: per optimizer step, three passes of 8 *different* images, each turned at random to upright, left-right or upside-down.
   - PRANETV2_S3E, views alone trained afresh with the same code.
   - Both have six seeds, from `run_pranetv2_flipcontrol.sh`, trained on the server on 2–3 Dec.
-  - Logs, summary (`pranetv2_flipcontrol_summary.txt`) and flip-gap rows merged from branch `pranetv2-flipcontrol` (6c3a51665).
+  - Logs, summary (`evidence/runs/pranetv2_flipcontrol_summary.txt`) and flip-gap rows merged from branch `pranetv2-flipcontrol` (6c3a51665).
 - **Checks:**
   - All 12 runs finished with 29 evaluations each.
   - The control ran 54 loader batches of 24 per epoch for 87 epochs.

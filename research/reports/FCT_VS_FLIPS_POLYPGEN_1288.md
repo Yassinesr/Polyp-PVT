@@ -1,6 +1,6 @@
 # PolypGen: FCT against plain flips, both networks (5 Dec 2026)
 
-- **Source:** `run_fct_vs_flips_polypgen.sh`, run on the server on 5 Dec with your go-ahead for PolypGen. Output in `fct_vs_flips_polypgen.txt`, merged from branch `fct-polypgen` (3b4e251db).
+- **Source:** `run_fct_vs_flips_polypgen.sh`, run on the server on 5 Dec with your go-ahead for PolypGen. Output in `evidence/runs/fct_vs_flips_polypgen.txt`, merged from branch `fct-polypgen` (3b4e251db).
 - **Scope:** every run's oracle checkpoint (best five-set epoch; PolypGen never used to pick), scored on PolypGen's six centres. The pooled number counts every image once.
 - **Checks:**
   - All six seeds entered every comparison.

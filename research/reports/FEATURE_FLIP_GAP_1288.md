@@ -39,7 +39,7 @@ The pre-specified configuration for a training test (Step 2 of the novelty repor
 
 The primary comparison is the existing views-alone runs, six paired seeds per network, pooled over the twelve pairs. A manipulation check requires the stage-3 feature gap to fall.
 
-## Official output: Polyp-PVT (`feature_flip_gap_pvt.txt`)
+## Official output: Polyp-PVT (`evidence/runs/feature_flip_gap_pvt.txt`)
 
 ```
 FEATURE FLIP GAP, mean (sd) over seeds; ratio = gap / floor (null copy, same alignment)
@@ -77,7 +77,7 @@ READING (pre-specified: views-alone arm S3, stages 2 and 3, room if gap/floor >=
 VERDICT polyppvt: GO. Most room at stage 3, flip v (gap/floor 18.47). There is room for a pull; whether a pull raises Dice is the training test's question.
 ```
 
-## Official output: PraNet-V2 (`feature_flip_gap_pranetv2.txt`)
+## Official output: PraNet-V2 (`evidence/runs/feature_flip_gap_pranetv2.txt`)
 
 ```
 FEATURE FLIP GAP, mean (sd) over seeds; ratio = gap / floor (null copy, same alignment)

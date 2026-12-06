@@ -33,7 +33,7 @@ At stage 2 (context) the shares are 1.01 and 1.05 on Polyp-PVT and 0.77 and 0.71
   - Following D17, it is not built.
   - The finding itself is reportable: flip consistency forms after the middle stages, and the middle-stage asymmetry is inherited, not learned.
 
-## Official output: Polyp-PVT (`feature_origin_pvt.txt`)
+## Official output: Polyp-PVT (`evidence/runs/feature_origin_pvt.txt`)
 
 ```
 FEATURE FLIP GAP, mean (sd) over seeds; ratio = gap / floor (null copy, same alignment)
@@ -85,7 +85,7 @@ ORIGIN (pre-specified kill rule: stage 3, flips h and v; inherited share = exces
 ORIGIN VERDICT polyppvt: CANCEL the feature pull: the asymmetry it would remove is mostly inherited from ImageNet pretraining.
 ```
 
-## Official output: PraNet-V2 (`feature_origin_pranetv2.txt`)
+## Official output: PraNet-V2 (`evidence/runs/feature_origin_pranetv2.txt`)
 
 ```
 FEATURE FLIP GAP, mean (sd) over seeds; ratio = gap / floor (null copy, same alignment)

@@ -32,7 +32,7 @@ The first push of this sweep (92a99ba86) had 11 runs whose checkpoint was kept o
 
 The superseded logs and summary remain in 92a99ba86. Their `flip_gap.tsv` rows were dropped, so each λ run has one row, for its five-set checkpoint. The analysis of the superseded runs is in 6cf49d44a.
 
-## Official output (`lambda_summary.txt`, 648a0a32f)
+## Official output (`evidence/runs/lambda_summary.txt`, 648a0a32f)
 
 ```
 === S3LMUP_L025 (lambda 0.25) vs PVT_VANILLA

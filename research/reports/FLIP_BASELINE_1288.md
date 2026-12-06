@@ -87,7 +87,7 @@ your goal (all 5 sets won, one by >= 0.001):
 
 ## The flipped views alone against this baseline (1 Dec)
 
-`s3_vs_flip3x_summary.txt` (718079723) compares FCT's three views without the consistency term (S3) with this baseline, seeds 1-6. Its per-run scores are identical to those recorded for both arms.
+`evidence/runs/s3_vs_flip3x_summary.txt` (718079723) compares FCT's three views without the consistency term (S3) with this baseline, seeds 1-6. Its per-run scores are identical to those recorded for both arms.
 
 - **The views alone beat the baseline on the five-set mean:** +0.0048 [+0.0010, +0.0085], p 0.022, permutation p 0.013, 5/6 seeds.
 - They gain on Kvasir (+0.0119 [+0.0045, +0.0192], 6/6) and ColonDB (+0.0150 [+0.0068, +0.0231], 6/6), where the augmentation loses ground. ETIS is level: −0.0027 [−0.0221, +0.0167].

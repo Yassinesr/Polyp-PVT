@@ -6,7 +6,7 @@
 - **Checks:**
   - All 12 runs finished with 29 evaluations each, at 161 batches per epoch (vanilla's).
   - Orientations came out in equal shares. FLIP1 seed 1 drew 37,533 / 37,112 / 37,411, which is 1,288 × 29 × 3.
-  - The three pre-registered numbers below, recomputed from the raw logs, match the summary (`pranetv2_orient_summary.txt`).
+  - The three pre-registered numbers below, recomputed from the raw logs, match the summary (`evidence/runs/pranetv2_orient_summary.txt`).
 
 ## Pre-registered results (rules fixed on 3 Dec in `run_pranetv2_orient.sh`, before any run)
 
