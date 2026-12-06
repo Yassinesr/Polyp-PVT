@@ -1,3 +1,5 @@
+> **Historical (moved here on 6 Dec 2026).** The current status is [research/state.md](../state.md); claims are in [research/claims](../claims/_index.md). Kept unchanged below except for link paths.
+
 # FCT project handover (6 December 2026)
 
 Read this first if you are picking up the FCT work. Every number below is in a results file named next to it, except the per-direction flip gap in section 5, which is recorded only here.
