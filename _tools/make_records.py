@@ -3,7 +3,8 @@
 
     python -I _tools/make_records.py
 
-Each record gets the date its result report was first committed (git log --follow), and
+Each record gets the date its result report was first committed (the literal in records_data.py,
+else read from git), and
 report_sha, the git blob hash of that report when the record was written; _tools/stale.py
 flags the record when the report changes afterwards. Deterministic for a given tree and history.
 """
@@ -41,7 +42,7 @@ def q(s):
 def render(e):
     rep = e['report']
     sha = git('hash-object', rep)
-    date = first_date(rep) or 'not recorded'
+    date = e.get('date') or first_date(rep) or 'not recorded'
     rel = lambda p: '../../' + p  # noqa: E731
     front = [
         '---', 'type: experiment', 'id: ' + e['id'], 'title: ' + q(e['title']),

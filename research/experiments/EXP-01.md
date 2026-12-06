@@ -4,7 +4,7 @@ id: EXP-01
 title: "FCT dissection ladder on Polyp-PVT"
 description: "2026-11-09: PVT_VANILLA -> S3LMUP, five-set mean: \"+0.0052 [ +0.0015, +0.0090] 0.016 0.011 6/6 yes\"; ETIS \"+0.0165 [ +0.0088, +0.0242]\". S3 -> S3LMUP: \"+0.0016 [ ..."
 date: 2026-11-09
-status: "complete"
+status: "complete; S3UP logs not in the repo (its scores are in the report)"
 hypothesis: "FCT (three views + label-directed consistency + lag-or-margin) beats vanilla; the ladder shows which part carries the gain."
 preregistered: "no (the ladder was planned; FCT vs vanilla was the first test)"
 host: "Polyp-PVT (PVT-v2-b2), AdamW 1e-4, batch 16, 99 epochs"

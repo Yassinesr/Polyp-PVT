@@ -1,4 +1,4 @@
-> **Historical (moved here on 6 Dec 2026).** The current status is [research/state.md](../state.md); claims are in [research/claims](../claims/_index.md). Kept unchanged below except for link paths.
+> **Historical (moved here on 6 Dec 2026).** The current status is [research/state.md](../state.md); claims are in [research/claims](../claims/_index.md). Kept unchanged below except for links and path mentions of moved files.
 
 # FCT project handover (6 December 2026)
 

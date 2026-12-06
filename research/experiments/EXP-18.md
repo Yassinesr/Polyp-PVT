@@ -18,7 +18,7 @@ implementation_commit: "not recorded"
 result_commit: "not recorded"
 launcher: "run_1288.sh, run_fct_v2.sh, run_final_1450.sh, run_aug_arms.sh"
 result_report: research/history/STORY.md
-report_sha: bc469e95280cc70b2c23de308b6b73cec78ab223
+report_sha: 2cffd0a4a15f4c575ef319635847c40476f8b233
 raw_evidence: [logs_S3F.txt, logs_S3F_EMA.txt, logs_S3GATE_s1.txt, logs_S3BGATE_s1.txt, logs_S3ERR.txt, logs_S3W05.txt, logs_S3W05_1450.txt, logs_S3W2.txt, logs_S3_r2.txt, logs_S3SIGY*.txt]
 verdict: "None: single runs cannot support a claim. Their per-run scores are in research/artifacts/runs.tsv."
 supersedes: "none"

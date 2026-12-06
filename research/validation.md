@@ -33,7 +33,7 @@ From AGENTS.md, every claim's evidence (the reports it links) is 2 links away (A
 
 ## Navigation benchmark
 
-Ten questions fixed in the proposal before the structure was built; answer markers in `_tools/nav_benchmark.py`. Breadth-first walk over markdown links from the entry file, at each revision. Bytes are of the files on the shortest path (about 4 bytes per token).
+The ten questions were fixed in the proposal before the structure was built. The answer markers in `_tools/nav_benchmark.py` were written afterwards, with the new structure in view. Breadth-first walk over markdown links from the entry file, at each revision. Bytes are of the files on the shortest path (about 4 bytes per token).
 
 | # | Question | a2596a5d0 from README.md | a2596a5d0 from HANDOVER.md | HEAD from AGENTS.md |
 |---|---|---|---|---|
@@ -52,5 +52,6 @@ Ten questions fixed in the proposal before the structure was built; answer marke
 Reading:
 - Before the restructure, the repository front page (the upstream README) led to no answer. HANDOVER.md answered 6 of 10, each by reading all 17 KB of it, and it was not linked from anywhere.
 - After, AGENTS.md reaches all 10 in 2-3 files, 5-11 KB per answer, except question 2. That one still goes through HANDOVER.md, because the launcher commands are recorded only there and in the launcher header.
+- The markers of questions 3 and 5 match phrasing written by the same author in both HANDOVER.md and the new records.
 - Question 7, before, is generous. HANDOVER.md names `--flip_passes` and `test_flip_control.py` but does not say which arms a change hits, so the marker over-credits it.
 - Measured by `python -I _tools/nav_benchmark.py a2596a5d0 README.md a2596a5d0 HANDOVER.md HEAD AGENTS.md`. This is a link-graph measure, not a timed agent trial.

@@ -1,11 +1,12 @@
-"""Source table for research/experiments/EXP-*.md. Edit here, then run python -I _tools/make_records.py.
+"""Source table for research/experiments/EXP-*.md. date = the day the result report was first
+committed (read from git on 6 Dec 2026 with full history; kept here so shallow clones regenerate the same records). Edit here, then run python -I _tools/make_records.py.
 Verdicts are quoted word for word from the result report named in the same record."""
 PVT = 'Polyp-PVT (PVT-v2-b2), AdamW 1e-4, batch 16, 99 epochs'
 PN2 = 'PraNet-V2 (Res2Net-50), Adam 1e-4, batch 8, 29 epochs'
 ORACLE = 'oracle: best five-set epoch (supervisor rule, D15)'
 LAST10 = 'five-set mean over the last 10 evaluations, no epoch picked'
 E = [
- dict(id='EXP-01', title='FCT dissection ladder on Polyp-PVT', date='2026-11-20', status='complete',
+ dict(id='EXP-01', title='FCT dissection ladder on Polyp-PVT', date='2026-11-09', status='complete; S3UP logs not in the repo (its scores are in the report)',
       hypothesis='FCT (three views + label-directed consistency + lag-or-margin) beats vanilla; the ladder shows which part carries the gain.',
       preregistered='no (the ladder was planned; FCT vs vanilla was the first test)', host=PVT,
       arms=['PVT_VANILLA', 'S3', 'S3UP', 'S3LM', 'S3LMUP', 'S3FUP', 'S3RELUP'], seeds='1-6', metric='five-set mean Dice (eval_dice.py), paired by seed',
@@ -14,7 +15,7 @@ E = [
       raw=['logs_PVT_VANILLA_s*.txt', 'logs_S3_s*.txt', 'logs_S3LMUP_s*.txt', 'logs_S3LM_s*.txt', 'logs_S3FUP_s*.txt', 'logs_S3RELUP_s*.txt', 'evidence/runs/seeds_s3lmup.out', 'evidence/runs/seeds_s3lm.out'],
       verdict='PVT_VANILLA -> S3LMUP, five-set mean: "+0.0052 [ +0.0015, +0.0090] 0.016 0.011 6/6 yes"; ETIS "+0.0165 [ +0.0088, +0.0242]". S3 -> S3LMUP: "+0.0016 [ -0.0030, +0.0062] ... 3/6 no".',
       related=['EXP-02', 'EXP-05', 'EXP-17']),
- dict(id='EXP-02', title='Compute control: vanilla trained three times as long', date='2026-11-22', status='complete',
+ dict(id='EXP-02', title='Compute control: vanilla trained three times as long', date='2026-11-17', status='complete',
       hypothesis="FCT's gain is not the extra supervised passes its three views give.", preregistered='no', host=PVT + ' (297 epochs here)',
       arms=['PVT_VANILLA_3X', 'PVT_VANILLA', 'S3LMUP'], seeds='1-6', metric='five-set mean Dice, paired', selection=ORACLE + ', scored every 3rd epoch',
       compute='matched to FCT in supervised passes', impl='not recorded', result='759515db7', launcher='run_1288.sh (stage vanilla_3x)',
@@ -34,14 +35,14 @@ E = [
       report='research/reports/LAMBDA_SWEEP_1288.md', raw=['logs_S3LMUP_L*_s*.txt', 'evidence/runs/lambda_summary.txt'],
       verdict='"FCT is not sensitive to λ over an eightfold range. From λ = 0.25 to λ = 2, the five-set gain over vanilla stays between +0.0040 and +0.0059."',
       related=['EXP-05']),
- dict(id='EXP-05', title='Sweep of the margin factor a, and the graded trust weight S3SIG', date='2026-11-04', status='complete (five-set output only in raw evidence)',
+ dict(id='EXP-05', title='Sweep of the margin factor a, and the graded trust weight S3SIG', date='2026-11-10', status='complete (five-set output only in raw evidence)',
       hypothesis='The lag-or-margin factor a (--fct_lm_a), and the graded trust weight of S3SIG (--fct_weit 6: 1 where the upright is right, 1 + p_o on a missed polyp pixel, 1 - p_o on a false positive), change FCT little.', preregistered='no', host=PVT,
       arms=['S3LMUP_A05', 'S3LMUP_A10', 'S3LMUP_A15', 'S3LMUP', 'S3SIG', 'PVT_VANILLA'], seeds='1-6', metric='five-set mean Dice, paired; PolypGen pooled',
       selection=ORACLE, compute='same as FCT', impl='not recorded', result='0769a076e', launcher='run_seeds.sh, run_1288.sh',
       report='research/reports/POLYPGEN_1288.md', raw=['logs_S3LMUP_A*_s*.txt', 'logs_S3SIG_s*.txt', 'evidence/runs/seeds_sweep.out', 'evidence/runs/seeds_hosts.out', 'evidence/runs/seeds.out'],
       verdict='PolypGen (POLYPGEN_1288.md): "The margin factor a does not matter either: pooled +0.0087 / +0.0100 / +0.0081 / +0.0086 for a = 0.5 / 1 / 1.5 / 2." The five-set tables are in evidence/runs/seeds_sweep.out; no report summarises them.',
       related=['EXP-01', 'EXP-04', 'EXP-06']),
- dict(id='EXP-06', title='PolypGen: FCT and its parts, both networks', date='2026-11-11', status='complete',
+ dict(id='EXP-06', title='PolypGen: FCT and its parts, both networks', date='2026-11-10', status='complete',
       hypothesis='FCT improves unseen-hospital Dice (PolypGen pooled, six centres).', preregistered='yes for FCT vs vanilla (pooled primary); the other arms exploratory',
       host=PVT + '; ' + PN2, arms=['PVT_VANILLA', 'S3', 'S3LM', 'S3LMUP', 'S3FUP', 'S3RELUP', 'S3LMUP_A05', 'S3LMUP_A10', 'S3LMUP_A15', 'PRANETV2_VANILLA', 'PRANETV2_S3LMUP'],
       seeds='1-6', metric='PolypGen pooled Dice (1,411 images), paired', selection=ORACLE + '; PolypGen never used to pick', compute='n/a (inference)',
@@ -49,12 +50,12 @@ E = [
       raw=['evidence/runs/polypgen_pranetv2_summary.txt'],
       verdict='"Every arm with a consistency term improves pooled PolypGen on all six seeds, from +0.0081 to +0.0100, every 95% interval above 0." PraNet-V2: "FCT improves pooled PolypGen on PraNet-V2 by +0.0236 [+0.0100, +0.0371], on all six seeds".',
       related=['EXP-07', 'EXP-18']),
- dict(id='EXP-07', title='PolypGen per image, FCT vs vanilla (C2 analysis)', date='2026-11-12', status='complete',
+ dict(id='EXP-07', title='PolypGen per image, FCT vs vanilla (C2 analysis)', date='2026-11-10', status='complete',
       hypothesis="Explain FCT's one losing centre (C2) image by image.", preregistered='no (analysis)', host=PVT, arms=['PVT_VANILLA', 'S3LMUP'], seeds='1-6',
       metric='per-image Dice, exact permutation over 924 splits', selection=ORACLE, compute='n/a (inference)', impl='not recorded', result='76a5357cc',
       launcher='per_image_compare.py', report='research/reports/POLYPGEN_PER_IMAGE.md', raw=['evidence/tables/POLYPGEN_PER_IMAGE.csv', 'per_image_dice.csv'],
       verdict='Analysis, no pass/fail rule; see the report.', related=['EXP-06']),
- dict(id='EXP-08', title='ASGNet: vanilla vs FCT', date='2026-11-15', status='complete; host dropped afterwards',
+ dict(id='EXP-08', title='ASGNet: vanilla vs FCT', date='2026-11-07', status='complete; host dropped afterwards',
       hypothesis='FCT transfers to a third network (ASGNet, PVTv2-b3).', preregistered='no', host='ASGNet (PVTv2-b3), Adam 1e-4, batch 40 (8x5 accum), 80 epochs, fp32',
       arms=['ASGNET_VANILLA', 'ASGNET_S3LMUP'], seeds='1-6', metric='five-set mean Dice, paired', selection=ORACLE, compute='same recipe both arms',
       impl='not recorded', result='not recorded', launcher='run_1288.sh, run_seeds.sh', report='research/reports/ASGNET_1288.md',
@@ -74,7 +75,7 @@ E = [
       metric='per-stage gap and map gap against mirror-averaged floors', selection='each run\'s oracle checkpoint', compute='n/a (inference)', impl='c6dc104d7', result='59901aed6',
       launcher='feature_flip_gap.py', report='research/reports/FEATURE_FLIP_GAP_1288.md', raw=['evidence/runs/feature_flip_gap_pvt.txt', 'evidence/runs/feature_flip_gap_pranetv2.txt', 'feature_flip_gap.tsv'],
       verdict='"Verdict: GO on both networks; clear on Polyp-PVT, marginal on PraNet-V2".', related=['EXP-11']),
- dict(id='EXP-11', title='Origin of the feature asymmetry (feature pull cancelled)', date='2026-12-01', status='complete',
+ dict(id='EXP-11', title='Origin of the feature asymmetry (feature pull cancelled)', date='2026-12-02', status='complete',
       hypothesis='The middle-stage asymmetry is learned in training, not inherited from ImageNet.', preregistered='yes, 1 Dec 13:40 UTC (kill and position rules in the script header; tracker D17)',
       host='ImageNet backbones and views-alone checkpoints (inference)', arms=['IMAGENET', 'S3', 'PRANETV2_S3'], seeds='1-6', metric='inherited share of non-remappable excess, stage 3',
       selection="each run's oracle checkpoint", compute='n/a (inference)', impl='4bab094c7', result='25475cc3d', launcher='feature_flip_gap.py --imagenet',
@@ -120,7 +121,7 @@ E = [
       launcher='run_fct_vs_flips_polypgen.sh', report='research/reports/FCT_VS_FLIPS_POLYPGEN_1288.md', raw=['evidence/runs/fct_vs_flips_polypgen.txt'],
       verdict='PraNet-V2 FCT − plain flips "+0.57 [−0.18, +1.32], p 0.109, 4/6" "No difference shown"; Polyp-PVT "+0.11 [−0.50, +0.72], 4/6" "No difference shown".',
       related=['EXP-06', 'EXP-15', 'EXP-16']),
- dict(id='EXP-18', title='Single-seed pilots (October-November)', date='2026-11-01', status='exploratory, n = 1, no verdict',
+ dict(id='EXP-18', title='Single-seed pilots (October-November)', date='2026-11-13', status='exploratory, n = 1, no verdict',
       hypothesis='Pilot variants of FCT (gates, error weights, plain consistency, weight 0.5 or 2, the 1,450 split).', preregistered='no', host=PVT,
       arms=['S3F', 'S3F_EMA', 'S3GATE', 'S3BGATE', 'S3ERR', 'S3W05', 'S3W05_1450', 'S3W2', 'S3_r2', 'S3SIGY'], seeds='1 (S3SIGY: 2; S3_r2 stopped after 2 evaluations)',
       metric='logged five-set mean only', selection=ORACLE, compute='varies', impl='not recorded', result='not recorded', launcher='run_1288.sh, run_fct_v2.sh, run_final_1450.sh, run_aug_arms.sh',
