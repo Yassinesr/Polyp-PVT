@@ -87,5 +87,5 @@ PG-C6: 83 images
   PG-C5: +0.0249  = 10 worst images -0.0207, 10 best +0.0283, other 186 +0.0173;  complete misses 19 vs 20
   PG-C6: +0.0022  = 10 worst images -0.0133, 10 best +0.0139, other 63 +0.0017;  complete misses 6 vs 5
 
-per-image numbers for every run: results/POLYPGEN_PER_IMAGE.csv
+per-image numbers for every run: evidence/tables/POLYPGEN_PER_IMAGE.csv
 ```

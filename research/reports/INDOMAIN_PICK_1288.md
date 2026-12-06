@@ -42,7 +42,7 @@
 - **PolypGen was never used for picking, but it is not entirely free of it.** It was scored on the oracle checkpoints, which were picked on a five-set mean that includes ColonDB, CVC-300 and ETIS, three unseen-centre sets; such a pick can carry over to other unseen centres. On those checkpoints FCT gains +0.86 [+0.37, +1.34] on Polyp-PVT and +2.36 [+1.00, +3.71] on PraNet-V2. Checkpoints picked on Kvasir + ClinicDB (`--save_indomain 1`, from 2 Dec) are the clean ones.
 - **For the paper:** on Polyp-PVT, the unseen-set gains on ColonDB, CVC-300 and ETIS do not survive an in-domain pick, so they should not be claimed from the oracle rule. PolypGen gives the stronger evidence, with the caveat above. On PraNet-V2 the unseen-set gain holds without any pick (last 10 epochs); with the in-domain pick it is similar in size but not significant.
 
-## Full output (`results/indomain_pick.txt`)
+## Full output (`evidence/tables/indomain_pick.txt`)
 
 ```
 In-domain re-pick: epoch chosen on Kvasir + ClinicDB only; ColonDB, CVC-300, ETIS reported.

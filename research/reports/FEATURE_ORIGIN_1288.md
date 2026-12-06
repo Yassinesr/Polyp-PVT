@@ -21,7 +21,7 @@ At stage 2 (context) the shares are 1.01 and 1.05 on Polyp-PVT and 0.77 and 0.71
 - **The middle-stage flip asymmetry is inherited from ImageNet pretraining.**
   - The untouched backbones already carry 83–114% of the views-alone runs' non-remappable mismatch at stage 3, and 71–105% at stage 2.
   - Training on the flipped views leaves it about as it was. On PraNet-V2 it even shrinks a little at stage 3, vertical flip: 0.318 to 0.280.
-  - Together with the first check (results/FEATURE_FLIP_GAP_1288.md): the views make the outputs flip-consistent (the output flip gap falls by about a third) while stages 2–3 keep the asymmetry the backbone came with. The flip consistency is formed after those stages.
+  - Together with the first check (research/reports/FEATURE_FLIP_GAP_1288.md): the views make the outputs flip-consistent (the output flip gap falls by about a third) while stages 2–3 keep the asymmetry the backbone came with. The flip consistency is formed after those stages.
 - **Both flips are affected, not only the vertical one.** The hypothesis was that ImageNet's horizontal-flip augmentation would leave the horizontal mismatch channel-remappable. That holds only partly:
   - On the ImageNet Res2Net, the stage-3 horizontal excess (0.187) is smaller than the vertical one (0.318).
   - On PVT-v2 the two are close: 0.417 and 0.450.

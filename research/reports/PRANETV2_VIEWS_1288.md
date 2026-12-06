@@ -8,7 +8,7 @@ PraNet-V2 trained on FCT's three views (upright, horizontal flip, vertical flip)
 --orientation_aug 0 --fct 1 --fct_sup 1 --fct_all_scales 1 --fct_loss bce --fct_sync_rng 1 --fct_weight 0 --val_path ""
 ```
 
-**Planned test**, fixed on 30 Nov before the runs (header of `run_pranetv2_views.sh`, ede876b9f, and STORY.md): FCT minus views alone on PraNet-V2, seeds 1-6 paired, five-set mean. If its 95% interval is above 0, the paper claims that the consistency adds Dice on PraNet-V2. The result is reported either way.
+**Planned test**, fixed on 30 Nov before the runs (header of `run_pranetv2_views.sh`, ede876b9f, and research/history/STORY.md): FCT minus views alone on PraNet-V2, seeds 1-6 paired, five-set mean. If its 95% interval is above 0, the paper claims that the consistency adds Dice on PraNet-V2. The result is reported either way.
 
 ## Checks
 

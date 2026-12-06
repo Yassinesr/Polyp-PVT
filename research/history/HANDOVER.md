@@ -22,7 +22,7 @@ The paper's framing is the open decision. "FCT beats flip augmentation" is not s
 ## 2. Where things live, and the rules
 
 **Repositories:**
-- Experiments: `github.com/Yassinesr/Polyp-PVT`, working branch `claude/sleepy-planck-2zQ5C`. It holds all code, launchers, logs, `results/*.md`, `STORY.md` (the paper story) and `FCT_tracker.xlsx` (the tracker).
+- Experiments: `github.com/Yassinesr/Polyp-PVT`, working branch `claude/sleepy-planck-2zQ5C`. It holds all code, launchers, logs, `results/*.md`, `research/history/STORY.md` (the paper story) and `FCT_tracker.xlsx` (the tracker).
 - Paper: `github.com/Yassinesr/BACFR`. Its `paper/` folder is **frozen**; it was written for an older framing. Do not edit it.
 
 **GPU server:**
@@ -103,7 +103,7 @@ The paper's framing is the open decision. "FCT beats flip augmentation" is not s
 | Nov | Longer training | Vanilla 3× epochs +0.00; FCT − that +0.52 [+0.08, +0.96] | Not just compute | `COMPUTE_CONTROL_1288.md` |
 | Nov | Rotation+flip augmentation | −0.11 vs vanilla; views − it +0.48 [+0.10, +0.85] | Confounded by rotations, logs missing | `FLIP_BASELINE_1288.md` |
 | Nov | λ and a sweeps | Five-set gains +0.33 to +0.59 across settings | Nothing to tune | `LAMBDA_SWEEP_1288.md` |
-| Nov | Gradient agreement | Label direction raises it 0.22 → 0.56 (FCT 0.53) | A training-signal effect, not Dice | `STORY.md` |
+| Nov | Gradient agreement | Label direction raises it 0.22 → 0.56 (FCT 0.53) | A training-signal effect, not Dice | `research/history/STORY.md` |
 | **30 Nov** | **Planned: does consistency add Dice beyond the views? (PraNet-V2)** | +0.18 [−0.32, +0.67]; PolypGen +0.21 [−0.68, +1.09] | **Not met** | `PRANETV2_VIEWS_1288.md` |
 | 1–2 Dec | Room for a feature-level flip pull? Where does the asymmetry come from? | Room: GO. Origin: 71–114% inherited from the ImageNet backbone | **Feature pull cancelled** by its pre-set rule | `FEATURE_FLIP_GAP_1288.md`, `FEATURE_ORIGIN_1288.md` |
 | 2 Dec | Fair epoch pick (Kvasir + ClinicDB) | Polyp-PVT FCT unseen gain +0.62 → +0.04; PraNet-V2 last 10 +3.29 [+1.83, +4.75] | Polyp-PVT's unseen-set gains depend on test-set picking | `INDOMAIN_PICK_1288.md` |
@@ -169,7 +169,7 @@ The paper's framing is the open decision. "FCT beats flip augmentation" is not s
 ## 7. Paper status and options
 
 **Current state of the documents:**
-- `STORY.md` still tells the old story ("Let the Label Decide": label-directed consistency as the novelty). Dated notes at its top (3–5 Dec) say which claims no longer hold.
+- `research/history/STORY.md` still tells the old story ("Let the Label Decide": label-directed consistency as the novelty). Dated notes at its top (3–5 Dec) say which claims no longer hold.
 - The frozen draft in `BACFR/paper` reflects an even older framing.
 - The **wins page** (Artifact `https://claude.ai/artifact/5wEB44oe4zR9dYo9tDn8R9`, 2 Dec) still credits FCT with gains that plain flips also give. It needs correcting.
 
@@ -260,4 +260,4 @@ git checkout -b <experiment> && git add logs_<ARM>_s*.txt <name>_summary.txt fli
 
 **Tests:** `test_flip_control.py`, `test_fct_step.py` (CPU).
 
-**Records:** `results/*.md` (one per experiment, each with its rule and checks), `STORY.md`, `FCT_tracker.xlsx`.
+**Records:** `results/*.md` (one per experiment, each with its rule and checks), `research/history/STORY.md`, `FCT_tracker.xlsx`.

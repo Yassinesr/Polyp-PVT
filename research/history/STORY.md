@@ -1,12 +1,12 @@
 # FCT story: flipped views, consistency the label directs, lag-or-margin as an add-on
 
-> **3 Dec 2026, read first.** The flips-only control on PraNet-V2 matches FCT: FCT − random flips at the same compute is −0.03 [−1.04, +0.99], and random flips − vanilla is +2.44 [+1.31, +3.56] over the last 10 evaluations (results/FLIP_CONTROL_1288.md). Every claim below that credits FCT, the views or the consistency over flip augmentation does not hold on PraNet-V2, and on Polyp-PVT the unseen-set gains depend on test-set picking (results/INDOMAIN_PICK_1288.md). This story is to be revised, which is your decision with your supervisor.
+> **3 Dec 2026, read first.** The flips-only control on PraNet-V2 matches FCT: FCT − random flips at the same compute is −0.03 [−1.04, +0.99], and random flips − vanilla is +2.44 [+1.31, +3.56] over the last 10 evaluations (research/reports/FLIP_CONTROL_1288.md). Every claim below that credits FCT, the views or the consistency over flip augmentation does not hold on PraNet-V2, and on Polyp-PVT the unseen-set gains depend on test-set picking (research/reports/INDOMAIN_PICK_1288.md). This story is to be revised, which is your decision with your supervisor.
 >
-> **4 Dec 2026.** Standard flip augmentation at the normal cost per step gives PraNet-V2 its whole gain: +3.01 [+2.33, +3.69] over vanilla across the last 10 evaluations, 6 of 6 seeds. Much of that gap is vanilla's decline late in training. With an epoch picked on Kvasir + ClinicDB, a checkpoint someone could use, the gain is +1.45 [−0.72, +3.62], not significant at six seeds. Eight orientations add nothing shown on top (+0.44 [−0.62, +1.50]). See results/ORIENT_1288.md.
+> **4 Dec 2026.** Standard flip augmentation at the normal cost per step gives PraNet-V2 its whole gain: +3.01 [+2.33, +3.69] over vanilla across the last 10 evaluations, 6 of 6 seeds. Much of that gap is vanilla's decline late in training. With an epoch picked on Kvasir + ClinicDB, a checkpoint someone could use, the gain is +1.45 [−0.72, +3.62], not significant at six seeds. Eight orientations add nothing shown on top (+0.44 [−0.62, +1.50]). See research/reports/ORIENT_1288.md.
 >
-> **5 Dec 2026.** On Polyp-PVT, plain flips do not change Dice (+0.03 [−0.64, +0.69]). FCT leans above them under every rule, but the pre-registered test is not met at six seeds: +0.40 [−0.22, +1.02], with the oracle pick at +0.48 [−0.00, +0.97]. See results/PVT_FLIPS_1288.md.
+> **5 Dec 2026.** On Polyp-PVT, plain flips do not change Dice (+0.03 [−0.64, +0.69]). FCT leans above them under every rule, but the pre-registered test is not met at six seeds: +0.40 [−0.22, +1.02], with the oracle pick at +0.48 [−0.00, +0.97]. See research/reports/PVT_FLIPS_1288.md.
 >
-> **5 Dec 2026, PolypGen.** FCT minus plain flips, pooled over the six centres: +0.57 [−0.18, +1.32] on PraNet-V2 and +0.11 [−0.50, +0.72] on Polyp-PVT. Neither is shown. Plain flips alone gain +1.79 and +0.74 over vanilla there. None of the three pre-registered FCT tests against flips is met, and the unplanned PraNet-V2 comparison (−0.03) agrees. See results/FCT_VS_FLIPS_POLYPGEN_1288.md.
+> **5 Dec 2026, PolypGen.** FCT minus plain flips, pooled over the six centres: +0.57 [−0.18, +1.32] on PraNet-V2 and +0.11 [−0.50, +0.72] on Polyp-PVT. Neither is shown. Plain flips alone gain +1.79 and +0.74 over vanilla there. None of the three pre-registered FCT tests against flips is met, and the unplanned PraNet-V2 comparison (−0.03) agrees. See research/reports/FCT_VS_FLIPS_POLYPGEN_1288.md.
 
 Version of 13 November 2026. **Status: confirmed by you on 13 November**, on the condition
 that is now built in: the paper focuses on the flipped views and the consistency between
@@ -59,7 +59,7 @@ fits its role as an add-on: FCT works with or without it.
 None of this is extra training. Vanilla trained three times as long, as many supervised passes
 as FCT's three views, gains nothing: +0.00 [−0.48, +0.48]. FCT beats that compute-matched
 vanilla by +0.52 [+0.08, +0.96] on the five-set mean (5 of 6 seeds) and by +2.13
-[+0.90, +3.35] on ETIS (6 of 6). Record: results/COMPUTE_CONTROL_1288.md.
+[+0.90, +3.35] on ETIS (6 of 6). Record: research/reports/COMPUTE_CONTROL_1288.md.
 
 ## What changes from the last story
 
@@ -210,13 +210,13 @@ Code and run names: layers 1 and 2 are `--fct_weit 5 --fct_up 1` (S3RELUP); with
 | The label's direction more than doubles the gradient agreement | Fact 2 | Have |
 | Lag-or-margin is an add-on: FCT works with or without it | Without it: five-set +0.34 [+0.10, +0.57], ETIS +1.40. With it: +0.52, +1.65. Its own share: +0.18 [−0.38, +0.74] | Have (five test sets) |
 | Label-directed against plain consistency, in Dice | Plain consistency (`s3f`) at six seeds | To run; the stage exists |
-| The consistency adds Dice beyond the flipped views | Planned test on PraNet-V2 (30 Nov): FCT minus views alone +0.18 [−0.32, +0.67], p 0.40, 4 of 6 seeds. Polyp-PVT: +0.16 [−0.30, +0.62], 3 of 6. PolypGen, PraNet-V2 (secondary): +0.21 [−0.68, +1.09] pooled, 3 of 6; no centre separates | Not met on either network; not claimed (results/PRANETV2_VIEWS_1288.md) |
+| The consistency adds Dice beyond the flipped views | Planned test on PraNet-V2 (30 Nov): FCT minus views alone +0.18 [−0.32, +0.67], p 0.40, 4 of 6 seeds. Polyp-PVT: +0.16 [−0.30, +0.62], 3 of 6. PolypGen, PraNet-V2 (secondary): +0.21 [−0.68, +1.09] pooled, 3 of 6; no centre separates | Not met on either network; not claimed (research/reports/PRANETV2_VIEWS_1288.md) |
 | More than flip augmentation | Vanilla trained three times as long with rotation-and-flip augmentation (`--orientation_aug 1`, PVT_VANILLA_3X_FLIP): five-set −0.11 [−0.39, +0.17] over vanilla; it gains on ETIS (+1.75) and loses on ColonDB (−0.98). FCT beats it on the five-set mean by +0.63 [+0.11, +1.15], 5 of 6 seeds; ETIS level (−0.10 [−1.12, +0.91]). The flipped views alone beat it too: +0.48 [+0.10, +0.85], 5 of 6 (`s3_vs_flip3x_summary.txt`, Results_5sets R33; the baseline's logs are not checked yet) | Have, for the flipped views rather than the consistency (rotation and flips; the flip-only control is the views alone, S3) |
 | More than extra training | Vanilla trained three times as long: +0.00 [−0.48, +0.48] over vanilla. FCT beats it by +0.52 [+0.08, +0.96], ETIS +2.13 [+0.90, +3.35] | Have |
 | Nothing to tune | Five-set gain +0.33 to +0.52 for a = 0.5, 1, 1.5, 2 and without the add-on. PolypGen +0.81 to +1.00 for the four values of a, every interval above 0 | Have |
-| Not sensitive to the consistency weight λ | λ = 0.25, 0.5, 1, 2 (six seeds each): five-set gain +0.40 to +0.59 over vanilla, interval above 0 for λ = 0.25 to 1 (λ = 2: +0.40, p 0.075); no λ differs from 0.5; ETIS +1.65 to +2.22, 6/6 for every λ (results/LAMBDA_SWEEP_1288.md) | Have |
+| Not sensitive to the consistency weight λ | λ = 0.25, 0.5, 1, 2 (six seeds each): five-set gain +0.40 to +0.59 over vanilla, interval above 0 for λ = 0.25 to 1 (λ = 2: +0.40, p 0.075); no λ differs from 0.5; ETIS +1.65 to +2.22, 6/6 for every λ (research/reports/LAMBDA_SWEEP_1288.md) | Have |
 | No test-time cost; training costs 3.6× (Polyp-PVT), 3.3× (PraNet-V2) | Timing from the logs | Have |
-| Flip consistency forms after the middle stages; their asymmetry is inherited from ImageNet | Feature checks of 1-2 Dec (results/FEATURE_FLIP_GAP_1288.md, FEATURE_ORIGIN_1288.md): from vanilla to views alone the stage 2-3 mismatch falls only 2-19% while the output flip gap falls by about a third; the untouched ImageNet backbones already carry 71-114% of the views-alone mismatch that no channel map explains | Have (analysis). A feature-level flip pull was cancelled by the rule fixed beforehand (D17) |
+| Flip consistency forms after the middle stages; their asymmetry is inherited from ImageNet | Feature checks of 1-2 Dec (research/reports/FEATURE_FLIP_GAP_1288.md, FEATURE_ORIGIN_1288.md): from vanilla to views alone the stage 2-3 mismatch falls only 2-19% while the output flip gap falls by about a third; the untouched ImageNet backbones already carry 71-114% of the views-alone mismatch that no channel map explains | Have (analysis). A feature-level flip pull was cancelled by the rule fixed beforehand (D17) |
 
 **What Dice cannot say yet.** On Polyp-PVT, six seeds do not separate the layers (the PraNet-V2 notes are marked):
 
@@ -246,7 +246,7 @@ The views-alone runs are also scored on PolypGen (`run_polypgen.sh`, inference o
 reported whatever it shows, and it cannot overturn the five-set result.
 
 **Result (30 Nov): not met.** FCT minus views alone on PraNet-V2 is +0.18 [−0.32, +0.67] on the five-set mean
-(p 0.402, permutation p 0.610, 4 of 6 seeds; `pranetv2_views_summary.txt`, results/PRANETV2_VIEWS_1288.md). The views
+(p 0.402, permutation p 0.610, 4 of 6 seeds; `pranetv2_views_summary.txt`, research/reports/PRANETV2_VIEWS_1288.md). The views
 alone gain +1.50 [+0.86, +2.14] over vanilla, 6 of 6, about 90% of FCT's +1.68; on Polyp-PVT they give about 70%
 (+0.37 of +0.52). So the paper does not claim that the consistency adds Dice, on either network.
 PolypGen (1 Dec), the secondary read, agrees: FCT minus views alone is +0.21 [−0.68, +1.09] pooled, 3 of 6 seeds,
