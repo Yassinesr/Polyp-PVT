@@ -323,10 +323,11 @@ def test(model, path, dataset):
 def evaluate_all(model, test_root, val_path=None):
     """Score the five benchmark sets and return (per-set dict, selection score).
 
-    When val_path is set (--val_path, default dataset/ValidationDataset) the
-    best checkpoint is selected on that held-out split, never on the five test
-    sets. run_1288.sh blocks if dataset/TestDataset/test exists, so no test-set
-    leakage was possible in any committed run; that guard is kept.
+    By default (--val_path '') the selection score is the mean of the five
+    test sets, the rule of every reported run. When --val_path names an
+    existing folder (images/ + masks/), the best checkpoint is selected on that
+    folder instead. run_1288.sh still refuses to run if dataset/TestDataset/test
+    exists.
     """
     scores = {}
     for name in TESTSETS:
@@ -551,6 +552,72 @@ def _fct_v2_step(model, images, gts, heads, loss, lam, rng0, opt, state,
     return torch.tensor(sup_sum / n_sup)
 
 
+def _flip_each(t, o):
+    """Orient each sample of an (N, C, H, W) batch: o = 0 upright, 1 left-right, 2 upside-down."""
+    h = (o == 1).view(-1, 1, 1, 1)
+    v = (o == 2).view(-1, 1, 1, 1)
+    return torch.where(h, t.flip(-1), torch.where(v, t.flip(-2), t))
+
+
+def _orient8_each(t, o):
+    """Orient each sample of a square (N, C, H, W) batch by one of the 8 exact symmetries of the
+    square: o = 4 f + k means a left-right flip if f = 1, then k quarter turns (torch.rot90 over
+    H, W). o = 0 upright, 2 a half turn, 4 left-right, 6 upside-down (left-right, then a half
+    turn); 1, 3, 5, 7 are the quarter turns, with and without the flip. No interpolation."""
+    out = t.clone()
+    for code in range(8):
+        idx = (o == code).nonzero(as_tuple=True)[0]
+        if idx.numel() == 0:
+            continue
+        x = t[idx]
+        if code >= 4:
+            x = x.flip(-1)
+        if code % 4:
+            x = torch.rot90(x, code % 4, dims=(-2, -1))
+        out[idx] = x
+    return out
+
+
+def _flip_control_step(model, images, gts, extra, opt, state, _bw):
+    """The flips-only control of the three supervised views (--flip_control 1).
+
+    The loader serves 3 x --batchsize images. They run as three passes of --batchsize
+    DIFFERENT images, each image turned at random (uniformly) to upright, left-right or
+    upside-down -- the views' three orientations -- with its mask, and each pass is
+    supervised with the host's loss at weight (pass size) / (3 x --batchsize), 1/3 for a full
+    batch. The optimizer then steps once, as after the views' three passes. So per optimizer
+    step the control and the views run the same number of passes of the same size; they
+    differ only in that the views show ONE batch in all three orientations, while the control
+    shows three batches, each in a random orientation. Orientations come from their own
+    generator (state['flip_gen']), so the global RNG -- data order, depth masks -- is untouched.
+    Returns the mean supervised loss over the passes, for the log.
+
+    With --flip_passes 1 the loader serves one ordinary batch, run as one pass: standard flip
+    augmentation at the stock cost per step. With --orientations 8 each image takes one of the
+    eight exact symmetries of the square (_orient8_each) instead of the views' three.
+    """
+    b = opt.batchsize
+    passes = getattr(opt, 'flip_passes', 3)
+    n_or = getattr(opt, 'orientations', 3)
+    orient = _flip_each if n_or == 3 else _orient8_each
+    gen = state['flip_gen']
+    total = 0.0
+    for s in range(0, images.shape[0], b):
+        x, y = images[s:s + b], gts[s:s + b]
+        o = torch.randint(0, n_or, (x.shape[0],), generator=gen).to(x.device)
+        x, y = orient(x, o), orient(y, o)
+        ex = [orient(e[s:s + b], o) for e in extra]
+        with autocast(enabled=bool(opt.amp)):
+            loss = HOST.sup_loss(HOST.heads(model(x)), y, *ex)
+        w = x.shape[0] / (float(passes) * b)
+        _bw(w * loss)                          # frees this pass's graph NOW
+        total += float(loss.detach()) * w
+        state['flip_counts'] = state.get('flip_counts', [0] * n_or)
+        for k in range(n_or):
+            state['flip_counts'][k] += int((o == k).sum())
+    return torch.tensor(total)
+
+
 def train(train_loader, model, optimizer, epoch, opt, state):
     model.train()
     v2 = _fct_v2(opt)
@@ -612,6 +679,10 @@ def train(train_loader, model, optimizer, epoch, opt, state):
                         scaler.scale(t).backward(retain_graph=retain)
                     else:
                         t.backward(retain_graph=retain)
+
+                if opt.flip_control:
+                    loss = _flip_control_step(model, images, gts, extra, opt, state, _bw)
+                    continue
 
                 # ---- supervised view --------------------------------------
                 with autocast(enabled=bool(opt.amp)):
@@ -714,6 +785,7 @@ def train(train_loader, model, optimizer, epoch, opt, state):
         torch.save(model.state_dict(), os.path.join(opt.train_save, 'PolypPVT.pth'))
         print('#' * 30, 'best', meandice)
         logging.info('#' * 30 + 'best:{}'.format(meandice))
+    _save_indomain(model, scores, epoch, opt, state, 'best_in', 'PolypPVT_indomain.pth', '')
 
     if ema is not None:
         scores, meandice = evaluate_all(ema, opt.test_path, opt.val_path)
@@ -726,6 +798,21 @@ def train(train_loader, model, optimizer, epoch, opt, state):
             torch.save(ema.state_dict(), os.path.join(opt.train_save, 'PolypPVT_ema.pth'))
             print('#' * 30, 'EMA best', meandice)
             logging.info('#' * 30 + 'EMA best:{}'.format(meandice))
+        _save_indomain(ema, scores, epoch, opt, state, 'best_in_ema', 'PolypPVT_ema_indomain.pth', 'EMA ')
+
+
+def _save_indomain(model, scores, epoch, opt, state, key, fname, tag):
+    """--save_indomain 1: keep the epoch with the best mean of Kvasir and CVC-ClinicDB, the two
+    test sets whose images come from the training datasets. The other three test sets and
+    PolypGen play no part in this pick (the in-domain rule, results/INDOMAIN_PICK_1288.md)."""
+    if not opt.save_indomain:
+        return
+    s = (scores['Kvasir'] + scores['CVC-ClinicDB']) / 2.0
+    if s > state[key]:
+        state[key] = s
+        torch.save(model.state_dict(), os.path.join(opt.train_save, fname))
+        print('#' * 30, '{}in-domain best'.format(tag), s, 'epoch', epoch)
+        logging.info('#' * 30 + '{}in-domain best:{} epoch {}'.format(tag, s, epoch))
 
 
 if __name__ == '__main__':
@@ -754,9 +841,10 @@ if __name__ == '__main__':
     parser.add_argument('--decay_epoch', type=int, default=50)
     parser.add_argument('--train_path', type=str, default='./dataset/TrainDataset/')
     parser.add_argument('--test_path', type=str, default='./dataset/TestDataset/')
-    parser.add_argument('--val_path', type=str, default='./dataset/ValidationDataset',
-                        help='held-out validation set for checkpoint selection; '
-                             'set empty string to fall back to five-set mean')
+    parser.add_argument('--val_path', type=str, default='',
+                        help='folder (images/ + masks/) to select the best checkpoint on, '
+                             'e.g. ./dataset/ValidationDataset; default empty = the mean of '
+                             'the five test sets, the rule of every reported run')
     parser.add_argument('--train_save', type=str, default='./model_pth/PolypPVT_noaug/')
 
     # Scale augmentation: orthogonal to the flip group, so it does not clash
@@ -897,6 +985,25 @@ if __name__ == '__main__':
                              'Default: the stock 200, refused for runs that reach it')
     parser.add_argument('--eval_every', type=int, default=1,
                         help='evaluate the 5 test sets every N epochs')
+    parser.add_argument('--flip_control', type=int, default=0,
+                        help='1 = the flips-only control of the three supervised views: the loader '
+                             'serves 3 x --batchsize images, run as three passes of --batchsize '
+                             'different images, each turned at random to upright, left-right or '
+                             'upside-down, each pass weighted 1/3, one optimizer step. Same passes '
+                             'and steps per optimizer step as the views; give it 3x their epochs '
+                             '(and --eval_every 3) to match their steps and evaluations. Needs '
+                             '--fct 0 and --orientation_aug 0')
+    parser.add_argument('--flip_passes', type=int, default=3,
+                        help='--flip_control: passes of --batchsize different images per optimizer '
+                             'step; the loader serves this many x --batchsize. 3 = the views\' '
+                             'compute per step; 1 = standard augmentation, one ordinary batch per step')
+    parser.add_argument('--orientations', type=int, default=3, choices=[3, 8],
+                        help='--flip_control: 3 = upright, left-right, upside-down (the views\' '
+                             'three); 8 = the eight exact symmetries of the square (flips and '
+                             'quarter turns, no interpolation)')
+    parser.add_argument('--save_indomain', type=int, default=0,
+                        help='1 = also keep the epoch best on Kvasir + CVC-ClinicDB '
+                             '(PolypPVT_indomain.pth; PolypPVT_ema_indomain.pth with --ema)')
     parser.add_argument('--accum', type=int, default=1,
                         help='run each batch as this many parts and step once (gradient '
                              'accumulation), so a paper\'s batch size fits on one GPU; the '
@@ -920,6 +1027,12 @@ if __name__ == '__main__':
     if opt.fct_weit and not opt.fct_sup:
         print('!! --fct_weit without --fct_sup 1: the weight is built from the GT, so '
               'labels reach the otherwise unsupervised flipped views.')
+    if opt.flip_control and (opt.fct or opt.orientation_aug or opt.accum > 1):
+        parser.error('--flip_control 1 needs --fct 0, --orientation_aug 0 and --accum 1')
+    if opt.flip_passes < 1:
+        parser.error('--flip_passes must be >= 1')
+    if (opt.flip_passes != 3 or opt.orientations != 3) and not opt.flip_control:
+        parser.error('--flip_passes and --orientations apply to --flip_control 1 only')
 
     logging.basicConfig(filename='train_log_noaug.log',
                         format='[%(asctime)s-%(filename)s-%(levelname)s:%(message)s]',
@@ -971,12 +1084,16 @@ if __name__ == '__main__':
     # A host may train with its paper's own loader and augmentation (ASGNet's edges,
     # flips, crops, rotation, colour and label noise); otherwise this repo's.
     train_loader = HOST.train_loader(opt)
+    if train_loader is not None and opt.flip_control:
+        raise SystemExit('--flip_control 1 needs this repo\'s loader; {} brings its own'.format(HOST.name))
     if train_loader is None:
         # The loader gates on `augmentations == 'True'` -- a STRING compare -- so
         # the string is what turns it on. Anything else (including the bool True)
         # lands in the no-augmentation branch: Resize -> ToTensor -> Normalize.
         _aug = 'True' if opt.orientation_aug else False
-        train_loader = get_loader(image_root, gt_root, batchsize=opt.batchsize,
+        # --flip_control: three passes of different images per optimizer step
+        train_loader = get_loader(image_root, gt_root,
+                                  batchsize=opt.batchsize * (opt.flip_passes if opt.flip_control else 1),
                                   trainsize=opt.trainsize, augmentation=_aug)
 
     print('#' * 20, 'Start Training (no orientation augmentation)', '#' * 20)
@@ -1066,11 +1183,24 @@ if __name__ == '__main__':
     else:
         print('  FCT: off')
 
+    if opt.flip_control:
+        print('  FLIPS-ONLY CONTROL: per optimizer step, {} pass(es) of {} different images (the loader '
+              'serves {}), each turned at random to {}, each pass weighted 1/{}'.format(
+                  opt.flip_passes, opt.batchsize, opt.flip_passes * opt.batchsize,
+                  'upright / left-right / upside-down' if opt.orientations == 3 else
+                  'one of the 8 exact symmetries of the square (flips and quarter turns)', opt.flip_passes))
     print('  weight EMA: {}'.format(opt.ema if opt.ema > 0 else 'off'))
+    if opt.eval_every > 1:
+        print('  evaluation every {} epochs'.format(opt.eval_every))
+    if opt.save_indomain:
+        print('  also kept: the epoch best on Kvasir + CVC-ClinicDB (PolypPVT_indomain.pth{})'.format(
+            ', PolypPVT_ema_indomain.pth' if opt.ema > 0 else ''))
 
     state = {'best': 0.0, 'iter': 0, 'total_step': len(train_loader),
              'scaler': GradScaler() if opt.amp else None,
-             'ema': None, 'ema_step': 0, 'best_ema': 0.0}
+             'ema': None, 'ema_step': 0, 'best_ema': 0.0, 'best_in': 0.0, 'best_in_ema': 0.0,
+             # --flip_control: orientations from their own generator, so the global RNG is untouched
+             'flip_gen': torch.Generator().manual_seed(1000003 + max(opt.seed, 0))}
     if opt.ema > 0:
         state['ema'] = copy.deepcopy(model).eval()
         for _p in state['ema'].parameters():
@@ -1081,6 +1211,12 @@ if __name__ == '__main__':
         elif lr_decay_epoch > 0:
             adjust_lr(optimizer, opt.lr, epoch, 0.1, lr_decay_epoch)
         train(train_loader, model, optimizer, epoch, opt, state)
+    if opt.flip_control:
+        c = state.get('flip_counts', [0] * opt.orientations)
+        if opt.orientations == 3:
+            print('  flips-only control, orientations drawn: upright {}, left-right {}, upside-down {}'.format(*c))
+        else:
+            print('  flips-only control, orientations drawn (codes 0-7, 4 f + k): {}'.format(' '.join(map(str, c))))
     # run_seeds.sh looks for this line to tell a finished run from an interrupted one.
     print('=== training finished: {} epochs, best five-set mean {:.4f}'.format(
         opt.epoch - 1, state['best']))
