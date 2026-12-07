@@ -127,4 +127,13 @@ E = [
       metric='logged five-set mean only', selection=ORACLE, compute='varies', impl='not recorded', result='not recorded', launcher='run_1288.sh, run_fct_v2.sh, run_final_1450.sh, run_aug_arms.sh',
       report='research/history/STORY.md', raw=['logs_S3F.txt', 'logs_S3F_EMA.txt', 'logs_S3GATE_s1.txt', 'logs_S3BGATE_s1.txt', 'logs_S3ERR.txt', 'logs_S3W05.txt', 'logs_S3W05_1450.txt', 'logs_S3W2.txt', 'logs_S3_r2.txt', 'logs_S3SIGY*.txt'],
       verdict='None: single runs cannot support a claim. Their per-run scores are in research/artifacts/runs.tsv.', related=['EXP-01']),
+ dict(id='EXP-19', title='Gate A: is the polyp brightness cue a shortcut?', date='2026-12-07', status='complete',
+      hypothesis='The networks use the polyp brightness bump as a shortcut (a bare bright bump fools them), which a training-time shading swap could remove.',
+      preregistered='yes, 7 Dec (rule in the header of gate_a_shading_probe.py, revised in 5995de76b before any run)',
+      host=PVT + '; ' + PN2 + ' (checkpoints, inference only)', arms=['PVT_VANILLA', 'PRANETV2_VANILLA'], seeds='1-6',
+      metric='D1 Dice(exaggerate) - Dice(flatten) on bright polyps; D2 new hits of a round bright vs dark bump at a background site',
+      selection=ORACLE, compute='n/a (inference)', impl='5995de76b', result='bb32035dc', launcher='gate_a_shading_probe.py',
+      report='research/reports/GATE_A_SHADING_1288.md', raw=['evidence/runs/gate_a.csv', 'evidence/runs/gate_a_summary.txt'],
+      verdict='"GATE A: STOP." Both networks: "D1 only: brightness is a valid cue here, not a shortcut. STOP". D1 +10.60 [+8.79, +12.40] (PraNet-V2), +4.38 [+3.02, +5.73] (Polyp-PVT); round bright bump new hits 0.2% on both.',
+      related=['EXP-06', 'EXP-07']),
 ]

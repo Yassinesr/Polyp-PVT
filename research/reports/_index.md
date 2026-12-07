@@ -9,6 +9,7 @@
 - [Origin of the feature flip asymmetry, and the position probe (feature pull cancelled)](FEATURE_ORIGIN_1288.md)
 - [Rotation-and-flip baseline on the 1288 split: PVT_VANILLA_3X_FLIP, seeds 1-6](FLIP_BASELINE_1288.md)
 - [Flips-only control on PraNet-V2: random flips match the views and FCT (3 Dec 2026)](FLIP_CONTROL_1288.md)
+- [Gate A: the polyp's brightness is a valid cue, not a shortcut (7 Dec 2026)](GATE_A_SHADING_1288.md)
 - [Gradient similarity of the flipped views: the cross-view sharpness step is dropped (2 Dec 2026)](GRAD_COS_1288.md)
 - [In-domain re-pick: epochs chosen without the unseen test sets (2 Dec 2026)](INDOMAIN_PICK_1288.md)
 - [Sweep of FCT's consistency weight λ on Polyp-PVT (1288 split), seeds 1-6](LAMBDA_SWEEP_1288.md)

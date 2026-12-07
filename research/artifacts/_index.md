@@ -62,6 +62,8 @@ not the official eval_dice numbers in the reports.
 | [evidence/runs/feature_origin_pranetv2.txt](../../evidence/runs/feature_origin_pranetv2.txt) | 21066 | 7c13dd35cad9 |
 | [evidence/runs/feature_origin_pvt.txt](../../evidence/runs/feature_origin_pvt.txt) | 14390 | e0a21f4cb802 |
 | [evidence/runs/flip3x_summary.txt](../../evidence/runs/flip3x_summary.txt) | 4185 | 5521d333c63d |
+| [evidence/runs/gate_a.csv](../../evidence/runs/gate_a.csv) | 1869166 | b65a16491b0d |
+| [evidence/runs/gate_a_summary.txt](../../evidence/runs/gate_a_summary.txt) | 2652 | d97271f37dd5 |
 | [evidence/runs/grad_cos.tsv](../../evidence/runs/grad_cos.tsv) | 942 | b1938be4e62f |
 | [evidence/runs/grad_cos_pranetv2.txt](../../evidence/runs/grad_cos_pranetv2.txt) | 14524 | 2c86ee2cdf4c |
 | [evidence/runs/lambda_summary.txt](../../evidence/runs/lambda_summary.txt) | 12708 | 685fc7d6a924 |
