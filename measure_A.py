@@ -207,8 +207,6 @@ def measure_A3_threshold_averaged(pred_dict, n_thresholds=50):
         'gap_V_std': np.std(gaps_V),
         'n_thresholds': n_thresholds
     }
-        'gaps_V': gaps_V
-    }
 
 
 def measure_A4_soft_disagreement(pred_dict):
@@ -317,12 +315,13 @@ def measure_A5_calibration(pred_dict):
     }
 
 
-def process_predictions(h5_file):
+def process_predictions(h5_file, store_per_image=False):
     """Process one HDF5 file and compute all Measurement A metrics."""
     results = {
         'file': str(h5_file),
         'seeds': {}
     }
+    per_image_records = [] if store_per_image else None
 
     with h5py.File(h5_file, 'r') as f:
         network = f.attrs['network']
@@ -373,11 +372,37 @@ def process_predictions(h5_file):
                     }
 
                     # Compute measurements
-                    A1_results.append(measure_A1_hard_flip_gap(pred_dict))
-                    A2_results.append(measure_A2_threshold_dependent(pred_dict))
-                    A3_results.append(measure_A3_threshold_averaged(pred_dict))
-                    A4_results.append(measure_A4_soft_disagreement(pred_dict))
-                    A5_results.append(measure_A5_calibration(pred_dict))
+                    A1 = measure_A1_hard_flip_gap(pred_dict)
+                    A2 = measure_A2_threshold_dependent(pred_dict)
+                    A3 = measure_A3_threshold_averaged(pred_dict)
+                    A4 = measure_A4_soft_disagreement(pred_dict)
+                    A5 = measure_A5_calibration(pred_dict)
+
+                    A1_results.append(A1)
+                    A2_results.append(A2)
+                    A3_results.append(A3)
+                    A4_results.append(A4)
+                    A5_results.append(A5)
+
+                    if store_per_image:
+                        gt = pred_dict['gt_mask']
+                        per_image_records.append({
+                            'image': img_name,
+                            'seed': seed_name,
+                            'split': split_name,
+                            'network': network,
+                            'checkpoint_prefix': checkpoint_prefix,
+                            'metadata': {
+                                'shape': list(gt.shape),
+                                'foreground_pixels': int(gt.sum()),
+                                'foreground_fraction': float(gt.mean())
+                            },
+                            'A1': A1,
+                            'A2': A2,
+                            'A3': A3,
+                            'A4': A4,
+                            'A5': A5
+                        })
 
                 # Aggregate
                 split_results = {
@@ -393,7 +418,7 @@ def process_predictions(h5_file):
 
             results['seeds'][seed_name] = seed_results
 
-    return results
+    return results, per_image_records
 
 
 def aggregate_A1(results_list):
@@ -505,21 +530,35 @@ def main():
                        help='HDF5 prediction files')
     parser.add_argument('--output', type=str, default='measurement_A_results.json',
                        help='Output JSON file')
+    parser.add_argument('--per-image-output', type=str, default=None,
+                       help='Output JSON file for per-image records (optional)')
 
     args = parser.parse_args()
 
     all_results = []
+    all_per_image_records = []
 
     for pred_file in args.predictions:
         print(f"\nProcessing {pred_file}...")
-        results = process_predictions(Path(pred_file))
+        results, per_image_records = process_predictions(
+            Path(pred_file),
+            store_per_image=(args.per_image_output is not None)
+        )
         all_results.append(results)
+        if per_image_records is not None:
+            all_per_image_records.extend(per_image_records)
 
     # Save results
     with open(args.output, 'w') as f:
         json.dump(all_results, f, indent=2, default=float)
 
     print(f"\nResults saved to {args.output}")
+
+    # Save per-image records if requested
+    if args.per_image_output is not None:
+        with open(args.per_image_output, 'w') as f:
+            json.dump(all_per_image_records, f, indent=2, default=float)
+        print(f"Per-image records saved to {args.per_image_output}")
 
     # Print summary
     print("\n" + "="*60)

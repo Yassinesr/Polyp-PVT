@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 import h5py
 from tqdm import tqdm
+from scipy.ndimage import distance_transform_edt
 
 
 def compute_dice(mask1, mask2, smooth=1.0):
@@ -22,6 +23,28 @@ def compute_dice(mask1, mask2, smooth=1.0):
     m2 = mask2.flatten()
     intersection = (m1 * m2).sum()
     return (2.0 * intersection + smooth) / (m1.sum() + m2.sum() + smooth)
+
+
+def compute_boundary_mask(gt_mask, distance=3):
+    """Compute boundary mask: pixels within distance from GT edge.
+
+    Args:
+        gt_mask: Boolean array, ground truth mask
+        distance: Max distance from edge to be considered boundary (default 3)
+
+    Returns:
+        Boolean array: True for boundary pixels
+    """
+    gt_bool = gt_mask.astype(bool)
+
+    # Distance from FG boundary (inside FG region)
+    dist_inside = distance_transform_edt(gt_bool)
+    # Distance from BG boundary (inside BG region)
+    dist_outside = distance_transform_edt(~gt_bool)
+
+    # Boundary: within distance from edge on either side
+    boundary = (dist_inside <= distance) | (dist_outside <= distance)
+    return boundary
 
 
 def measure_C1_correctness_patterns(pred_dict):
@@ -114,6 +137,7 @@ def measure_C2_shared_vs_specific_errors(pred_dict):
     """C2: Shared vs orientation-specific errors.
 
     Calculate areas of shared and specific false negatives and false positives.
+    Stratified by FG/BG and boundary/interior.
     """
     mask_I = pred_dict['mask_I']
     mask_H = pred_dict['mask_H']
@@ -152,8 +176,30 @@ def measure_C2_shared_vs_specific_errors(pred_dict):
     correctable_fn = fn_I & (mask_H | mask_V)  # I misses but H or V gets it
     correctable_fp = fp_I & ((~mask_H) | (~mask_V))  # I false alarm but H or V doesn't
 
+    # Boundary detection: pixels within 3 pixels of GT edge
+    boundary_mask = compute_boundary_mask(gt, distance=3)
+    interior_mask = ~boundary_mask
+
     def safe_divide(num, denom):
         return num / denom if denom > 0 else 0.0
+
+    # Stratify correctable errors by FG/BG
+    correctable_fn_fg = correctable_fn.sum()  # FN already restricted to GT=1
+    correctable_fp_bg = correctable_fp.sum()  # FP already restricted to GT=0
+
+    fn_original_fg = total_fn_I
+    fp_original_bg = total_fp_I
+
+    # Stratify by boundary/interior
+    correctable_fn_boundary = (correctable_fn & boundary_mask).sum()
+    correctable_fn_interior = (correctable_fn & interior_mask).sum()
+    fn_original_boundary = (fn_I & boundary_mask).sum()
+    fn_original_interior = (fn_I & interior_mask).sum()
+
+    correctable_fp_boundary = (correctable_fp & boundary_mask).sum()
+    correctable_fp_interior = (correctable_fp & interior_mask).sum()
+    fp_original_boundary = (fp_I & boundary_mask).sum()
+    fp_original_interior = (fp_I & interior_mask).sum()
 
     return {
         'shared_fn_area': shared_fn.sum(),
@@ -175,7 +221,50 @@ def measure_C2_shared_vs_specific_errors(pred_dict):
             'fp': correctable_fp.sum(),
             'fn_fraction': safe_divide(correctable_fn.sum(), total_fn_I),
             'fp_fraction': safe_divide(correctable_fp.sum(), total_fp_I),
-            'total_fraction': safe_divide(correctable_fn.sum() + correctable_fp.sum(), total_errors_I)
+            'total_fraction': safe_divide(correctable_fn.sum() + correctable_fp.sum(), total_errors_I),
+            'fn_correctable': correctable_fn.sum(),
+            'fp_correctable': correctable_fp.sum(),
+            'fn_original': total_fn_I,
+            'fp_original': total_fp_I,
+            'original_error_count': total_errors_I
+        },
+        'fg_bg_stratification': {
+            'fg': {
+                'fn_correctable': correctable_fn_fg,
+                'fn_original': fn_original_fg,
+                'fn_fraction': safe_divide(correctable_fn_fg, fn_original_fg)
+            },
+            'bg': {
+                'fp_correctable': correctable_fp_bg,
+                'fp_original': fp_original_bg,
+                'fp_fraction': safe_divide(correctable_fp_bg, fp_original_bg)
+            }
+        },
+        'boundary_interior_stratification': {
+            'boundary': {
+                'fn_correctable': correctable_fn_boundary,
+                'fn_original': fn_original_boundary,
+                'fn_fraction': safe_divide(correctable_fn_boundary, fn_original_boundary),
+                'fp_correctable': correctable_fp_boundary,
+                'fp_original': fp_original_boundary,
+                'fp_fraction': safe_divide(correctable_fp_boundary, fp_original_boundary),
+                'total_correctable': correctable_fn_boundary + correctable_fp_boundary,
+                'total_original': fn_original_boundary + fp_original_boundary,
+                'total_fraction': safe_divide(correctable_fn_boundary + correctable_fp_boundary,
+                                              fn_original_boundary + fp_original_boundary)
+            },
+            'interior': {
+                'fn_correctable': correctable_fn_interior,
+                'fn_original': fn_original_interior,
+                'fn_fraction': safe_divide(correctable_fn_interior, fn_original_interior),
+                'fp_correctable': correctable_fp_interior,
+                'fp_original': fp_original_interior,
+                'fp_fraction': safe_divide(correctable_fp_interior, fp_original_interior),
+                'total_correctable': correctable_fn_interior + correctable_fp_interior,
+                'total_original': fn_original_interior + fp_original_interior,
+                'total_fraction': safe_divide(correctable_fn_interior + correctable_fp_interior,
+                                              fn_original_interior + fp_original_interior)
+            }
         }
     }
 
@@ -362,12 +451,13 @@ def measure_C6_fusion_baselines(pred_dict):
     }
 
 
-def process_predictions(h5_file):
+def process_predictions(h5_file, store_per_image=False):
     """Process one HDF5 file and compute all Measurement C metrics."""
     results = {
         'file': str(h5_file),
         'seeds': {}
     }
+    per_image_records = [] if store_per_image else None
 
     with h5py.File(h5_file, 'r') as f:
         network = f.attrs['network']
@@ -405,16 +495,20 @@ def process_predictions(h5_file):
                         'gt_mask': img_group['gt_mask'][:]
                     }
 
-                    C1_results.append(measure_C1_correctness_patterns(pred_dict))
-                    C2_results.append(measure_C2_shared_vs_specific_errors(pred_dict))
-                    C3_results.append(measure_C3_best_view_oracle(pred_dict))
+                    C1 = measure_C1_correctness_patterns(pred_dict)
+                    C2 = measure_C2_shared_vs_specific_errors(pred_dict)
+                    C3 = measure_C3_best_view_oracle(pred_dict)
+                    C4 = measure_C4_pixelwise_hard_oracle(pred_dict)
+                    C5 = measure_C5_pixelwise_soft_oracle(pred_dict)
+                    C6 = measure_C6_fusion_baselines(pred_dict)
 
-                    c4_result = measure_C4_pixelwise_hard_oracle(pred_dict)
-                    c5_result = measure_C5_pixelwise_soft_oracle(pred_dict)
+                    C1_results.append(C1)
+                    C2_results.append(C2)
+                    C3_results.append(C3)
 
                     # Per-image C4/C5 exact mask comparison
-                    c4_mask = c4_result['oracle_mask']
-                    c5_mask = c5_result['oracle_mask_c5']
+                    c4_mask = C4['oracle_mask']
+                    c5_mask = C5['oracle_mask_c5']
                     masks_match = np.array_equal(c4_mask, c5_mask)
 
                     if not masks_match:
@@ -422,9 +516,34 @@ def process_predictions(h5_file):
                         total_pixels = c4_mask.size
                         print(f"WARNING: C4/C5 mask mismatch in {img_name}: {mismatch_pixels}/{total_pixels} pixels differ")
 
-                    C4_results.append(c4_result)
-                    C5_results.append(c5_result)
-                    C6_results.append(measure_C6_fusion_baselines(pred_dict))
+                    C4_results.append(C4)
+                    C5_results.append(C5)
+                    C6_results.append(C6)
+
+                    if store_per_image:
+                        gt = pred_dict['gt_mask']
+                        mask_I = pred_dict['mask_I']
+                        per_image_records.append({
+                            'image': img_name,
+                            'seed': seed_name,
+                            'split': split_name,
+                            'network': network,
+                            'checkpoint_prefix': checkpoint_prefix,
+                            'metadata': {
+                                'shape': list(gt.shape),
+                                'foreground_pixels': int(gt.sum()),
+                                'foreground_fraction': float(gt.mean()),
+                                'fn_I': int((gt & (~mask_I)).sum()),
+                                'fp_I': int(((~gt) & mask_I).sum()),
+                                'total_errors_I': int((gt != mask_I).sum())
+                            },
+                            'C1': C1,
+                            'C2': C2,
+                            'C3': C3,
+                            'C4': {k: v for k, v in C4.items() if k != 'oracle_mask'},
+                            'C5': {k: v for k, v in C5.items() if k != 'oracle_mask_c5'},
+                            'C6': C6
+                        })
 
                 split_results = {
                     'n_images': len(C1_results),
@@ -446,7 +565,7 @@ def process_predictions(h5_file):
 
             results['seeds'][seed_name] = seed_results
 
-    return results
+    return results, per_image_records
 
 
 def aggregate_C1(results_list):
@@ -468,6 +587,7 @@ def aggregate_C2(results_list):
     1. Pooled error-weighted complementarity (sum correctable / sum original errors)
     2. Per-image complementarity conditional on nonzero original errors
     3. Number of zero-error images
+    4. FG/BG and boundary/interior stratification
     """
     # Filter images with nonzero errors
     nonzero_error_images = [
@@ -495,6 +615,34 @@ def aggregate_C2(results_list):
     else:
         per_image_fn_mean = per_image_fp_mean = per_image_total_mean = None
 
+    # FG/BG stratification
+    total_fg_fn_correctable = sum(r['fg_bg_stratification']['fg']['fn_correctable'] for r in results_list)
+    total_fg_fn_original = sum(r['fg_bg_stratification']['fg']['fn_original'] for r in results_list)
+    total_bg_fp_correctable = sum(r['fg_bg_stratification']['bg']['fp_correctable'] for r in results_list)
+    total_bg_fp_original = sum(r['fg_bg_stratification']['bg']['fp_original'] for r in results_list)
+
+    fg_fn_fraction = total_fg_fn_correctable / total_fg_fn_original if total_fg_fn_original > 0 else 0
+    bg_fp_fraction = total_bg_fp_correctable / total_bg_fp_original if total_bg_fp_original > 0 else 0
+
+    # Boundary/interior stratification
+    total_boundary_fn_correctable = sum(r['boundary_interior_stratification']['boundary']['fn_correctable'] for r in results_list)
+    total_boundary_fn_original = sum(r['boundary_interior_stratification']['boundary']['fn_original'] for r in results_list)
+    total_boundary_fp_correctable = sum(r['boundary_interior_stratification']['boundary']['fp_correctable'] for r in results_list)
+    total_boundary_fp_original = sum(r['boundary_interior_stratification']['boundary']['fp_original'] for r in results_list)
+
+    total_interior_fn_correctable = sum(r['boundary_interior_stratification']['interior']['fn_correctable'] for r in results_list)
+    total_interior_fn_original = sum(r['boundary_interior_stratification']['interior']['fn_original'] for r in results_list)
+    total_interior_fp_correctable = sum(r['boundary_interior_stratification']['interior']['fp_correctable'] for r in results_list)
+    total_interior_fp_original = sum(r['boundary_interior_stratification']['interior']['fp_original'] for r in results_list)
+
+    boundary_fn_fraction = total_boundary_fn_correctable / total_boundary_fn_original if total_boundary_fn_original > 0 else 0
+    boundary_fp_fraction = total_boundary_fp_correctable / total_boundary_fp_original if total_boundary_fp_original > 0 else 0
+    boundary_total_fraction = (total_boundary_fn_correctable + total_boundary_fp_correctable) / (total_boundary_fn_original + total_boundary_fp_original) if (total_boundary_fn_original + total_boundary_fp_original) > 0 else 0
+
+    interior_fn_fraction = total_interior_fn_correctable / total_interior_fn_original if total_interior_fn_original > 0 else 0
+    interior_fp_fraction = total_interior_fp_correctable / total_interior_fp_original if total_interior_fp_original > 0 else 0
+    interior_total_fraction = (total_interior_fn_correctable + total_interior_fp_correctable) / (total_interior_fn_original + total_interior_fp_original) if (total_interior_fn_original + total_interior_fp_original) > 0 else 0
+
     return {
         'n_images': len(results_list),
         'n_zero_error_images': n_zero_error,
@@ -514,6 +662,42 @@ def aggregate_C2(results_list):
         'shared_errors': {
             'fn_fraction_mean': np.mean([r['shared_fn_fraction_of_I_fn'] for r in results_list]),
             'fp_fraction_mean': np.mean([r['shared_fp_fraction_of_I_fp'] for r in results_list])
+        },
+        'fg_bg_stratification': {
+            'fg': {
+                'fn_correctable': total_fg_fn_correctable,
+                'fn_original': total_fg_fn_original,
+                'fn_fraction': fg_fn_fraction
+            },
+            'bg': {
+                'fp_correctable': total_bg_fp_correctable,
+                'fp_original': total_bg_fp_original,
+                'fp_fraction': bg_fp_fraction
+            }
+        },
+        'boundary_interior_stratification': {
+            'boundary': {
+                'fn_correctable': total_boundary_fn_correctable,
+                'fn_original': total_boundary_fn_original,
+                'fn_fraction': boundary_fn_fraction,
+                'fp_correctable': total_boundary_fp_correctable,
+                'fp_original': total_boundary_fp_original,
+                'fp_fraction': boundary_fp_fraction,
+                'total_correctable': total_boundary_fn_correctable + total_boundary_fp_correctable,
+                'total_original': total_boundary_fn_original + total_boundary_fp_original,
+                'total_fraction': boundary_total_fraction
+            },
+            'interior': {
+                'fn_correctable': total_interior_fn_correctable,
+                'fn_original': total_interior_fn_original,
+                'fn_fraction': interior_fn_fraction,
+                'fp_correctable': total_interior_fp_correctable,
+                'fp_original': total_interior_fp_original,
+                'fp_fraction': interior_fp_fraction,
+                'total_correctable': total_interior_fn_correctable + total_interior_fp_correctable,
+                'total_original': total_interior_fn_original + total_interior_fp_original,
+                'total_fraction': interior_total_fraction
+            }
         }
     }
 
@@ -568,20 +752,34 @@ def main():
                        help='HDF5 prediction files')
     parser.add_argument('--output', type=str, default='measurement_C_results.json',
                        help='Output JSON file')
+    parser.add_argument('--per-image-output', type=str, default=None,
+                       help='Output JSON file for per-image records (optional)')
 
     args = parser.parse_args()
 
     all_results = []
+    all_per_image_records = []
 
     for pred_file in args.predictions:
         print(f"\nProcessing {pred_file}...")
-        results = process_predictions(Path(pred_file))
+        results, per_image_records = process_predictions(
+            Path(pred_file),
+            store_per_image=(args.per_image_output is not None)
+        )
         all_results.append(results)
+        if per_image_records is not None:
+            all_per_image_records.extend(per_image_records)
 
     with open(args.output, 'w') as f:
         json.dump(all_results, f, indent=2, default=float)
 
     print(f"\nResults saved to {args.output}")
+
+    # Save per-image records if requested
+    if args.per_image_output is not None:
+        with open(args.per_image_output, 'w') as f:
+            json.dump(all_per_image_records, f, indent=2, default=float)
+        print(f"Per-image records saved to {args.per_image_output}")
 
     # Print summary
     print("\n" + "="*60)
