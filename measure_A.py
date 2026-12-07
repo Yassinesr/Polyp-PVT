@@ -27,30 +27,79 @@ def compute_dice(mask1, mask2, smooth=1.0):
 
 
 def compute_soft_dice(prob1, prob2, smooth=1.0):
-    """Soft Dice between probability maps."""
+    """Soft Dice similarity between probability maps.
+
+    NOTE: This is a similarity metric (1.0 for identical probs), not the
+    conventional soft Dice loss used in segmentation training (which compares
+    prob with binary GT). For segmentation evaluation, use compute_dice on
+    thresholded masks.
+
+    This measures agreement between two probability maps without requiring
+    a threshold or ground truth.
+    """
     p1 = prob1.flatten()
     p2 = prob2.flatten()
     intersection = (p1 * p2).sum()
     return (2.0 * intersection + smooth) / (p1.sum() + p2.sum() + smooth)
 
 
+def prob_mae(prob1, prob2):
+    """Mean absolute error between probability maps."""
+    return np.abs(prob1 - prob2).mean()
+
+
+def prob_cosine_similarity(prob1, prob2):
+    """Cosine similarity between probability maps (flattened as vectors)."""
+    p1 = prob1.flatten()
+    p2 = prob2.flatten()
+
+    norm1 = np.linalg.norm(p1)
+    norm2 = np.linalg.norm(p2)
+
+    if norm1 == 0 or norm2 == 0:
+        return 0.0
+
+    return np.dot(p1, p2) / (norm1 * norm2)
+
+
 def js_divergence(p, q, eps=1e-10):
     """Jensen-Shannon divergence between two probability distributions.
 
+    Implements numerically stable Bernoulli JS divergence in float64.
+
     Args:
-        p, q: Probability maps (H, W)
+        p, q: Probability maps (H, W), each pixel is Bernoulli parameter
         eps: Small constant for numerical stability
 
     Returns:
-        js: Mean JS divergence, or None if numerical issues
+        js: Mean JS divergence, or None if inputs invalid or numerical issues
     """
+    # Input validation
+    if not isinstance(p, np.ndarray) or not isinstance(q, np.ndarray):
+        return None
+
+    if p.shape != q.shape:
+        return None
+
+    # Check for NaN or inf
+    if not (np.all(np.isfinite(p)) and np.all(np.isfinite(q))):
+        return None
+
+    # Check bounds [0, 1]
+    if not (np.all((p >= 0) & (p <= 1)) and np.all((q >= 0) & (q <= 1))):
+        return None
+
+    # Convert to float64 for stability
+    p = p.astype(np.float64)
+    q = q.astype(np.float64)
+
     # Clip to valid probability range with epsilon margin
-    p = np.clip(p, eps, 1 - eps)
-    q = np.clip(q, eps, 1 - eps)
+    p = np.clip(p, eps, 1.0 - eps)
+    q = np.clip(q, eps, 1.0 - eps)
 
     # Bernoulli distributions: [1-p, p] and [1-q, q]
-    p_dist = np.stack([1 - p, p], axis=-1)
-    q_dist = np.stack([1 - q, q], axis=-1)
+    p_dist = np.stack([1.0 - p, p], axis=-1)
+    q_dist = np.stack([1.0 - q, q], axis=-1)
 
     m = 0.5 * (p_dist + q_dist)
 
@@ -64,19 +113,24 @@ def js_divergence(p, q, eps=1e-10):
         log_qm = np.log(q_dist / m)
 
         # Replace inf/nan with 0
-        log_pm = np.where(np.isfinite(log_pm), log_pm, 0)
-        log_qm = np.where(np.isfinite(log_qm), log_qm, 0)
+        log_pm = np.where(np.isfinite(log_pm), log_pm, 0.0)
+        log_qm = np.where(np.isfinite(log_qm), log_qm, 0.0)
 
         kl_pm = (p_dist * log_pm).sum(axis=-1)
         kl_qm = (q_dist * log_qm).sum(axis=-1)
 
     js = 0.5 * (kl_pm + kl_qm)
 
-    # Check for numerical issues
+    # Final validation
     if not np.all(np.isfinite(js)):
         return None  # Return None if still have issues
 
-    return js.mean()
+    # JS divergence is bounded [0, ln(2)] ≈ [0, 0.693]
+    js_mean = js.mean()
+    if js_mean < 0 or js_mean > 1.0:  # Sanity check (ln(2) = 0.693)
+        return None
+
+    return float(js_mean)
 
 
 def measure_A1_hard_flip_gap(pred_dict):
