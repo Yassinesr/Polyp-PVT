@@ -31,19 +31,24 @@ def compute_dice(mask1, mask2, smooth=1.0):
 def measure_B1_identity(pred_dict):
     """B1: Identity control - same prediction processed twice.
 
-    For HDF5 data, this verifies data loading/processing is deterministic.
-    Should be exactly 0 disagreement.
+    NOTE: Proper identity control requires two independent forward passes
+    on the same input. The current implementation compares a prediction
+    with itself (always 0.0 difference).
+
+    For true numerical sanity checking, this should be implemented in the
+    inference pipeline with duplicate forward passes.
     """
     prob_I = pred_dict['prob_I']
 
-    # Compare with itself
+    # Current: self-comparison (always 0)
     mae = np.abs(prob_I - prob_I).mean()
     mse = ((prob_I - prob_I) ** 2).mean()
 
     return {
         'mae': mae,
         'mse': mse,
-        'max_diff': np.abs(prob_I - prob_I).max()
+        'max_diff': np.abs(prob_I - prob_I).max(),
+        'note': 'Self-comparison - requires two independent forward passes for proper test'
     }
 
 
@@ -75,88 +80,20 @@ def measure_B2_roundtrip(pred_dict):
 
 
 def measure_B3_translation(pred_dict):
-    """B3: One-pixel translation sensitivity.
+    """B3: One-pixel translation sensitivity - NOT IMPLEMENTED.
 
-    NOTE: This measurement requires actual inference on translated inputs,
-    not post-hoc shifting of predictions. The current implementation is
-    a placeholder that will need integration with the inference pipeline
-    to perform true translation sensitivity analysis.
-
-    For now, this returns None to indicate the measurement is not yet
-    properly implemented.
+    Translation sensitivity requires inference on translated inputs.
+    This measurement is explicitly skipped.
     """
-    # TODO: Implement proper translation sensitivity by:
-    # 1. Translating input images by 1 pixel (h/v)
-    # 2. Running inference on translated inputs
-    # 3. Inverse-aligning predictions back to original coordinates
-    # 4. Comparing aligned predictions
-
-    return {
-        'mae_h': None,
-        'mae_v': None,
-        'hard_disagreement_h': None,
-        'hard_disagreement_v': None,
-        'dice_degradation_h': None,
-        'dice_degradation_v': None,
-        'note': 'Translation sensitivity requires inference on translated inputs - not implemented in post-processing'
-    }
+    return None  # Explicitly return None to skip this measurement
 
 
 def measure_B5_reflection_vs_translation(pred_dict):
-    """B5: Compare reflection disagreement with translation disagreement.
+    """B5: Reflection vs translation comparison - SKIPPED.
 
-    Is reflection-induced disagreement meaningfully larger than
-    ordinary spatial instability (1-pixel translation)?
+    Depends on B3 which is not implemented.
     """
-    prob_I = pred_dict['prob_I']
-    prob_H = pred_dict['prob_H']
-    prob_V = pred_dict['prob_V']
-
-    # Reflection disagreements
-    mae_reflect_H = np.abs(prob_I - prob_H).mean()
-    mae_reflect_V = np.abs(prob_I - prob_V).mean()
-
-    mask_I = prob_I > 0.5
-    mask_H = prob_H > 0.5
-    mask_V = prob_V > 0.5
-
-    dice_reflect_H = compute_dice(mask_I, mask_H)
-    dice_reflect_V = compute_dice(mask_I, mask_V)
-
-    # Translation disagreements (from B3)
-    B3_results = measure_B3_translation(pred_dict)
-    mae_trans_h = B3_results['mae_h']
-    mae_trans_v = B3_results['mae_v']
-    dice_trans_h = 1.0 - B3_results['hard_disagreement_h']
-    dice_trans_v = 1.0 - B3_results['hard_disagreement_v']
-
-    # Ratios: reflection / translation
-    ratio_mae_H = mae_reflect_H / (mae_trans_h + 1e-10)
-    ratio_mae_V = mae_reflect_V / (mae_trans_v + 1e-10)
-
-    ratio_dice_H = (1.0 - dice_reflect_H) / (1.0 - dice_trans_h + 1e-10)
-    ratio_dice_V = (1.0 - dice_reflect_V) / (1.0 - dice_trans_v + 1e-10)
-
-    return {
-        'reflection': {
-            'mae_H': mae_reflect_H,
-            'mae_V': mae_reflect_V,
-            'hard_gap_H': 1.0 - dice_reflect_H,
-            'hard_gap_V': 1.0 - dice_reflect_V
-        },
-        'translation': {
-            'mae_h': mae_trans_h,
-            'mae_v': mae_trans_v,
-            'hard_gap_h': 1.0 - dice_trans_h,
-            'hard_gap_v': 1.0 - dice_trans_v
-        },
-        'ratio_reflection_to_translation': {
-            'mae_H': ratio_mae_H,
-            'mae_V': ratio_mae_V,
-            'hard_gap_H': ratio_dice_H,
-            'hard_gap_V': ratio_dice_V
-        }
-    }
+    return None  # Explicitly return None to skip this measurement
 
 
 def process_predictions(h5_file):
@@ -199,15 +136,14 @@ def process_predictions(h5_file):
 
                     B1_results.append(measure_B1_identity(pred_dict))
                     B2_results.append(measure_B2_roundtrip(pred_dict))
-                    B3_results.append(measure_B3_translation(pred_dict))
-                    B5_results.append(measure_B5_reflection_vs_translation(pred_dict))
+                    # B3 and B5 explicitly skipped
 
                 split_results = {
                     'n_images': len(B1_results),
                     'B1_identity': aggregate_B1(B1_results),
                     'B2_roundtrip': aggregate_B2(B2_results),
-                    'B3_translation': aggregate_B3(B3_results),
-                    'B5_comparison': aggregate_B5(B5_results)
+                    'B3_translation': 'SKIPPED - requires inference on translated inputs',
+                    'B5_comparison': 'SKIPPED - depends on B3'
                 }
 
                 seed_results['splits'][split_name] = split_results

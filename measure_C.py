@@ -215,10 +215,11 @@ def measure_C4_pixelwise_hard_oracle(pred_dict):
     Construct oracle segmentation: for each pixel, use GT class (1 or 0)
     if at least one view is correct, otherwise use opposite of GT.
     """
-    mask_I = pred_dict['mask_I']
-    mask_H = pred_dict['mask_H']
-    mask_V = pred_dict['mask_V']
-    gt = pred_dict['gt_mask']
+    # Enforce boolean masks
+    mask_I = (pred_dict['mask_I']).astype(bool)
+    mask_H = (pred_dict['mask_H']).astype(bool)
+    mask_V = (pred_dict['mask_V']).astype(bool)
+    gt = (pred_dict['gt_mask']).astype(bool)
 
     # For each pixel, is at least one view correct?
     correct_I = (mask_I == gt)
@@ -228,7 +229,7 @@ def measure_C4_pixelwise_hard_oracle(pred_dict):
     at_least_one_correct = correct_I | correct_H | correct_V
 
     # Oracle prediction: GT class where any view correct, opposite otherwise
-    oracle_mask = np.where(at_least_one_correct, gt, ~gt)
+    oracle_mask = np.where(at_least_one_correct, gt, ~gt).astype(bool)
 
     # Compute Dice
     oracle_dice = compute_dice(oracle_mask, gt)
@@ -245,6 +246,7 @@ def measure_C4_pixelwise_hard_oracle(pred_dict):
 
     return {
         'oracle_dice': oracle_dice,
+        'oracle_mask': oracle_mask,  # Store for per-image C4/C5 comparison
         'original_dice': dice_I,
         'oracle_improvement': improvement,
         'dice_H': dice_H,
@@ -265,6 +267,9 @@ def measure_C5_pixelwise_soft_oracle(pred_dict):
     prob_H = pred_dict['prob_H']
     prob_V = pred_dict['prob_V']
     gt = pred_dict['gt_mask'].astype(np.float32)
+
+    # Enforce boolean ground truth for binary operations
+    gt_bool = (gt > 0.5).astype(bool)
 
     # For each pixel, pick prob closest to GT
     errors_I = np.abs(prob_I - gt)
@@ -295,10 +300,10 @@ def measure_C5_pixelwise_soft_oracle(pred_dict):
     union_I = prob_I.sum() + gt.sum()
     soft_dice_I = (2.0 * intersection_I + 1.0) / (union_I + 1.0)
 
-    # Hard Dice at 0.5 (should match C4)
-    oracle_mask = oracle_prob > 0.5
-    hard_dice_oracle = compute_dice(oracle_mask, gt > 0.5)  # Use same convention
-    hard_dice_I = compute_dice(prob_I > 0.5, gt > 0.5)
+    # Hard Dice at 0.5 (for C4 comparison)
+    oracle_mask_c5 = (oracle_prob > 0.5).astype(bool)
+    hard_dice_oracle = compute_dice(oracle_mask_c5, gt_bool)
+    hard_dice_I = compute_dice((prob_I > 0.5).astype(bool), gt_bool)
 
     return {
         'bce_oracle': bce_oracle,
@@ -309,7 +314,8 @@ def measure_C5_pixelwise_soft_oracle(pred_dict):
         'soft_dice_improvement': soft_dice_oracle - soft_dice_I,
         'hard_dice_oracle': hard_dice_oracle,
         'hard_dice_I': hard_dice_I,
-        'hard_dice_improvement': hard_dice_oracle - hard_dice_I
+        'hard_dice_improvement': hard_dice_oracle - hard_dice_I,
+        'oracle_mask_c5': oracle_mask_c5  # Store for per-image C4/C5 comparison
     }
 
 
@@ -402,8 +408,22 @@ def process_predictions(h5_file):
                     C1_results.append(measure_C1_correctness_patterns(pred_dict))
                     C2_results.append(measure_C2_shared_vs_specific_errors(pred_dict))
                     C3_results.append(measure_C3_best_view_oracle(pred_dict))
-                    C4_results.append(measure_C4_pixelwise_hard_oracle(pred_dict))
-                    C5_results.append(measure_C5_pixelwise_soft_oracle(pred_dict))
+
+                    c4_result = measure_C4_pixelwise_hard_oracle(pred_dict)
+                    c5_result = measure_C5_pixelwise_soft_oracle(pred_dict)
+
+                    # Per-image C4/C5 exact mask comparison
+                    c4_mask = c4_result['oracle_mask']
+                    c5_mask = c5_result['oracle_mask_c5']
+                    masks_match = np.array_equal(c4_mask, c5_mask)
+
+                    if not masks_match:
+                        mismatch_pixels = np.sum(c4_mask != c5_mask)
+                        total_pixels = c4_mask.size
+                        print(f"WARNING: C4/C5 mask mismatch in {img_name}: {mismatch_pixels}/{total_pixels} pixels differ")
+
+                    C4_results.append(c4_result)
+                    C5_results.append(c5_result)
                     C6_results.append(measure_C6_fusion_baselines(pred_dict))
 
                 split_results = {
@@ -442,13 +462,59 @@ def aggregate_C1(results_list):
 
 
 def aggregate_C2(results_list):
-    """Aggregate C2 shared vs specific errors."""
+    """Aggregate C2 shared vs specific errors.
+
+    Report:
+    1. Pooled error-weighted complementarity (sum correctable / sum original errors)
+    2. Per-image complementarity conditional on nonzero original errors
+    3. Number of zero-error images
+    """
+    # Filter images with nonzero errors
+    nonzero_error_images = [
+        r for r in results_list
+        if r['correctable_errors']['original_error_count'] > 0
+    ]
+
+    n_zero_error = len(results_list) - len(nonzero_error_images)
+
+    # Pooled: sum across all images
+    total_correctable_fn = sum(r['correctable_errors']['fn_correctable'] for r in results_list)
+    total_correctable_fp = sum(r['correctable_errors']['fp_correctable'] for r in results_list)
+    total_original_fn = sum(r['correctable_errors']['fn_original'] for r in results_list)
+    total_original_fp = sum(r['correctable_errors']['fp_original'] for r in results_list)
+
+    pooled_fn_fraction = total_correctable_fn / total_original_fn if total_original_fn > 0 else 0
+    pooled_fp_fraction = total_correctable_fp / total_original_fp if total_original_fp > 0 else 0
+    pooled_total_fraction = (total_correctable_fn + total_correctable_fp) / (total_original_fn + total_original_fp) if (total_original_fn + total_original_fp) > 0 else 0
+
+    # Per-image: mean across images with nonzero errors
+    if len(nonzero_error_images) > 0:
+        per_image_fn_mean = np.mean([r['correctable_errors']['fn_fraction'] for r in nonzero_error_images])
+        per_image_fp_mean = np.mean([r['correctable_errors']['fp_fraction'] for r in nonzero_error_images])
+        per_image_total_mean = np.mean([r['correctable_errors']['total_fraction'] for r in nonzero_error_images])
+    else:
+        per_image_fn_mean = per_image_fp_mean = per_image_total_mean = None
+
     return {
-        'shared_fn_fraction_mean': np.mean([r['shared_fn_fraction_of_I_fn'] for r in results_list]),
-        'shared_fp_fraction_mean': np.mean([r['shared_fp_fraction_of_I_fp'] for r in results_list]),
-        'correctable_fn_fraction_mean': np.mean([r['correctable_errors']['fn_fraction'] for r in results_list]),
-        'correctable_fp_fraction_mean': np.mean([r['correctable_errors']['fp_fraction'] for r in results_list]),
-        'correctable_total_fraction_mean': np.mean([r['correctable_errors']['total_fraction'] for r in results_list])
+        'n_images': len(results_list),
+        'n_zero_error_images': n_zero_error,
+        'pooled_complementarity': {
+            'fn_fraction': pooled_fn_fraction,
+            'fp_fraction': pooled_fp_fraction,
+            'total_fraction': pooled_total_fraction,
+            'total_correctable': total_correctable_fn + total_correctable_fp,
+            'total_original': total_original_fn + total_original_fp
+        },
+        'per_image_complementarity_given_nonzero_errors': {
+            'fn_fraction_mean': per_image_fn_mean,
+            'fp_fraction_mean': per_image_fp_mean,
+            'total_fraction_mean': per_image_total_mean,
+            'n_images': len(nonzero_error_images)
+        },
+        'shared_errors': {
+            'fn_fraction_mean': np.mean([r['shared_fn_fraction_of_I_fn'] for r in results_list]),
+            'fp_fraction_mean': np.mean([r['shared_fp_fraction_of_I_fp'] for r in results_list])
+        }
     }
 
 
