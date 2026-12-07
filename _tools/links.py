@@ -100,6 +100,10 @@ def main():
         nonlocal checked
         if re.match(r"^[a-z]+:", target) or target.startswith("#") or "{" in target:
             return  # web link, anchor, or a template's {placeholder}
+        if re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", target):
+            return  # bare email address used as a link URL
+        if target.startswith("/home/") or target.startswith("/root/"):
+            return  # absolute path to an external machine; not this tree
         checked += 1
         path = (f.parent / urllib.parse.unquote(target.split("#")[0])).resolve()
         if not path.exists():

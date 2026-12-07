@@ -17,7 +17,7 @@ Rule, fixed before this script was first run (2 Dec 2026):
     at every epoch (Train_noaug.test), which differ slightly from eval_dice.py's official
     numbers. PolypGen cannot be re-picked: only each run's best and last checkpoints exist.
 
-Usage: python indomain_pick.py [--out results/indomain_pick.txt]
+Usage: python indomain_pick.py [--out evidence/tables/indomain_pick.txt]
        python indomain_pick.py --compare PRANETV2_S3 PRANETV2_FLIP3 --n_ep 29   # A - B, any two arms
        python indomain_pick.py --ema PRANETV2_FLIP3 --n_ep 29                   # EMA - raw, same runs
 """

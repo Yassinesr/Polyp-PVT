@@ -91,7 +91,7 @@ E = [
  dict(id='EXP-13', title='Gradient similarity of flipped views (sharpness step)', date='2026-12-02', status='complete',
       hypothesis='Flipped views give gradients alike enough (r ≥ 0.5) for a cross-view sharpness step to be worth a run.', preregistered="yes (rule in grad_cos_check.py's header)",
       host=PN2 + ' (checkpoints)', arms=['PRANETV2_S3'], seeds='1-6', metric='r = (cos(up, flip) − cos(up, other)) / (1 − cos(up, other))', selection='init and last.pth',
-      compute='n/a', impl='not recorded', result='not recorded', launcher='grad_cos_check.py', report='research/reports/GRAD_COS_1288.md', raw=['research/reports/GRAD_COS_1288.md'],
+      compute='n/a', impl='not recorded', result='not recorded', launcher='grad_cos_check.py', report='research/reports/GRAD_COS_1288.md', raw=['evidence/runs/grad_cos.tsv', 'evidence/runs/grad_cos_pranetv2.txt'],
       verdict='"Result: DROP". "No training run is spent on it."', related=['EXP-14']),
  dict(id='EXP-14', title='Flips-only control at FCT compute (PraNet-V2)', date='2026-12-03', status='complete',
       hypothesis='The three views beat random flips given the same compute.', preregistered='yes, 2 Dec (header of run_pranetv2_flipcontrol.sh)', host=PN2 + ' (control: 87 epochs, 3 passes)',

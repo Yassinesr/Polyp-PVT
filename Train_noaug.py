@@ -804,7 +804,7 @@ def train(train_loader, model, optimizer, epoch, opt, state):
 def _save_indomain(model, scores, epoch, opt, state, key, fname, tag):
     """--save_indomain 1: keep the epoch with the best mean of Kvasir and CVC-ClinicDB, the two
     test sets whose images come from the training datasets. The other three test sets and
-    PolypGen play no part in this pick (the in-domain rule, results/INDOMAIN_PICK_1288.md)."""
+    PolypGen play no part in this pick (the in-domain rule, research/reports/INDOMAIN_PICK_1288.md)."""
     if not opt.save_indomain:
         return
     s = (scores['Kvasir'] + scores['CVC-ClinicDB']) / 2.0

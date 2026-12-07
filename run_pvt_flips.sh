@@ -6,7 +6,7 @@
 #  --epoch 100 so the loop runs 1..99, constant rate, evaluated every epoch), with each training
 #  image turned at random to upright, left-right or upside-down before use:
 #    --fct 0 --flip_control 1 --flip_passes 1 (--orientations 3 by default) --save_indomain 1
-#  It is the PraNet-V2 arm PRANETV2_FLIP1 (results/ORIENT_1288.md) on the second network. No weight
+#  It is the PraNet-V2 arm PRANETV2_FLIP1 (research/reports/ORIENT_1288.md) on the second network. No weight
 #  averaging: it showed no pre-registered gain on PraNet-V2, and scoring it every epoch costs time.
 #
 #  RULES, fixed on 4 Dec 2026 before any run (Dice points, seeds 1-6 paired, 95% t interval):

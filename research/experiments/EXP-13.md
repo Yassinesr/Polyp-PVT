@@ -19,7 +19,7 @@ result_commit: "not recorded"
 launcher: "grad_cos_check.py"
 result_report: research/reports/GRAD_COS_1288.md
 report_sha: f78f919566b8c409935e36ed26d195a9c8644da1
-raw_evidence: [research/reports/GRAD_COS_1288.md]
+raw_evidence: [evidence/runs/grad_cos.tsv, evidence/runs/grad_cos_pranetv2.txt]
 verdict: "\"Result: DROP\". \"No training run is spent on it.\""
 supersedes: "none"
 related_experiments: [EXP-14]
@@ -37,6 +37,6 @@ related_experiments: [EXP-14]
 - **Compute:** n/a
 - **Report:** [GRAD_COS_1288.md](../../research/reports/GRAD_COS_1288.md)
 - **Launcher:** grad_cos_check.py
-- **Raw evidence:** `research/reports/GRAD_COS_1288.md` (per-run rows: [runs.tsv](../artifacts/runs.tsv))
+- **Raw evidence:** `evidence/runs/grad_cos.tsv`, `evidence/runs/grad_cos_pranetv2.txt` (per-run rows: [runs.tsv](../artifacts/runs.tsv))
 - **Commits:** implementation not recorded; results not recorded
 - **Related:** [EXP-14](EXP-14.md)
