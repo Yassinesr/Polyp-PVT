@@ -26,3 +26,4 @@
 - [DEC-23 (tracker D23) Plain flips on Polyp-PVT (PVT_FLIP1) vs vanilla, and FCT minus plain flips, pre-registered (the second test fixed after launch, before any run finished).](DEC-23.md) - Plain flips on Polyp-PVT (PVT_FLIP1) vs vanilla, and FCT minus plain flips, pre-registered (the second test fixed after launch, before any run finishe (Decided)
 - [DEC-24 (tracker D24) PolypGen scoring of the flip arms (FLIP1 on both networks, FLIP3), inference only, with FCT minus plain flips pre-registered on each network.](DEC-24.md) - PolypGen scoring of the flip arms (FLIP1 on both networks, FLIP3), inference only, with FCT minus plain flips pre-registered on each network. (Decided (you))
 - [DEC-25 (tracker D25) Paper framing after the flips results.](DEC-25.md) - Paper framing after the flips results. (To confirm (O8))
+- [DEC-26 (tracker D26) HGM dropped as a host](DEC-26.md) - HGM dropped as a host; the paper covers Polyp-PVT and PraNet-V2. (Decided (you))

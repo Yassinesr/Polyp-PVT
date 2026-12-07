@@ -18,7 +18,7 @@ FCT and the controls must run on other people's networks without editing their c
 ## Shape
 
 - `PolypPVTHost` (this repo, `lib/pvt.py`), `PraNetV2Host` (`../PraNet-V2/binary_seg`, ca08522), `ASGNetHost`, `SAM2UNetHost`. `HOSTS` registry at `hosts.py:437`; `get_host` at 440.
-- Live: Polyp-PVT and PraNet-V2. Dropped: ASGNet, SAM2-UNet (code kept). Ghost: HGM - `run_1288.sh` launches `--host hgm`, but no HGM host exists here.
+- Live: Polyp-PVT and PraNet-V2. Dropped: ASGNet, SAM2-UNet (code kept). Dropped: HGM (DEC-26, 7 Dec); its stages remain in `run_1288.sh`, its host class only on the server.
 - `setup_hosts.sh` clones and pins the sibling repos.
 
 Citations: `hosts.py:161`, `hosts.py:232`, `hosts.py:437`.
