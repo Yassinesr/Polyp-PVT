@@ -121,6 +121,42 @@ def measure_A2_threshold_dependent(pred_dict, thresholds=[0.3, 0.4, 0.5, 0.6, 0.
     }
 
 
+def measure_A3_threshold_averaged(pred_dict, n_thresholds=50):
+    """A3: Threshold-averaged disagreement.
+
+    Average disagreement across a dense set of thresholds to avoid
+    dependence on a single threshold choice.
+    """
+    prob_I = pred_dict['prob_I']
+    prob_H = pred_dict['prob_H']
+    prob_V = pred_dict['prob_V']
+
+    thresholds = np.linspace(0.1, 0.9, n_thresholds)
+    gaps_H = []
+    gaps_V = []
+
+    for thresh in thresholds:
+        mask_I_t = prob_I > thresh
+        mask_H_t = prob_H > thresh
+        mask_V_t = prob_V > thresh
+
+        gap_H = 1.0 - compute_dice(mask_I_t, mask_H_t)
+        gap_V = 1.0 - compute_dice(mask_I_t, mask_V_t)
+
+        gaps_H.append(gap_H)
+        gaps_V.append(gap_V)
+
+    return {
+        'gap_H_mean': np.mean(gaps_H),
+        'gap_V_mean': np.mean(gaps_V),
+        'gap_H_std': np.std(gaps_H),
+        'gap_V_std': np.std(gaps_V),
+        'n_thresholds': n_thresholds
+    }
+        'gaps_V': gaps_V
+    }
+
+
 def measure_A4_soft_disagreement(pred_dict):
     """A4: Soft prediction disagreements in multiple metrics."""
     prob_I = pred_dict['prob_I']
@@ -256,6 +292,7 @@ def process_predictions(h5_file):
                 # Aggregate metrics across images
                 A1_results = []
                 A2_results = []
+                A3_results = []
                 A4_results = []
                 A5_results = []
 
@@ -281,9 +318,10 @@ def process_predictions(h5_file):
                         'mask_V': img_group['prob_V'][:] > 0.5,
                     }
 
-                    # Compute metrics
+                    # Compute measurements
                     A1_results.append(measure_A1_hard_flip_gap(pred_dict))
                     A2_results.append(measure_A2_threshold_dependent(pred_dict))
+                    A3_results.append(measure_A3_threshold_averaged(pred_dict))
                     A4_results.append(measure_A4_soft_disagreement(pred_dict))
                     A5_results.append(measure_A5_calibration(pred_dict))
 
@@ -292,6 +330,7 @@ def process_predictions(h5_file):
                     'n_images': len(A1_results),
                     'A1_hard_flip_gap': aggregate_A1(A1_results),
                     'A2_threshold_curve': aggregate_A2(A2_results),
+                    'A3_threshold_averaged': aggregate_A3(A3_results),
                     'A4_soft_disagreement': aggregate_A4(A4_results),
                     'A5_calibration': aggregate_A5(A5_results)
                 }
@@ -334,6 +373,18 @@ def aggregate_A2(results_list):
         'gaps_H_std': [np.std(g) for g in gaps_H_per_thresh],
         'gaps_V_mean': [np.mean(g) for g in gaps_V_per_thresh],
         'gaps_V_std': [np.std(g) for g in gaps_V_per_thresh]
+    }
+
+
+def aggregate_A3(results_list):
+    """Aggregate A3 threshold-averaged disagreement."""
+    return {
+        'gap_H_mean': np.mean([r['gap_H_mean'] for r in results_list]),
+        'gap_H_std_across_images': np.std([r['gap_H_mean'] for r in results_list]),
+        'gap_V_mean': np.mean([r['gap_V_mean'] for r in results_list]),
+        'gap_V_std_across_images': np.std([r['gap_V_mean'] for r in results_list]),
+        'within_image_std_H_mean': np.mean([r['gap_H_std'] for r in results_list]),
+        'within_image_std_V_mean': np.mean([r['gap_V_std'] for r in results_list])
     }
 
 
