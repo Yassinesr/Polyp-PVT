@@ -4,7 +4,8 @@
     python -I _tools/index_artifacts.py            # writes research/artifacts/_index.md and runs.tsv
     python -I _tools/index_artifacts.py --check    # exit 1 if the written files are out of date
 
-Reads only. Deterministic: rows are sorted, no clock time is written, so two runs on the same
+Indexes only files tracked by git, so every clone and the server produce the same index
+(untracked logs in a working folder are ignored). Reads only. Deterministic: rows are sorted, no clock time is written, so two runs on the same
 tree give byte-identical files. Everything comes from the files themselves:
   logs_<RUN>.txt         the header block Train_noaug.py prints (model, optimizer, batch, epochs,
                          FCT/control/EMA lines), the evaluation blocks (five per-set Dice lines and
@@ -17,6 +18,7 @@ Standard library only.
 import hashlib
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -86,7 +88,8 @@ def sha(p):
 
 def build():
     rows = []
-    for p in sorted(ROOT.glob('logs_*.txt')):
+    tracked = subprocess.check_output(['git', '-C', str(ROOT), 'ls-files', 'logs_*.txt', 'evidence'], text=True).split()
+    for p in sorted(ROOT / f for f in tracked if f.startswith('logs_') and '/' not in f):
         run = RUN.match(p.name).group(1)
         m = SEED.match(run)
         arm, seed = (m.group(1), m.group(2)) if m else (run, '')
@@ -99,8 +102,8 @@ def build():
                      r['finished'], r['first'], r['last'], maps, cks, p.name])
     files = []
     for d in ('evidence/runs', 'evidence/tables'):
-        for p in sorted((ROOT / d).glob('*')):
-            if p.is_file():
+        for p in sorted(ROOT / f for f in tracked if f.startswith(d + '/')):
+            if p.is_file() and p.name != 'CONTEXT.md':
                 files.append([d + '/' + p.name, str(p.stat().st_size), sha(p)])
     for name in ('flip_gap.tsv', 'feature_flip_gap.tsv', 'feature_origin.tsv', 'per_image_dice.csv', 'train_log_noaug.log'):
         p = ROOT / name
