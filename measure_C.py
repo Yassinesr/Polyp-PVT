@@ -37,13 +37,13 @@ def compute_boundary_mask(gt_mask, distance=3):
     """
     gt_bool = gt_mask.astype(bool)
 
-    # Distance from FG boundary (inside FG region)
-    dist_inside = distance_transform_edt(gt_bool)
-    # Distance from BG boundary (inside BG region)
-    dist_outside = distance_transform_edt(~gt_bool)
+    # Distance to nearest FG pixel (from any location)
+    dist_from_fg = distance_transform_edt(~gt_bool)
+    # Distance to nearest BG pixel (from any location)
+    dist_from_bg = distance_transform_edt(gt_bool)
 
-    # Boundary: within distance from edge on either side
-    boundary = (dist_inside <= distance) | (dist_outside <= distance)
+    # Boundary: within distance of BOTH FG and BG edges
+    boundary = (dist_from_fg <= distance) & (dist_from_bg <= distance)
     return boundary
 
 

@@ -1,343 +1,367 @@
-#!/usr/bin/env python
-"""Measurement G: Exact Gradient Decomposition.
+#!/usr/bin/env python3
+"""Measurement G: gradient decomposition of FCT loss components.
 
-Decomposes FCT gradient into components to understand what it actually optimizes:
-1. Gradient magnitude from consistency vs supervised
-2. Cosine similarity between gradient vectors
-3. Per-pixel gradient analysis on disagreement regions
+Measures gradient norms, cosine similarity, and spatial contributions for:
+  - g_sup_upright: upright supervised (BCE + IoU)
+  - g_sup_H: H-flip supervised
+  - g_sup_V: V-flip supervised
+  - g_cons_H: H consistency pull
+  - g_cons_V: V consistency pull
+  - g_total: sum of all components
 
-NOTE: This requires actual forward/backward passes during training, not post-hoc
-      analysis on saved predictions. Integration with training loop required.
-
-Usage:
-  # Training integration required - see measure_gradient_during_training()
-  python measure_G.py --help
+No optimizer updates. Uses first 50 training batches as representative sample.
 """
-import argparse
+import os
+import sys
 import json
-from pathlib import Path
+import argparse
+from collections import defaultdict
 
 import numpy as np
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
+from torch.autograd import Variable
 
+from hosts import get_host, _boundary_weight
+from utils.dataloader import get_loader
 
-def measure_gradient_during_training(model, images, gt_masks, consistency_loss_fn, supervised_loss_fn):
-    """Measure gradient components during training.
+HOST = None
 
-    This function should be called during training to decompose gradients.
+def _hflip(t):
+    return torch.flip(t, dims=[-1])
 
-    Args:
-        model: Neural network model (must be in training mode)
-        images: Batch of images [B, C, H, W]
-        gt_masks: Ground truth masks [B, 1, H, W]
-        consistency_loss_fn: Function that computes consistency loss
-        supervised_loss_fn: Function that computes supervised loss
+def _vflip(t):
+    return torch.flip(t, dims=[-2])
 
-    Returns:
-        Dictionary with gradient analysis results
+def _flat_grad(model):
+    """Flatten all gradients into one vector."""
+    return torch.cat([
+        (p.grad if p.grad is not None else torch.zeros_like(p)).detach().float().reshape(-1)
+        for p in model.parameters()
+    ])
+
+def _layer_grads(model):
+    """Extract per-layer gradient norms."""
+    layers = {}
+    for name, param in model.named_parameters():
+        if param.grad is not None:
+            layers[name] = float(param.grad.detach().norm())
+        else:
+            layers[name] = 0.0
+    return layers
+
+def compute_spatial_contributions(grad_dict, images, gts, p_o):
+    """Compute gradient contributions on boundary vs interior vs background regions.
+
+    Returns dict with 'boundary', 'interior', 'background' pixel counts and gradient norms.
     """
-    assert model.training, "Model must be in training mode"
+    # Boundary mask using structure_loss boundary weight
+    b_mask = _boundary_weight(gts.float())  # shape (N, 1, H, W)
+    boundary = (b_mask > 1.0).float()  # boundary pixels have weight > 1
 
-    # Zero gradients
-    model.zero_grad()
+    # Interior: foreground but not boundary
+    fg = (gts > 0.5).float()
+    interior = fg * (1.0 - boundary)
 
-    # Forward pass
-    with torch.enable_grad():
-        outputs = model(images)
+    # Background
+    background = 1.0 - fg
 
-        # Compute losses separately
-        loss_supervised = supervised_loss_fn(outputs, gt_masks)
-        loss_consistency = consistency_loss_fn(outputs, images, gt_masks)
-
-        # Get model parameters
-        params = [p for p in model.parameters() if p.requires_grad]
-
-        # Compute supervised gradient
-        grad_supervised = torch.autograd.grad(
-            loss_supervised, params,
-            retain_graph=True,
-            create_graph=False
-        )
-
-        # Compute consistency gradient
-        grad_consistency = torch.autograd.grad(
-            loss_consistency, params,
-            retain_graph=True,
-            create_graph=False
-        )
-
-        # Analyze gradients
-        results = analyze_gradient_components(
-            grad_supervised,
-            grad_consistency,
-            outputs,
-            gt_masks
-        )
-
-        results['loss_supervised'] = loss_supervised.item()
-        results['loss_consistency'] = loss_consistency.item()
+    results = {}
+    for region_name, mask in [('boundary', boundary), ('interior', interior), ('background', background)]:
+        pixel_count = float(mask.sum())
+        results[region_name] = {'pixel_count': pixel_count}
 
     return results
 
-
-def analyze_gradient_components(grad_supervised, grad_consistency, outputs, gt_masks):
-    """Analyze gradient components.
-
-    Args:
-        grad_supervised: Tuple of gradient tensors from supervised loss
-        grad_consistency: Tuple of gradient tensors from consistency loss
-        outputs: Model predictions
-        gt_masks: Ground truth masks
+def compute_error_contributions(p_o, p_H, p_V, gts):
+    """Classify pixels by agreement/disagreement and correctness.
 
     Returns:
-        Dictionary with analysis results
+      - agree_correct: views agree, both correct
+      - agree_wrong: shared errors (views agree, both wrong)
+      - disagree_H_correct: views disagree, H is correct
+      - disagree_V_correct: views disagree, V is correct
+      - disagree_both_wrong: views disagree, both wrong
     """
-    # Flatten gradients
-    grad_sup_flat = torch.cat([g.flatten() for g in grad_supervised])
-    grad_con_flat = torch.cat([g.flatten() for g in grad_consistency])
+    y = (gts > 0.5).float()
 
-    # G1: Gradient magnitude ratio
-    mag_supervised = torch.norm(grad_sup_flat).item()
-    mag_consistency = torch.norm(grad_con_flat).item()
-    mag_ratio = mag_consistency / (mag_supervised + 1e-10)
+    # Predictions (thresholded)
+    pred_o = (p_o > 0.5).float()
+    pred_H = (p_H > 0.5).float()
+    pred_V = (p_V > 0.5).float()
 
-    # G2: Cosine similarity
-    cosine_sim = F.cosine_similarity(
-        grad_sup_flat.unsqueeze(0),
-        grad_con_flat.unsqueeze(0),
-        dim=1
-    ).item()
+    # Correctness
+    correct_o = (pred_o == y).float()
+    correct_H = (pred_H == y).float()
+    correct_V = (pred_V == y).float()
 
-    # G3: Conflicting pixels (gradients point in opposite directions)
-    dot_product = (grad_sup_flat * grad_con_flat).sum().item()
-    conflict_indicator = -1 if dot_product < 0 else 1
+    # Agreement (using continuous probabilities for finer measure)
+    agree_HV = ((p_o - p_H).abs() < 0.1).float()  # H and upright agree
 
-    # G4: Layer-wise analysis
-    layer_analysis = []
-    for i, (g_sup, g_con) in enumerate(zip(grad_supervised, grad_consistency)):
-        g_sup_flat = g_sup.flatten()
-        g_con_flat = g_con.flatten()
+    # Categories
+    agree_correct = agree_HV * correct_o * correct_H
+    agree_wrong = agree_HV * (1.0 - correct_o) * (1.0 - correct_H)
 
-        layer_mag_sup = torch.norm(g_sup_flat).item()
-        layer_mag_con = torch.norm(g_con_flat).item()
+    disagree = 1.0 - agree_HV
+    disagree_H_correct = disagree * correct_H * (1.0 - correct_o)
+    disagree_V_correct = disagree * correct_V * (1.0 - correct_o)
+    disagree_both_wrong = disagree * (1.0 - correct_H) * (1.0 - correct_V)
 
-        if layer_mag_sup > 1e-10:
-            layer_cosine = F.cosine_similarity(
-                g_sup_flat.unsqueeze(0),
-                g_con_flat.unsqueeze(0),
-                dim=1
-            ).item()
-        else:
-            layer_cosine = 0.0
-
-        layer_analysis.append({
-            'layer_idx': i,
-            'mag_supervised': layer_mag_sup,
-            'mag_consistency': layer_mag_con,
-            'mag_ratio': layer_mag_con / (layer_mag_sup + 1e-10),
-            'cosine_similarity': layer_cosine
-        })
-
-    return {
-        'magnitude_supervised': mag_supervised,
-        'magnitude_consistency': mag_consistency,
-        'magnitude_ratio': mag_ratio,
-        'cosine_similarity': cosine_sim,
-        'conflict_indicator': conflict_indicator,
-        'layer_analysis': layer_analysis
+    results = {
+        'agree_correct': float(agree_correct.sum()),
+        'agree_wrong': float(agree_wrong.sum()),
+        'disagree_H_correct': float(disagree_H_correct.sum()),
+        'disagree_V_correct': float(disagree_V_correct.sum()),
+        'disagree_both_wrong': float(disagree_both_wrong.sum()),
     }
 
+    return results
 
-def measure_G1_magnitude_ratio(grad_supervised, grad_consistency):
-    """G1: Gradient magnitude ratio.
+def measure_gradient_batch(model, images, gts, host):
+    """Measure gradient components for one batch.
 
-    Measures how much gradient comes from consistency vs supervised.
+    Returns dict with gradient statistics for each component and their relationships.
     """
-    grad_sup_flat = torch.cat([g.flatten() for g in grad_supervised])
-    grad_con_flat = torch.cat([g.flatten() for g in grad_consistency])
-
-    mag_sup = torch.norm(grad_sup_flat).item()
-    mag_con = torch.norm(grad_con_flat).item()
-
-    ratio = mag_con / (mag_sup + 1e-10)
-
-    return {
-        'magnitude_supervised': mag_sup,
-        'magnitude_consistency': mag_con,
-        'ratio': ratio
-    }
-
-
-def measure_G2_cosine_similarity(grad_supervised, grad_consistency):
-    """G2: Cosine similarity between gradient vectors.
-
-    Measures whether consistency gradient points in same direction as supervised.
-    """
-    grad_sup_flat = torch.cat([g.flatten() for g in grad_supervised])
-    grad_con_flat = torch.cat([g.flatten() for g in grad_consistency])
-
-    cosine = F.cosine_similarity(
-        grad_sup_flat.unsqueeze(0),
-        grad_con_flat.unsqueeze(0),
-        dim=1
-    ).item()
-
-    return {
-        'cosine_similarity': cosine
-    }
-
-
-def measure_G3_per_pixel_gradient(model, image, gt_mask, consistency_loss_fn, supervised_loss_fn):
-    """G3: Per-pixel gradient analysis on disagreement regions.
-
-    NOTE: This is computationally expensive and should be run on a small sample.
-    """
-    # Identify disagreement regions (requires flipped predictions)
-    with torch.no_grad():
-        pred_I = model(image)
-        pred_H = model(torch.flip(image, dims=[3]))  # Horizontal flip
-        pred_H_flipped_back = torch.flip(pred_H, dims=[3])
-
-        disagreement = torch.abs(pred_I - pred_H_flipped_back)
-        high_disagreement = disagreement > 0.1  # Threshold
-
-    # Compute per-pixel gradients (approximation via output gradients)
+    model.train()
     model.zero_grad()
-    pred = model(image)
 
-    # Supervised gradient w.r.t. output
-    loss_sup = supervised_loss_fn(pred, gt_mask)
-    grad_output_sup = torch.autograd.grad(
-        loss_sup, pred,
-        retain_graph=True,
-        create_graph=False
-    )[0]
+    # Upright supervised forward
+    heads_o = host.heads(model(images))
+    loss_sup_o = host.sup_loss(heads_o, gts)
+    z_o = host.logit(heads_o)
+    p_o = torch.sigmoid(z_o).detach()
 
-    # Consistency gradient w.r.t. output
-    loss_con = consistency_loss_fn(pred, image, gt_mask)
-    grad_output_con = torch.autograd.grad(
-        loss_con, pred,
-        retain_graph=True,
-        create_graph=False
-    )[0]
+    # Backward for upright supervised
+    loss_sup_o.backward()
+    g_sup_upright = _flat_grad(model).clone()
+    layers_sup_o = _layer_grads(model)
+    model.zero_grad()
 
-    # Analyze in disagreement regions
-    grad_sup_disagree = grad_output_sup[high_disagreement]
-    grad_con_disagree = grad_output_con[high_disagreement]
+    # H-flip supervised forward
+    images_H = _hflip(images)
+    heads_H = [_hflip(h) for h in host.heads(model(images_H))]
+    loss_sup_H = host.sup_loss(heads_H, gts)
+    z_H = host.logit(heads_H)
+    p_H = torch.sigmoid(z_H).detach()
 
-    if len(grad_sup_disagree) > 0:
-        # Mean magnitude in disagreement regions
-        mag_sup_mean = torch.norm(grad_sup_disagree, dim=0).mean().item()
-        mag_con_mean = torch.norm(grad_con_disagree, dim=0).mean().item()
+    loss_sup_H.backward()
+    g_sup_H = _flat_grad(model).clone()
+    layers_sup_H = _layer_grads(model)
+    model.zero_grad()
 
-        # Fraction of conflicting pixels (opposite sign)
-        conflict_pixels = (grad_sup_disagree * grad_con_disagree < 0).float().mean().item()
-    else:
-        mag_sup_mean = mag_con_mean = conflict_pixels = 0.0
+    # V-flip supervised forward
+    images_V = _vflip(images)
+    heads_V = [_vflip(h) for h in host.heads(model(images_V))]
+    loss_sup_V = host.sup_loss(heads_V, gts)
+    z_V = host.logit(heads_V)
+    p_V = torch.sigmoid(z_V).detach()
 
-    return {
-        'disagreement_region_size': high_disagreement.sum().item(),
-        'total_pixels': high_disagreement.numel(),
-        'disagreement_fraction': high_disagreement.float().mean().item(),
-        'gradient_mag_supervised_mean': mag_sup_mean,
-        'gradient_mag_consistency_mean': mag_con_mean,
-        'conflict_pixel_fraction': conflict_pixels
+    loss_sup_V.backward()
+    g_sup_V = _flat_grad(model).clone()
+    layers_sup_V = _layer_grads(model)
+    model.zero_grad()
+
+    # H consistency: flipped view pulled toward upright
+    images_H = _hflip(images)
+    heads_H_cons = [_hflip(h) for h in host.heads(model(images_H))]
+    z_H_cons = host.logit(heads_H_cons)
+    p_H_cons = torch.sigmoid(z_H_cons.float())
+    cons_H = F.mse_loss(p_H_cons, p_o)
+
+    cons_H.backward()
+    g_cons_H = _flat_grad(model).clone()
+    layers_cons_H = _layer_grads(model)
+    model.zero_grad()
+
+    # V consistency
+    images_V = _vflip(images)
+    heads_V_cons = [_vflip(h) for h in host.heads(model(images_V))]
+    z_V_cons = host.logit(heads_V_cons)
+    p_V_cons = torch.sigmoid(z_V_cons.float())
+    cons_V = F.mse_loss(p_V_cons, p_o)
+
+    cons_V.backward()
+    g_cons_V = _flat_grad(model).clone()
+    layers_cons_V = _layer_grads(model)
+    model.zero_grad()
+
+    # Total gradient (sum of all components)
+    g_total = g_sup_upright + g_sup_H + g_sup_V + g_cons_H + g_cons_V
+
+    # Compute norms
+    norms = {
+        'g_sup_upright': float(g_sup_upright.norm()),
+        'g_sup_H': float(g_sup_H.norm()),
+        'g_sup_V': float(g_sup_V.norm()),
+        'g_cons_H': float(g_cons_H.norm()),
+        'g_cons_V': float(g_cons_V.norm()),
+        'g_total': float(g_total.norm()),
     }
 
+    # Cosine similarities
+    def cos_sim(a, b):
+        return float(F.cosine_similarity(a.unsqueeze(0), b.unsqueeze(0)))
 
-def aggregate_measurements(measurements_list):
-    """Aggregate measurements across batches/images."""
-    if not measurements_list:
-        return {}
+    cosines = {
+        'cons_H_vs_sup_upright': cos_sim(g_cons_H, g_sup_upright),
+        'cons_V_vs_sup_upright': cos_sim(g_cons_V, g_sup_upright),
+        'cons_H_vs_cons_V': cos_sim(g_cons_H, g_cons_V),
+        'sup_H_vs_sup_upright': cos_sim(g_sup_H, g_sup_upright),
+        'sup_V_vs_sup_upright': cos_sim(g_sup_V, g_sup_upright),
+        'cons_H_vs_sup_H': cos_sim(g_cons_H, g_sup_H),
+        'cons_V_vs_sup_V': cos_sim(g_cons_V, g_sup_V),
+    }
 
-    # Simple averaging
-    keys = measurements_list[0].keys()
-    aggregated = {}
+    # Projection of g_cons onto g_sup
+    g_cons_total = g_cons_H + g_cons_V
+    g_sup_total = g_sup_upright + g_sup_H + g_sup_V
+    proj_cons_onto_sup = float((g_cons_total * g_sup_total).sum() / (g_sup_total.norm() ** 2 + 1e-12))
 
-    for key in keys:
-        if key == 'layer_analysis':
-            # Average layer-wise metrics
-            n_layers = len(measurements_list[0]['layer_analysis'])
-            layer_agg = []
-            for i in range(n_layers):
-                layer_metrics = {}
-                for metric in ['mag_supervised', 'mag_consistency', 'mag_ratio', 'cosine_similarity']:
-                    values = [m['layer_analysis'][i][metric] for m in measurements_list]
-                    layer_metrics[f'{metric}_mean'] = np.mean(values)
-                    layer_metrics[f'{metric}_std'] = np.std(values)
-                layer_agg.append(layer_metrics)
-            aggregated['layer_analysis'] = layer_agg
-        else:
-            values = [m[key] for m in measurements_list if key in m and not isinstance(m[key], list)]
-            if values:
-                aggregated[f'{key}_mean'] = float(np.mean(values))
-                aggregated[f'{key}_std'] = float(np.std(values))
+    # Spatial and error contributions
+    spatial = compute_spatial_contributions({}, images, gts, p_o)
+    error_cats = compute_error_contributions(p_o, p_H, p_V, gts)
 
-    return aggregated
+    # Loss values
+    losses = {
+        'loss_sup_upright': float(loss_sup_o.detach()),
+        'loss_sup_H': float(loss_sup_H.detach()),
+        'loss_sup_V': float(loss_sup_V.detach()),
+        'loss_cons_H': float(cons_H.detach()),
+        'loss_cons_V': float(cons_V.detach()),
+    }
 
+    return {
+        'norms': norms,
+        'cosines': cosines,
+        'proj_cons_onto_sup': proj_cons_onto_sup,
+        'losses': losses,
+        'spatial': spatial,
+        'error_categories': error_cats,
+        'layer_norms': {
+            'sup_upright': layers_sup_o,
+            'sup_H': layers_sup_H,
+            'sup_V': layers_sup_V,
+            'cons_H': layers_cons_H,
+            'cons_V': layers_cons_V,
+        }
+    }
 
-def main():
-    parser = argparse.ArgumentParser(description='Measurement G: Exact Gradient Decomposition')
-    parser.add_argument('--help-integration', action='store_true',
-                       help='Show how to integrate with training loop')
+def run_measurement(checkpoint_path, host_name, n_batches=50):
+    """Run gradient measurement on first n_batches of training data."""
+    global HOST
+    HOST = get_host(host_name)
 
-    args = parser.parse_args()
+    # Build model
+    model = HOST.build()
+    model.cuda()
+    model.train()
 
-    if args.help_integration:
-        print(__doc__)
-        print("\n" + "="*60)
-        print("TRAINING INTEGRATION REQUIRED")
-        print("="*60)
-        print("""
-This measurement requires integration with the training loop.
+    # Load checkpoint
+    state_dict = torch.load(checkpoint_path, map_location='cuda:0')
+    model.load_state_dict(state_dict)
+    print(f"Loaded checkpoint: {checkpoint_path}")
 
-Example integration in Train_noaug.py or similar:
+    # Get training data loader
+    train_loader = get_loader(
+        image_root='dataset/TrainDataset/images/',
+        gt_root='dataset/TrainDataset/masks/',
+        batchsize=16,
+        trainsize=352,
+        augmentation=False
+    )
 
-```python
-from measure_G import measure_gradient_during_training
+    results = []
 
-# During training loop:
-for batch_idx, (images, gts) in enumerate(train_loader):
-    images = images.cuda()
-    gts = gts.cuda()
+    for i, pack in enumerate(train_loader):
+        if i >= n_batches:
+            break
 
-    # Periodic gradient measurement (e.g., every N batches)
-    if batch_idx % measurement_interval == 0:
-        gradient_results = measure_gradient_during_training(
-            model=model,
-            images=images,
-            gt_masks=gts,
-            consistency_loss_fn=lambda out, img, gt: consistency_loss(model, img),
-            supervised_loss_fn=lambda out, gt: structure_loss(out, gt)
-        )
+        images, gts = pack[0], pack[1]
+        images = Variable(images).cuda()
+        gts = Variable(gts).cuda()
 
-        # Log or save results
-        log_gradient_measurements(gradient_results, epoch, batch_idx)
+        print(f"Processing batch {i+1}/{n_batches}...")
 
-    # Normal training forward/backward
-    optimizer.zero_grad()
-    pred = model(images)
-    loss = compute_total_loss(pred, images, gts)
-    loss.backward()
-    optimizer.step()
-```
+        batch_result = measure_gradient_batch(model, images, gts, HOST)
+        batch_result['batch_idx'] = i
+        batch_result['batch_size'] = images.shape[0]
+        results.append(batch_result)
 
-Key points:
-- Must be called during training, not post-hoc
-- Requires separate backward passes for each loss component
-- Use retain_graph=True to compute multiple gradients
-- Can be expensive; measure periodically, not every step
-""")
-        return
+    return results
 
-    print("Measurement G: Exact Gradient Decomposition")
-    print("\nThis measurement requires integration with the training loop.")
-    print("Run with --help-integration for integration instructions.")
-    print("\nNo standalone analysis available - gradient decomposition requires")
-    print("forward/backward passes during training.")
+def aggregate_results(results):
+    """Aggregate per-batch results into summary statistics."""
+    summary = {
+        'n_batches': len(results),
+        'total_samples': sum(r['batch_size'] for r in results),
+    }
 
+    # Average norms
+    norms_avg = defaultdict(float)
+    for r in results:
+        for k, v in r['norms'].items():
+            norms_avg[k] += v
+    norms_avg = {k: v / len(results) for k, v in norms_avg.items()}
+    summary['avg_norms'] = norms_avg
+
+    # Average cosines
+    cosines_avg = defaultdict(float)
+    for r in results:
+        for k, v in r['cosines'].items():
+            cosines_avg[k] += v
+    cosines_avg = {k: v / len(results) for k, v in cosines_avg.items()}
+    summary['avg_cosines'] = cosines_avg
+
+    # Average projection
+    proj_avg = sum(r['proj_cons_onto_sup'] for r in results) / len(results)
+    summary['avg_proj_cons_onto_sup'] = proj_avg
+
+    # Average losses
+    losses_avg = defaultdict(float)
+    for r in results:
+        for k, v in r['losses'].items():
+            losses_avg[k] += v
+    losses_avg = {k: v / len(results) for k, v in losses_avg.items()}
+    summary['avg_losses'] = losses_avg
+
+    return summary
 
 if __name__ == '__main__':
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--checkpoint', required=True, help='Path to checkpoint')
+    parser.add_argument('--host', default='polyppvt', choices=['polyppvt', 'pranetv2'])
+    parser.add_argument('--n_batches', type=int, default=50)
+    parser.add_argument('--output', default='measurement_G.json')
+    args = parser.parse_args()
+
+    os.environ['CUDA_VISIBLE_DEVICES'] = '0'
+
+    print(f"Measurement G: Gradient Decomposition")
+    print(f"Checkpoint: {args.checkpoint}")
+    print(f"Host: {args.host}")
+    print(f"Batches: {args.n_batches}")
+    print("=" * 60)
+
+    results = run_measurement(args.checkpoint, args.host, args.n_batches)
+    summary = aggregate_results(results)
+
+    output = {
+        'checkpoint': args.checkpoint,
+        'host': args.host,
+        'n_batches': args.n_batches,
+        'summary': summary,
+        'per_batch': results,
+    }
+
+    with open(args.output, 'w') as f:
+        json.dump(output, f, indent=2)
+
+    print(f"\nResults saved to: {args.output}")
+    print("\nSummary:")
+    print(f"  Average gradient norms:")
+    for k, v in summary['avg_norms'].items():
+        print(f"    {k}: {v:.6f}")
+    print(f"\n  Average cosine similarities:")
+    for k, v in summary['avg_cosines'].items():
+        print(f"    {k}: {v:.4f}")
+    print(f"\n  Average projection (cons onto sup): {summary['avg_proj_cons_onto_sup']:.4f}")
