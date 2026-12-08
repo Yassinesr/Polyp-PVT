@@ -18,7 +18,7 @@ CHECKPOINTS_PVT="PVT_FLIP1"
 CHECKPOINTS_PRANET="PRANETV2_FLIP1"
 SEEDS="1,2,3,4,5,6"
 CHECKPOINT_TYPE="val"  # Use validation-selected checkpoints
-SPLITS="train,test"    # Both training and test data
+SPLITS="train,val"     # Development: train+val only (use --allow-test-data for pre-registered experiments)
 
 # Smoke test mode (100 images per split)
 SMOKE_TEST=0
@@ -60,11 +60,14 @@ if [ $SMOKE_TEST -eq 1 ]; then
 
     PRED_FILES="diag_predictions_smoke_*.h5"
 else
-    # Full run: sequential on GPU 0 only (GPU 1 is shared)
-    echo "Starting sequential inference on GPU 0..."
+    # Full run: parallel on both GPUs (GPU 0: PVT, GPU 1: PraNet-V2)
+    echo "Starting parallel inference..."
+    echo "  GPU 0: Polyp-PVT"
+    echo "  GPU 1: PraNet-V2"
     echo ""
 
-    echo "Running PVT..."
+    # Launch both in background
+    echo "Launching PVT on GPU 0..."
     CUDA_VISIBLE_DEVICES=0 python diag_pipeline.py \
         --network pvt \
         --checkpoints $CHECKPOINTS_PVT \
@@ -72,19 +75,30 @@ else
         --checkpoint_type $CHECKPOINT_TYPE \
         --splits $SPLITS \
         --output diag_predictions_pvt_${CHECKPOINTS_PVT}.h5 \
-        > logs_diag_pvt.txt 2>&1
-    echo "✓ PVT inference complete"
-    echo ""
+        > logs_diag_pvt.txt 2>&1 &
+    PID_PVT=$!
 
-    echo "Running PraNet-V2..."
-    CUDA_VISIBLE_DEVICES=0 python diag_pipeline.py \
+    echo "Launching PraNet-V2 on GPU 1..."
+    CUDA_VISIBLE_DEVICES=1 python diag_pipeline.py \
         --network pranetv2 \
         --checkpoints $CHECKPOINTS_PRANET \
         --seeds $SEEDS \
         --checkpoint_type $CHECKPOINT_TYPE \
         --splits $SPLITS \
         --output diag_predictions_pranetv2_${CHECKPOINTS_PRANET}.h5 \
-        > logs_diag_pranetv2.txt 2>&1
+        > logs_diag_pranetv2.txt 2>&1 &
+    PID_PRANET=$!
+
+    # Wait for both to complete
+    echo "Waiting for inference to complete..."
+    echo "  PVT PID: $PID_PVT (log: logs_diag_pvt.txt)"
+    echo "  PraNet PID: $PID_PRANET (log: logs_diag_pranetv2.txt)"
+    echo ""
+
+    wait $PID_PVT
+    echo "✓ PVT inference complete"
+
+    wait $PID_PRANET
     echo "✓ PraNet-V2 inference complete"
 
     PRED_FILES="diag_predictions_pvt_${CHECKPOINTS_PVT}.h5 diag_predictions_pranetv2_${CHECKPOINTS_PRANET}.h5"

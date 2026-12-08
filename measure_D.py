@@ -177,9 +177,16 @@ def measure_D3_complementarity_by_structure(pred_dict):
 
     # Aggregate by size
     def aggregate_by_size(blob_list):
+        # Always return all keys; None where no blobs in that size category
+        empty = {
+            'tiny_correctable_frac': None,
+            'small_correctable_frac': None,
+            'medium_correctable_frac': None,
+            'large_correctable_frac': None,
+            'overall_correctable_frac': 0.0
+        }
         if not blob_list:
-            return {}
-        sizes = [b['size'] for b in blob_list]
+            return empty
         correctables = [b['correctable'] for b in blob_list]
 
         # Group by size category
