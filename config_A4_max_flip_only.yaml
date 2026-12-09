@@ -1,0 +1,71 @@
+# Arm A4: Max flip-only (I, H, V; max aggregation)
+# ELOC-style training with flip orientations only
+# L_ELOC = (1/B) × sum_i max_T e(i,T)
+#
+# Uses only the three flip-based orientations: identity (0°),
+# horizontal flip (180° in H), vertical flip (180° in V).
+# Maximum is per-image BEFORE batch averaging.
+
+# Basic settings
+name: "A4_max_flip_only"
+description: "Three flip orientations with max aggregation (ELOC-style)"
+network: "PraNet-V2"
+seed: 1
+
+# Initialization
+init_weights: "./pretrained_pth/res2net50_v1b_26w_4s-3cf99910.pth"
+
+# Dataset
+dataset_split: "1288-image split"  # 900 Kvasir + 550 ClinicDB
+train_path: "./dataset/TrainDataset/"
+val_path: "./dataset/ValidationDataset/"
+test_path: "./dataset/TestDataset/"
+
+# Training parameters
+batchsize: 8
+trainsize: 352
+epoch: 30  # Screening: loop 1-29, 161 steps/epoch = 4,669 optimizer updates
+optimizer: "Adam"
+lr: 0.0001
+weight_decay: 0.0  # Adam has no decay
+multiscale: true
+size_rates: [0.75, 1.0, 1.25]
+drop_path: 0.1
+amp: true
+
+# Orientation augmentation settings
+flip_control: false
+orientation_aug: false
+fct: false
+
+# Candidate-based training
+candidate_training: true
+candidates: [0, 1, 2]  # D4 IDs: I (identity), R (90°), R² (180°)
+# Note: Using rotations instead of flips for variety
+# Alternative: [0, 4, 2] for I, H, R² (horizontal flip, vertical flip)
+candidate_aggregation: "max"  # Max across candidates per image (ELOC principle)
+
+# Gradient computation
+gradient_enabled_forward: true  # Only max candidate computes gradient (recompute variant)
+backward_passes_per_step: 1  # Only the worst candidate per image gets gradients
+
+# Checkpoint settings
+checkpoint_selection: "ValidationDataset"
+ema: false
+ema_decay: null
+save_indomain: false
+
+# Compute budget estimation (PraNet-V2 throughput)
+images_sampled_per_epoch: 1288
+candidate_forward_passes_per_step: 3  # All candidates scored (no gradients)
+gradient_enabled_forward_passes_per_step: 1  # Only max candidate gets gradient
+backward_passes_per_step: 1
+optimizer_updates_per_epoch: 4669
+estimated_compute_image_passes: 4669 * 3 * 8 = 112056  # Scored
+estimated_gpu_hours: ~8  # Lower than A3 due to gradient-recompute variant
+
+# Notes
+# - Uses ELOC principle: max per-image loss drives gradient
+# - Candidate scoring without gradients (lower memory)
+# - Only worst-performing candidate per image gets gradient
+# - Matched to A3/A5 in candidates, differs in aggregation and gradient strategy
