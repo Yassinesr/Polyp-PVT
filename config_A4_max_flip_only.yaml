@@ -1,3 +1,4 @@
+# Historical design metadata only; run with Train_noaug.py --eloc_arm A4.
 # Arm A4: Max flip-only (I, H, V; max aggregation)
 # ELOC-style training with flip orientations only
 # L_ELOC = (1/B) × sum_i max_T e(i,T)
@@ -40,9 +41,7 @@ fct: false
 
 # Candidate-based training
 candidate_training: true
-candidates: [0, 1, 2]  # D4 IDs: I (identity), R (90°), R² (180°)
-# Note: Using rotations instead of flips for variety
-# Alternative: [0, 4, 2] for I, H, R² (horizontal flip, vertical flip)
+candidates: [0, 4, 6]  # Identity, horizontal flip, vertical flip
 candidate_aggregation: "max"  # Max across candidates per image (ELOC principle)
 
 # Gradient computation
@@ -60,8 +59,8 @@ images_sampled_per_epoch: 1288
 candidate_forward_passes_per_step: 3  # All candidates scored (no gradients)
 gradient_enabled_forward_passes_per_step: 1  # Only max candidate gets gradient
 backward_passes_per_step: 1
-optimizer_updates_per_epoch: 4669
-estimated_compute_image_passes: 4669 * 3 * 8 = 112056  # Scored
+optimizer_updates_per_epoch: 483
+# Actual optimizer updates: 161 batches * 3 scales * 29 epochs = 14007
 estimated_gpu_hours: ~8  # Lower than A3 due to gradient-recompute variant
 
 # Notes
