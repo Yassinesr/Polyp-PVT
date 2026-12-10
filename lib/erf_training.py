@@ -79,6 +79,8 @@ def self_test():
     for v in (a,b,c):
         v.flatten()[0]=2
     a.flatten()[1]=20
+    b.flatten()[1]=-10
+    c.flatten()[1]=-10
     hard=choose_masks([a,b,c],g,'hard')
     pers=choose_masks([a,b,c],g,'persistent')
     assert hard[0][0].flatten()[1] and not pers[0][0].flatten()[1]
