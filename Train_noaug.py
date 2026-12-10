@@ -137,6 +137,7 @@ from torch.autograd import Variable
 from torch.cuda.amp import autocast, GradScaler
 
 from hosts import HOSTS, get_host, structure_loss, _boundary_weight
+from lib.per_image_loss import structure_loss_fgbg_per_image
 from utils.dataloader import get_loader, test_dataset
 from utils.utils import clip_gradient, adjust_lr, AvgMeter
 
@@ -330,9 +331,10 @@ def evaluate_all(model, test_root, val_path=None):
     exists.
     """
     scores = {}
-    for name in TESTSETS:
-        scores[name] = test(model, test_root, name)
-    if val_path and os.path.isdir(val_path):
+    if not val_path:
+        for name in TESTSETS:
+            scores[name] = test(model, test_root, name)
+    if val_path:
         # score the validation set directly (images/ and masks/ inside val_path)
         image_root = os.path.join(val_path, 'images') + '/'
         gt_root    = os.path.join(val_path, 'masks')  + '/'
@@ -618,6 +620,70 @@ def _flip_control_step(model, images, gts, extra, opt, state, _bw):
     return torch.tensor(total)
 
 
+# ELOC screening arms use fixed, matched candidate sets. IDs follow D4: 4+k = R^k H.
+ELOC_ARMS = {'A3': ((0, 4, 7), 'mean'), 'A4': ((0, 4, 6), 'max'),
+             'A5': ((0, 4, 7), 'max')}
+
+
+def _eloc_transform(t, code):
+    if code >= 4:
+        t = torch.flip(t, dims=(-1,))
+    return torch.rot90(t, code % 4, dims=(-2, -1)) if code % 4 else t
+
+
+def _eloc_vector(model, images, gts, code):
+    x, y = _eloc_transform(images, code), _eloc_transform(gts, code)
+    heads = HOST.heads(model(x))
+    if len(heads) != 8:
+        raise RuntimeError('PraNet-V2 ELOC requires four foreground and four background heads')
+    return sum(structure_loss_fgbg_per_image(heads[k], heads[k+4], y, 1-y)
+               for k in (3, 2, 1, 0))
+
+
+def _eloc_step(model, images, gts, opt, state, backward):
+    """Full-batch per-view scoring; replay train-mode RNG/buffers for exact selected loss.
+
+    Replaying whole candidate batches preserves BatchNorm context. Each candidate
+    advances running statistics once, as in the sequential mean arm. Backward
+    is streamed so only one candidate graph is resident at a time.
+    """
+    codes, aggregation = ELOC_ARMS[opt.eloc_arm]
+    n = images.shape[0]
+    if aggregation == 'mean':
+        total = 0.0
+        for code in codes:
+            with autocast(enabled=bool(opt.amp)):
+                v = _eloc_vector(model, images, gts, code)
+                loss = v.mean() / len(codes)
+            backward(loss)
+            total += float(loss.detach())
+        return images.new_tensor(total)
+
+    rng0 = _rng_snapshot()
+    buffers = [(b, b.detach().clone()) for b in model.buffers()]
+    with torch.no_grad():
+        with autocast(enabled=bool(opt.amp)):
+            scored = torch.stack([_eloc_vector(model, images, gts, c) for c in codes], dim=1)
+        for buf, saved in buffers:
+            buf.copy_(saved)
+    _rng_restore(rng0)
+    chosen = scored.argmax(dim=1)
+    total = 0.0
+    for j, code in enumerate(codes):
+        with autocast(enabled=bool(opt.amp)):
+            v = _eloc_vector(model, images, gts, code)
+            loss = (v * (chosen == j)).sum() / n
+        backward(loss)
+        total += float(loss.detach())
+    counts = torch.bincount(chosen, minlength=len(codes)).detach().cpu().tolist()
+    state['eloc_counts'] = [a+b for a,b in zip(state.get('eloc_counts', [0]*len(codes)), counts)]
+    if not state.get('eloc_replay_logged'):
+        print('ELOC first step: candidates={} selected_counts={} scored_max={:.6f} replay_loss={:.6f}'
+              .format(codes, counts, float(scored.max(dim=1).values.mean()), total), flush=True)
+        state['eloc_replay_logged'] = True
+    return images.new_tensor(total)
+
+
 def train(train_loader, model, optimizer, epoch, opt, state):
     model.train()
     v2 = _fct_v2(opt)
@@ -679,6 +745,14 @@ def train(train_loader, model, optimizer, epoch, opt, state):
                         scaler.scale(t).backward(retain_graph=retain)
                     else:
                         t.backward(retain_graph=retain)
+
+                if opt.eloc_arm:
+                    if extra:
+                        raise RuntimeError('ELOC screening expects PraNet-V2 image/mask pairs')
+                    loss = _eloc_step(model, images, gts, opt, state, _bw)
+                    if opt.accum > 1:
+                        loss_sum += float(loss.detach()) * w_part
+                    continue
 
                 if opt.flip_control:
                     loss = _flip_control_step(model, images, gts, extra, opt, state, _bw)
@@ -778,7 +852,7 @@ def train(train_loader, model, optimizer, epoch, opt, state):
     for name, d in scores.items():
         logging.info('epoch: {}, dataset: {}, dice: {}'.format(epoch, name, d))
         print(name, ': ', d)
-    print('mean: ', meandice)
+    print('validation dice: ' if opt.val_path else 'mean: ', meandice)
 
     if meandice > state['best']:
         state['best'] = meandice
@@ -1010,7 +1084,18 @@ if __name__ == '__main__':
                              'effective batch stays --batchsize. A short last batch runs as '
                              'fewer parts, none bigger than a full batch\'s')
 
+    parser.add_argument('--eloc_arm', choices=sorted(ELOC_ARMS), default=None,
+                        help='A3 mean D4, A4 max flips, A5 max D4; PraNet-V2 only')
     opt = parser.parse_args()
+    if opt.val_path:
+        if not os.path.isdir(os.path.join(opt.val_path, 'images')) or not any(
+                os.path.isdir(os.path.join(opt.val_path, d)) for d in ('masks', 'gt')):
+            parser.error('--val_path requires an existing images/ and masks/ or gt/ directory')
+        if opt.save_indomain:
+            parser.error('--save_indomain conflicts with validation-only checkpoint selection')
+    if opt.eloc_arm and (opt.host != 'pranetv2' or opt.fct or opt.flip_control
+                         or opt.orientation_aug or not opt.val_path or opt.ema > 0):
+        parser.error('--eloc_arm requires PraNet-V2, --val_path, and FCT/flip control/orientation augmentation/EMA off')
     if _fct_v2(opt) and opt.fct_mode != 'seq':
         parser.error('--fct_sup/--fct_loss bce/--fct_weit/--fct_all_scales/--grad_diag '
                      'are implemented for --fct_mode seq only')
@@ -1157,6 +1242,11 @@ if __name__ == '__main__':
         print('  lr {} CONSTANT (no decay; --decay_rate/--decay_epoch are inert)'.format(opt.lr))
     if opt.clip <= 0:
         print('  gradient clipping: off (--clip {:g})'.format(opt.clip))
+    if opt.val_path:
+        print('  CHECKPOINT SELECTION: validation Dice only ({})'.format(os.path.realpath(opt.val_path)))
+    if opt.eloc_arm:
+        print('  ELOC arm {}: candidates={} aggregation={} (all scales; full-batch replay for max)'
+              .format(opt.eloc_arm, *ELOC_ARMS[opt.eloc_arm]))
     if opt.fct and _fct_v2(opt):
         print('  FCT v2: flipped views supervised {}, consistency {} x {:.3f}{}, vflip {}, '
               'warmup {}, all scales {}, sub {}, grad_diag {}'.format(
@@ -1217,6 +1307,8 @@ if __name__ == '__main__':
             print('  flips-only control, orientations drawn: upright {}, left-right {}, upside-down {}'.format(*c))
         else:
             print('  flips-only control, orientations drawn (codes 0-7, 4 f + k): {}'.format(' '.join(map(str, c))))
+    if opt.eloc_arm:
+        print('ELOC completed arm {}: selection counts {}'.format(opt.eloc_arm, state.get('eloc_counts', 'mean')))
     # run_seeds.sh looks for this line to tell a finished run from an interrupted one.
-    print('=== training finished: {} epochs, best five-set mean {:.4f}'.format(
-        opt.epoch - 1, state['best']))
+    print('=== training finished: {} epochs, best {} {:.4f}'.format(
+        opt.epoch - 1, 'validation Dice' if opt.val_path else 'five-set mean', state['best']))
