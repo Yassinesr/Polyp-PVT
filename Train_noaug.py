@@ -1305,7 +1305,7 @@ if __name__ == '__main__':
             ', PolypPVT_ema_indomain.pth' if opt.ema > 0 else ''))
 
     state = {'best': 0.0, 'iter': 0, 'total_step': len(train_loader),
-             'scaler': GradScaler() if opt.amp else None,
+             'scaler': GradScaler(init_scale=1.0 if opt.smoke_steps else 65536.0) if opt.amp else None,
              'ema': None, 'ema_step': 0, 'best_ema': 0.0, 'best_in': 0.0, 'best_in_ema': 0.0,
              # --flip_control: orientations from their own generator, so the global RNG is untouched
              'flip_gen': torch.Generator().manual_seed(1000003 + max(opt.seed, 0))}
