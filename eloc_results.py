@@ -72,10 +72,34 @@ def gate(args):
             raise SystemExit('Incomplete run: ' + arm)
         return json.loads((d / 'scores.json').read_text()), digest(d / 'manifest.json'), (d / 'recipe.txt').read_text()
     target, manifest_hash, recipe = read('A5')
+    def compatible_recipe(a, b):
+        if a == b:
+            return True
+        # The AMP smoke-only patch changes the initial scale for the discarded
+        # one-batch smoke run, not full training. Preserve both true SHAs.
+        import subprocess
+        first, *rest_a = a.splitlines()
+        second, *rest_b = b.splitlines()
+        if rest_a != rest_b:
+            return False
+        def git(*args):
+            return subprocess.check_output(['git', *args], text=True).strip()
+        changed = set(git('diff', '--name-only', first, second).splitlines())
+        if not changed <= {'Train_noaug.py', 'eloc_results.py'}:
+            return False
+        old = "'scaler': GradScaler() if opt.amp else None,"
+        new = "'scaler': GradScaler(init_scale=1.0 if opt.smoke_steps else 65536.0) if opt.amp else None,"
+        def normalized(ref):
+            return git('show', ref + ':Train_noaug.py').replace(new, old)
+        if normalized(first) != normalized(second):
+            return False
+        print('Compatible training recipe across smoke-only patch:', first, second)
+        return True
+
     comparisons = {}
     for arm in args.against:
         other, mh, r = read(arm)
-        if mh != manifest_hash or r != recipe:
+        if mh != manifest_hash or not compatible_recipe(r, recipe):
             raise SystemExit('Unmatched data or recipe: ' + arm)
         comparisons[arm] = {s: target[s]['mDice'] - other[s]['mDice'] for s in SETS}
     margins = {s: min(v[s] for v in comparisons.values()) for s in SETS}
