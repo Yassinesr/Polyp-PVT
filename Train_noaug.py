@@ -652,6 +652,8 @@ def _eloc_step(model, images, gts, opt, state, backward):
     """
     codes, aggregation = ELOC_ARMS[opt.eloc_arm]
     n = images.shape[0]
+    if getattr(opt, 'erf_mode', None) and state.get('erf_active'):
+        return _erf_step(model, images, gts, opt, state, backward)
     if aggregation == 'mean':
         total = 0.0
         for code in codes:
@@ -691,7 +693,50 @@ def _eloc_step(model, images, gts, opt, state, backward):
     return images.new_tensor(total)
 
 
+def _erf_step(model, images, gts, opt, state, backward):
+    from lib.erf_training import choose_masks, recovery_loss, margins, WEIGHT
+    codes = (0, 4, 6)
+    rng0 = _rng_snapshot()
+    buffers = [(b, b.detach().clone()) for b in model.buffers()]
+    with torch.no_grad():
+        with autocast(enabled=bool(opt.amp)):
+            logits = []
+            for c in codes:
+                h = HOST.heads(model(_eloc_transform(images, c)))
+                logits.append(_eloc_transform(HOST.logit(h).float(), c))
+        for buf, saved in buffers:
+            buf.copy_(saved)
+        masks = choose_masks(logits, gts, opt.erf_mode)
+        if not state.get('erf_logged'):
+            shared = torch.stack([margins(z, gts) > 0 for z in logits]).all(0)
+            selected = [a | b for a,b in masks]
+            fraction = sum(int((m & shared).sum()) for m in selected) / max(1, sum(int(m.sum()) for m in selected))
+            print('ERF active: mode={} weight={} shared_selected_fraction={:.6f}'.format(opt.erf_mode, WEIGHT, fraction), flush=True)
+            state['erf_logged'] = True
+    _rng_restore(rng0)
+    total = 0.
+    for i,c in enumerate(codes):
+        with autocast(enabled=bool(opt.amp)):
+            y = _eloc_transform(gts, c)
+            h = HOST.heads(model(_eloc_transform(images, c)))
+            sup = sum(structure_loss_fgbg_per_image(h[k], h[k+4], y, 1-y)
+                      for k in (3,2,1,0)).mean()
+            z = HOST.logit(h)
+            aligned = _eloc_transform(z.float(), c)
+            if opt.smoke_steps:
+                torch.testing.assert_close(aligned.detach(), logits[i], rtol=1e-3, atol=1e-3)
+            aux = recovery_loss(aligned, gts, masks[i])
+            loss = (sup + WEIGHT * aux) / len(codes)
+        backward(loss)
+        total += float(loss.detach())
+    if not np.isfinite(total):
+        raise RuntimeError('Nonfinite ERF loss')
+    return images.new_tensor(total)
+
+
 def train(train_loader, model, optimizer, epoch, opt, state):
+    from lib.erf_training import WARMUP_EPOCHS
+    state['erf_active'] = bool(opt.erf_mode and (epoch > WARMUP_EPOCHS or opt.smoke_steps))
     model.train()
     v2 = _fct_v2(opt)
     scaler = state.get('scaler')
@@ -1097,6 +1142,8 @@ if __name__ == '__main__':
                              'effective batch stays --batchsize. A short last batch runs as '
                              'fewer parts, none bigger than a full batch\'s')
 
+    parser.add_argument('--erf_mode', choices=['hard', 'persistent'], default=None,
+                        help='training-time error recovery screening; requires A6')
     parser.add_argument('--eloc_arm', choices=sorted(ELOC_ARMS), default=None,
                         help='A3 mean D4, A4 max flips, A5 max D4, A6 mean flips; PraNet-V2 only')
     parser.add_argument('--smoke_steps', type=int, default=0,
@@ -1110,6 +1157,8 @@ if __name__ == '__main__':
             parser.error('--val_path requires an existing images/ and masks/ or gt/ directory')
         if opt.save_indomain:
             parser.error('--save_indomain conflicts with validation-only checkpoint selection')
+    if opt.erf_mode and opt.eloc_arm != 'A6':
+        parser.error('--erf_mode requires --eloc_arm A6')
     if opt.eloc_arm and (opt.host != 'pranetv2' or opt.fct or opt.flip_control
                          or opt.orientation_aug or not opt.val_path or opt.ema > 0):
         parser.error('--eloc_arm requires PraNet-V2, --val_path, and FCT/flip control/orientation augmentation/EMA off')
