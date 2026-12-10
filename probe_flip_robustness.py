@@ -16,13 +16,13 @@ from utils.dataloader import test_dataset
 from eloc_results import pairs
 
 CONDITIONS = ('clean', 'gamma_080', 'gamma_125', 'color_gain', 'lowfreq_light',
-              'detail_075', 'detail_050')
+              'detail_075', 'detail_050', 'native_512')
 VIEWS = ((), (-1,), (-2,))
 
 
 def perturb(x, condition):
     """x is [1,3,H,W] RGB in [0,1]. No geometric/mask alteration."""
-    if condition == 'clean':
+    if condition in ('clean', 'native_512'):
         return x
     if condition.startswith('gamma_'):
         return x.pow(.8 if condition == 'gamma_080' else 1.25)
@@ -170,7 +170,15 @@ def run(a):
         ring = F.max_pool2d(g[None,None].float(), 15, stride=1, padding=7)[0,0].bool() & ~g
         contrast = float((gray[g].mean()-gray[ring].mean()).abs()) if g.any() and ring.any() else None
         for cond in CONDITIONS:
-            z = (perturb(rgb, cond)-mu)/std
+            if cond == 'native_512':
+                from torchvision import transforms
+                native = transforms.Compose([transforms.Resize((512,512)), transforms.ToTensor()])(
+                    loader.rgb_loader(loader.images[i]))[None].cuda()
+                z = (native-mu)/std
+            elif cond == 'clean':
+                z = x.cuda()  # bit-identical to ordinary validation preprocessing
+            else:
+                z = (perturb(rgb, cond)-mu)/std
             pp = []
             for dims in VIEWS:
                 v = z.flip(dims) if dims else z
