@@ -1147,10 +1147,11 @@ if __name__ == '__main__':
     for _d in ('{}/images/'.format(opt.train_path), '{}/masks/'.format(opt.train_path)):
         if not os.path.isdir(_d):
             raise FileNotFoundError('Missing training directory: {}'.format(_d))
-    for _s in TESTSETS:
-        _d = os.path.join(opt.test_path, _s, 'masks')
-        if not os.path.isdir(_d):
-            raise FileNotFoundError('Missing test directory: {}'.format(_d))
+    if not opt.val_path:
+        for _s in TESTSETS:
+            _d = os.path.join(opt.test_path, _s, 'masks')
+            if not os.path.isdir(_d):
+                raise FileNotFoundError('Missing test directory: {}'.format(_d))
 
     if opt.seed >= 0:
         import random
