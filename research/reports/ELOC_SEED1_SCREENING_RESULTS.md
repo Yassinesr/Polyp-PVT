@@ -2,10 +2,12 @@
 type: results
 title: ELOC Seed-1 Screening Results
 date: 2026-12-09
-status: Complete - Gate FAILED
+status: INVALID - supervised-flips control executed instead of ELOC
 ---
 
 # ELOC Single-Seed Screening Results
+
+**INVALID EXPERIMENT — historical record only.** The committed training logs show all three arms ran supervised flips rather than their proposed candidate objectives. See [correction report](ELOC_SCREENING_CORRECTION.md). Do not use these scores as evidence for or against ELOC.
 
 **Date:** 2026-12-09  
 **Verdict:** **FAIL** - Did not meet acceptance gate criteria
