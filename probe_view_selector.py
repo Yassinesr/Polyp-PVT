@@ -150,9 +150,20 @@ def fit(rows, cols):
     return (mu.detach().numpy(),scale.detach().numpy(),w.detach().numpy(),float(b.detach()))
 
 
-def predict(row, model, cols):
+def predict_logit(row, model, cols):
     mu,scale,w,b=model
-    return ((row['X'][:,:cols]-mu)/scale)@w+b>=0
+    return ((row['X'][:,:cols]-mu)/scale)@w+b
+
+
+def selective_edit(upright, logit, threshold):
+    # Logistic model's score is not assumed calibrated. Edit only where its
+    # signed evidence for changing the current label exceeds a fixed margin.
+    margin = np.log(threshold/(1-threshold))
+    edit = np.where(upright, logit < -margin, logit >= margin)
+    return np.logical_xor(upright, edit)
+
+
+EDIT_THRESHOLDS = (.60, .70, .80, .90, .95)
 
 
 def run(a):
@@ -172,12 +183,28 @@ def run(a):
             preds={k:r[k] for k in rules if k!='oracle'}
             preds['oracle']=r['y']
             for key,cols in [('prob_only',3),('spatial_rgb',12)]:
-                preds[key]=predict(r,models[key],cols)
+                logits=predict_logit(r,models[key],cols)
+                preds[key]=logits>=0
+                if a.selective:
+                    for threshold in EDIT_THRESHOLDS:
+                        preds[f'{key}_edit_{threshold:.2f}']=selective_edit(r['upright'],logits,threshold)
             scores={key:float(score(r,p)) for key,p in preds.items()}
             assert scores['oracle']+1e-9>=max(scores.values())
             corrected={key:int(((p==r['y']) & (r['upright']!=r['y'])).sum()) for key,p in preds.items()}
             harmed={key:int(((p!=r['y']) & (r['upright']==r['y'])).sum()) for key,p in preds.items()}
-            records.append(dict(image=r['name'],fold=fold,area=r['area'],scores=scores,corrected=corrected,harmed=harmed))
+            directional={}
+            if a.selective:
+                for key,pred in preds.items():
+                    add=pred & ~r['upright']
+                    remove=~pred & r['upright']
+                    directional[key]={'fn_recovered':int((add & r['y']).sum()),
+                                      'fp_created':int((add & ~r['y']).sum()),
+                                      'fp_removed':int((remove & ~r['y']).sum()),
+                                      'fn_created':int((remove & r['y']).sum())}
+                    d=directional[key]
+                    assert d['fn_recovered']+d['fp_removed']==corrected[key]
+                    assert d['fp_created']+d['fn_created']==harmed[key]
+            records.append(dict(image=r['name'],fold=fold,area=r['area'],scores=scores,corrected=corrected,harmed=harmed,directional=directional))
         print('Fold',fold,'fit images',len(train),'held-out images',len(held),flush=True)
     keys=list(records[0]['scores'])
     def aggregate(rr):
@@ -194,6 +221,24 @@ def run(a):
     payload=dict(checkpoint_sha256=sha,grouped=bool(a.groups),metric='normalized hard Dice at .5',
                  validation_reuse=True,summary=groups,gate_margin=.005,
                  gate_vs_best_fixed_rule=gate,per_image=records)
+    if a.selective:
+        oracle_count=sum(r['corrected']['oracle'] for r in records)
+        total_pixels=sum(r['corrected']['oracle']+r['harmed']['oracle'] for r in records)
+        assert oracle_count==total_pixels
+        report={}
+        for key in keys:
+            c=sum(r['corrected'][key] for r in records)
+            h=sum(r['harmed'][key] for r in records)
+            d={k:sum(r['directional'][key][k] for r in records) for k in
+               ('fn_recovered','fp_created','fp_removed','fn_created')}
+            report[key]=dict(corrected=c,damaged=h,net=c-h,
+                             precision=c/(c+h) if c+h else None,
+                             recall=c/oracle_count if oracle_count else None,
+                             delta_dice=all_scores[key]-all_scores['upright'],
+                             **d)
+        payload['selective_edit_thresholds']=list(EDIT_THRESHOLDS)
+        payload['selective_edit_diagnostics']=report
+        payload['selective_note']='Exploratory fixed threshold sweep, not calibrated confidence or independent threshold selection. No threshold chosen.'
     out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(json.dumps(payload,indent=2,allow_nan=False)+'\n')
     print(json.dumps({k:v for k,v in payload.items() if k!='per_image'},indent=2))
@@ -205,4 +250,5 @@ if __name__=='__main__':
     p.add_argument('--out',required=True)
     p.add_argument('--host-root',default='../PraNet-V2/binary_seg')
     p.add_argument('--groups',help='optional CSV image,group for patient/video-grouped folds')
+    p.add_argument('--selective',action='store_true',help='fixed conservative-edit threshold sweep and directional damage accounting')
     run(p.parse_args())
