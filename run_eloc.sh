@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-arm="${1:?usage: bash run_eloc.sh baseline|A3|A4|A5 GPU [RUN_ROOT]}"
+arm="${1:?usage: bash run_eloc.sh baseline|A3|A4|A5|A6 GPU [RUN_ROOT]}"
 gpu="${2:?GPU index required}"
 root="${3:-runs/eloc_validated_s1}"
-case "$arm" in baseline|A3|A4|A5) ;; *) echo "Unknown arm $arm"; exit 2;; esac
+case "$arm" in baseline|A3|A4|A5|A6) ;; *) echo "Unknown arm $arm"; exit 2;; esac
 export CUDA_VISIBLE_DEVICES="$gpu"
 export PYTHONUNBUFFERED=1
 host="${PRANETV2_ROOT:-../PraNet-V2/binary_seg}"
@@ -48,6 +48,11 @@ ck="$out/checkpoints/PolypPVT.pth"
 test -s "$ck"
 sha256sum "$ck" > "$out/checkpoint.sha256"
 grep -E 'best [0-9.]+ epoch [0-9]+' "$out/train.log" | tail -1 > "$out/selected_epoch.txt"
+if [[ "$arm" == A6 ]]; then
+  date -u +%FT%TZ > "$out/COMPLETE"
+  echo "COMPLETE (validation only): $out"
+  exit 0
+fi
 python Test_maps.py --host pranetv2 --host_root "$host" --pth_path "$ck" \
   --data_root "$test" --save_root "$out/maps" 2>&1 | tee "$out/inference.log"
 python eloc_results.py score --maps "$out/maps" --test "$test" --out "$out/scores.json" | tee "$out/scores.log"
