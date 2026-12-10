@@ -1136,7 +1136,8 @@ if __name__ == '__main__':
     if (opt.flip_passes != 3 or opt.orientations != 3) and not opt.flip_control:
         parser.error('--flip_passes and --orientations apply to --flip_control 1 only')
 
-    logging.basicConfig(filename='train_log_noaug.log',
+    os.makedirs(opt.train_save, exist_ok=True)
+    logging.basicConfig(filename=os.path.join(opt.train_save, 'train_log_noaug.log'),
                         format='[%(asctime)s-%(filename)s-%(levelname)s:%(message)s]',
                         level=logging.INFO, filemode='a', datefmt='%Y-%m-%d %I:%M:%S %p')
 
@@ -1312,6 +1313,7 @@ if __name__ == '__main__':
         state['ema'] = copy.deepcopy(model).eval()
         for _p in state['ema'].parameters():
             _p.requires_grad_(False)
+    torch.cuda.reset_peak_memory_stats()
     for epoch in range(1, opt.epoch):
         if lr_schedule is not None:
             lr_schedule(epoch)
@@ -1326,6 +1328,7 @@ if __name__ == '__main__':
             print('  flips-only control, orientations drawn (codes 0-7, 4 f + k): {}'.format(' '.join(map(str, c))))
     if opt.eloc_arm:
         print('ELOC completed arm {}: selection counts {}'.format(opt.eloc_arm, state.get('eloc_counts', 'mean')))
+    print('Peak allocated GPU memory MiB: {:.2f}'.format(torch.cuda.max_memory_allocated() / 2**20))
     # run_seeds.sh looks for this line to tell a finished run from an interrupted one.
     print('=== training finished: {} epochs, best {} {:.4f}'.format(
         opt.epoch - 1, 'validation Dice' if opt.val_path else 'five-set mean', state['best']))
