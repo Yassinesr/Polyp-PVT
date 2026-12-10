@@ -341,17 +341,20 @@ def evaluate_all(model, test_root, val_path=None):
         if not os.path.isdir(gt_root):
             gt_root = os.path.join(val_path, 'gt') + '/'
         model.eval()
-        num = len(os.listdir(gt_root))
         loader = test_dataset(image_root, gt_root, 352)
+        num = loader.size
+        if not num or len(loader.gts) != num:
+            raise RuntimeError('Empty or unpaired validation dataset')
         dsc = 0.0
         for _ in range(num):
             image, gt, _ = loader.load_data()
             gt = np.asarray(gt, np.float32)
             gt /= (gt.max() + 1e-8)
             image = image.cuda()
-            res = HOST.logit(HOST.heads(model(image)))
-            res = F.upsample(res, size=gt.shape, mode='bilinear', align_corners=False)
-            res = res.sigmoid().data.cpu().numpy().squeeze()
+            with torch.no_grad():
+                res = HOST.logit(HOST.heads(model(image)))
+                res = F.upsample(res, size=gt.shape, mode='bilinear', align_corners=False)
+                res = res.sigmoid().cpu().numpy().squeeze()
             res = (res - res.min()) / (res.max() - res.min() + 1e-8)
             smooth = 1
             inp = res.reshape(-1); tgt = gt.reshape(-1)
@@ -675,6 +678,10 @@ def _eloc_step(model, images, gts, opt, state, backward):
             loss = (v * (chosen == j)).sum() / n
         backward(loss)
         total += float(loss.detach())
+    if not torch.isfinite(scored).all() or not np.isfinite(total):
+        raise RuntimeError('ELOC nonfinite score or replay loss')
+    if not np.isclose(total, float(scored.max(dim=1).values.mean()), rtol=1e-3, atol=1e-4):
+        raise RuntimeError('ELOC replay loss differs from scored maximum')
     counts = torch.bincount(chosen, minlength=len(codes)).detach().cpu().tolist()
     state['eloc_counts'] = [a+b for a,b in zip(state.get('eloc_counts', [0]*len(codes)), counts)]
     if not state.get('eloc_replay_logged'):
@@ -693,6 +700,8 @@ def train(train_loader, model, optimizer, epoch, opt, state):
     cons_record = AvgMeter()
 
     for i, pack in enumerate(train_loader, start=1):
+        if opt.smoke_steps and i > opt.smoke_steps:
+            break
         HOST.progress = i / state['total_step']    # this batch's place in the epoch (ASGNet's loss uses it)
         for rate in size_rates:
             optimizer.zero_grad()
@@ -805,11 +814,15 @@ def train(train_loader, model, optimizer, epoch, opt, state):
 
             if scaler is not None:
                 scaler.unscale_(optimizer)      # clip on real, unscaled grads
+                if opt.smoke_steps and not all(torch.isfinite(p.grad).all().item() for p in model.parameters() if p.grad is not None):
+                    raise RuntimeError('Nonfinite smoke-test gradient')
                 if opt.clip > 0:
                     clip_gradient(optimizer, opt.clip)
                 scaler.step(optimizer)
                 scaler.update()
             else:
+                if opt.smoke_steps and not all(torch.isfinite(p.grad).all().item() for p in model.parameters() if p.grad is not None):
+                    raise RuntimeError('Nonfinite smoke-test gradient')
                 if opt.clip > 0:
                     clip_gradient(optimizer, opt.clip)
                 optimizer.step()
@@ -857,7 +870,7 @@ def train(train_loader, model, optimizer, epoch, opt, state):
     if meandice > state['best']:
         state['best'] = meandice
         torch.save(model.state_dict(), os.path.join(opt.train_save, 'PolypPVT.pth'))
-        print('#' * 30, 'best', meandice)
+        print('#' * 30, 'best', meandice, 'epoch', epoch)
         logging.info('#' * 30 + 'best:{}'.format(meandice))
     _save_indomain(model, scores, epoch, opt, state, 'best_in', 'PolypPVT_indomain.pth', '')
 
@@ -1086,7 +1099,11 @@ if __name__ == '__main__':
 
     parser.add_argument('--eloc_arm', choices=sorted(ELOC_ARMS), default=None,
                         help='A3 mean D4, A4 max flips, A5 max D4; PraNet-V2 only')
+    parser.add_argument('--smoke_steps', type=int, default=0,
+                        help='limit batches per epoch for isolated smoke runs; never use for screening')
     opt = parser.parse_args()
+    if opt.smoke_steps < 0 or (opt.smoke_steps and opt.epoch != 2):
+        parser.error('--smoke_steps requires nonnegative count and --epoch 2')
     if opt.val_path:
         if not os.path.isdir(os.path.join(opt.val_path, 'images')) or not any(
                 os.path.isdir(os.path.join(opt.val_path, d)) for d in ('masks', 'gt')):
