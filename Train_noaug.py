@@ -625,7 +625,7 @@ def _flip_control_step(model, images, gts, extra, opt, state, _bw):
 
 # ELOC screening arms use fixed, matched candidate sets. IDs follow D4: 4+k = R^k H.
 ELOC_ARMS = {'A3': ((0, 4, 7), 'mean'), 'A4': ((0, 4, 6), 'max'),
-             'A5': ((0, 4, 7), 'max')}
+             'A5': ((0, 4, 7), 'max'), 'A6': ((0, 4, 6), 'mean')}
 
 
 def _eloc_transform(t, code):
@@ -1098,7 +1098,7 @@ if __name__ == '__main__':
                              'fewer parts, none bigger than a full batch\'s')
 
     parser.add_argument('--eloc_arm', choices=sorted(ELOC_ARMS), default=None,
-                        help='A3 mean D4, A4 max flips, A5 max D4; PraNet-V2 only')
+                        help='A3 mean D4, A4 max flips, A5 max D4, A6 mean flips; PraNet-V2 only')
     parser.add_argument('--smoke_steps', type=int, default=0,
                         help='limit batches per epoch for isolated smoke runs; never use for screening')
     opt = parser.parse_args()
