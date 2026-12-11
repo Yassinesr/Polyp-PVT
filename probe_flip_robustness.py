@@ -167,8 +167,12 @@ def run(a):
     mu = torch.tensor([.485,.456,.406], device='cuda')[None,:,None,None]
     std = torch.tensor([.229,.224,.225], device='cuda')[None,:,None,None]
     rows = []
+    dependency = []
     for i in range(loader.size):
         x, gt_image, name = loader.load_data()
+        if mode != 'legacy' and i < 4:
+            from lib.binary_attention import dependency_check
+            dependency.append(dict(image=name, **dependency_check(model,x.cuda())))
         gt = np.asarray(gt_image) > 128
         if not gt.any():
             raise SystemExit('Empty validation mask: ' + name)
@@ -209,7 +213,7 @@ def run(a):
     payload = dict(checkpoint=str(ck), checkpoint_sha256=stored, attention_mode=mode,
                    code_commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                    metric='hard Dice at .5 after per-view minmax; raw sigmoid threshold also reported',
-                   summary=summary(rows), per_image=rows)
+                   attention_dependency=dependency, summary=summary(rows), per_image=rows)
     out.write_text(json.dumps(payload, indent=2, allow_nan=False)+'\n')
     print(json.dumps(payload['summary']['all'], indent=2))
 
