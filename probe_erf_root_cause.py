@@ -244,7 +244,6 @@ def self_test():
     print('Single-channel attention and geometry self-tests PASS')
 
 
-@torch.inference_mode()
 def run(a):
     self_test()
     torch.set_num_threads(2)
