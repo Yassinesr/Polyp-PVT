@@ -44,3 +44,24 @@ C: Only after A+B, plan intervention with fixed prediction of effect. E.g. same-
 
 ## Status and decisions
 Prioritize representation-vs-utilization diagnosis and data validity; no new segmentation training. Literature sources are relevant but targeted, not a full systematic review or novel-method clearance. Local runtime and actual diagnostic outputs pending user execution; no causal mechanism established beyond binary attention degeneracy. Earlier test thresholds and the existing 0.50pp performance gates remain historical; new readouts are descriptive diagnostics, not an acceptance gate for a new method. No GPU or benchmark run by assistant.
+
+## Layerwise decodability results (researcher-reported)
+Existing ERF base, fit on pixel_fit+region_fit, evaluated on development (previously inspected, image-level independence not yet verified). User supplied complete printed readout table, not the per-image JSON. Values below are percentages. Conditional AUC is macro over images containing both classes; precision is pooled over the fixed per-image 1% candidate budget, not the same estimand. Far-band AUC uses GT restriction for diagnosis, not deployable selection.
+| Readout | all AUC | shared FN AUC | add precision | shared FP AUC | remove precision | far FN AUC | far FP AUC |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| upright raw logit | 97.61 | 90.75 | 14.88 | 95.40 | 39.31 | 84.91 | 98.03 |
+| mean-view raw logit | 98.12 | 93.92 | 16.16 | 96.10 | 41.79 | 88.28 | 98.49 |
+| layer1 full linear | 86.41 | 75.50 | 4.91 | 63.36 | 16.36 | 75.44 | 59.79 |
+| layer1 pooled stride8 full linear | 88.24 | 77.19 | 4.92 | 64.08 | 15.69 | 77.54 | 63.33 |
+| layer2 full linear | 97.86 | 91.99 | 8.20 | 86.52 | 25.63 | 88.05 | 87.51 |
+| layer3 full linear | 98.86 | 96.77 | 13.36 | 90.80 | 33.67 | 94.62 | 91.85 |
+| layer4 full linear | 98.71 | 96.53 | 11.57 | 89.06 | 27.15 | 93.46 | 91.94 |
+| layer3 PCA32 linear | 98.74 | 96.72 | 12.38 | 87.10 | 32.17 | 93.96 | 83.33 |
+| RFB3 PCA32 linear | 97.59 | 90.61 | 8.76 | 87.72 | 26.11 | 82.90 | 88.15 |
+| layer3 PCA32 MLP | 98.82 | 96.35 | 12.54 | 89.57 | 33.71 | 94.80 | 91.35 |
+| RFB3 PCA32 MLP | 98.32 | 93.17 | 9.90 | 89.66 | 24.87 | 89.64 | 91.81 |
+| RA3 full linear | 98.23 | 95.54 | 14.00 | 93.23 | 35.90 | 91.25 | 96.28 |
+| head logits full linear | 97.80 | 92.75 | 13.80 | 94.85 | 37.47 | 85.31 | 97.72 |
+
+Interpretation: deep stage3/4 features carry discriminative foreground information even conditional on all three base masks being wrong. Stage3 linear shared FN AUC +2.85pp over mean-view logits, far FN +6.34pp, but top-budget precision −2.80pp. Matched PCA32 linear layer3 minus RFB3 +6.11pp shared FN AUC, +11.06pp far FN AUC; MLP +3.18/+5.16pp. This is evidence of reduced readout accessibility in the RFB3 transformation, not proof of information destruction, or proof that compression is the cause: RFB includes nonlinear/receptive-field transformations, and uncompressed layer3 also reaches RA3 directly. No corresponding general FP advantage. Layer4 to RFB4 comparison is small/mixed; do not generalize all RFBs. Stage1 and stride8-pooled stage1 perform poorly versus deep representations; simple shallow skip is not supported by this diagnostic. Spatial resolution cannot be ruled out as a factor in fine boundaries.
+All alternative readouts have lower pooled fixed-budget add and remove precision than mean-view raw logits (16.16%, 41.79%). AUC improvement does not justify editing predictions; at the tested budget even strongest mean-view ranker damages 83.84% of addition pixels and 58.21% of removal pixels. These forced-budget ranks are diagnostic, not deployed corrections and not a Dice break-even rule. High conditional AUC can coexist with poor extreme-tail precision under rare error prevalence and heterogeneous image difficulty. Need per-image paired analysis on common defined AUC images, prevalence, images with no errors, and pooled counts before causal interpretation. No new loss/architecture or training authorized by these observations. Inspect evidence.json source independence and attention intervention results. The local raw files and group identities remain unverified by assistant.
