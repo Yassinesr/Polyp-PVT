@@ -35,7 +35,8 @@ def binary_forward(self,x,segSize=None):
     b=self.backbone
     x=b.maxpool(b.relu(b.bn1(b.conv1(x))))
     x1=b.layer1(x); x2=b.layer2(x1); x3=b.layer3(x2); x4=b.layer4(x3)
-    f5,b5=self.agg1(self.rfb4_1(x4),self.rfb3_1(x3),self.rfb2_1(x2))
+    r2=self.rfb2_1(x2); r3=self.rfb3_1(x3); r4=self.rfb4_1(x4)
+    f5,b5=self.agg1(r4,r3,r2)
     # Preserve upstream interpolation and every parameterized operation.
     def up(t,scale):
         return F.interpolate(t,scale_factor=scale,mode='bilinear')
@@ -100,6 +101,36 @@ def recorded_mode(run):
         if expected!=mode:
             raise ValueError('Attention mode differs from training command')
     return mode
+
+
+@torch.no_grad()
+def dependency_check(model,x):
+    """Force each source FG/BG margin to opposite signs; observe next head."""
+    if model.training:
+        raise ValueError('Dependency check requires eval mode')
+    stages=[('p5_to_p4','agg1',None,2),
+            ('p4_to_p3','ra4_conv5_fg','ra4_conv5_bg',1),
+            ('p3_to_p2','ra3_conv4_fg','ra3_conv4_bg',0)]
+    result={}
+    for key,fg,bg,dst in stages:
+        outputs=[]
+        for sign in (-1,1):
+            handles=[]
+            if bg is None:
+                handles.append(model.get_submodule(fg).register_forward_hook(
+                    lambda _,__,v:(torch.full_like(v[0],8*sign),torch.full_like(v[1],-8*sign))))
+            else:
+                handles.append(model.get_submodule(fg).register_forward_hook(
+                    lambda _,__,v:torch.full_like(v,8*sign)))
+                handles.append(model.get_submodule(bg).register_forward_hook(
+                    lambda _,__,v:torch.full_like(v,-8*sign)))
+            try:
+                outputs.append(model(x)[dst].detach().clone())
+            finally:
+                for h in handles:
+                    h.remove()
+        result[key]=float((outputs[0]-outputs[1]).abs().max())
+    return result
 
 
 def self_test():
