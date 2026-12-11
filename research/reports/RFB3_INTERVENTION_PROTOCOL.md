@@ -19,3 +19,19 @@ Predeclared screen: PRE >=0.50 pp hard upright Dice above both A6 and POST and s
 
 ## Implementation
 probe_rfb3_intervention.py, run_rfb3_intervention_suite.sh. Static source review only; local GPU smoke and execution pending. No changes to existing trainer or dataset. User runs suite on two GPUs. All results must be reported.
+
+## Outcome — 2026-12-11
+Researcher supplied both completed logs. Mandatory zero identity, isolated aggregate path, finite adapter gradients and frozen base smoke passed. Original baseline reproduced; both arms completed six epochs and selected epoch 1. The suite summary file was absent; the exact reason is unknown, but both logs contain selected metrics and no traceback. No retraining required. Values (%):
+
+| Metric | A6 | POST | PRE |
+|---|---:|---:|---:|
+| Soft Dice | 91.665185 | 91.679815 | 91.672160 |
+| Hard upright Dice | 91.740856 | 91.792216 | 91.776512 |
+| Worst-view Dice | 90.043096 | 90.163050 | 90.131626 |
+| Mean fusion | 91.488856 | 91.476261 | 91.514884 |
+| FN | 6.028744 | 6.951046 | 6.983910 |
+| FP | 1.166084 | 1.024835 | 1.039482 |
+| Shared FN | 4.061792 | 4.768954 | 4.733497 |
+| Shared FP | .870223 | .761698 | .772472 |
+
+POST corrected 50059 pixels and damaged 44825; shared FN recovered 308, shared FP recovered 18462, new FN 44072, new FP 753. PRE corrected 47327 and damaged 40142; shared FN recovered 782, shared FP recovered 17613, new FN 39632, new FP 510. Counts are pooled and Dice is mean per-image; do not equate pixel net change with Dice. PRE improves upright Dice by +.035656 pp over baseline and falls .015705 pp below POST, with shared FN +.671706 pp over A6. Gate FAIL on both requirements. Both training losses decline while validation soft Dice peaks at epoch 1. The intervention shifts FN/FP tradeoff rather than demonstrating useful recovery of persistent missed foreground. Extra pre-RFB features improve neither selected upright Dice nor soft Dice versus matched POST. This does not refute the decodability measurements, or establish that all pre-RFB information is unusable: frozen aggregation-only residual, fixed projection and capacity constrain interpretation. Stop this intervention; no hyperparameter or loss sweep. Dataset and benchmark membership locked. No new training launched. User logs are evidence, not independently rerun by assistant.
