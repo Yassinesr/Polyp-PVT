@@ -35,3 +35,10 @@ Nothing. Every arm in [the raw evidence index](artifacts/_index.md) is complete 
 ## Where the history is
 
 [HANDOVER.md](history/HANDOVER.md) (5 Dec synthesis), [STORY.md](history/STORY.md) (the November framing; superseded), [FCT_tracker.xlsx](../FCT_tracker.xlsx) (spreadsheet mirror of these records).
+
+
+## Current external generalization screen (11 Dec 2026)
+
+The five frozen seed-1 checkpoints have been evaluated on the five locked standard benchmarks. A6 remains the strongest reference: official mDice equal-dataset mean on the three distinct-source sets is 72.525%, versus hard 71.281%, persistent 70.325%, global 69.728%, spatial 69.498%. Image-level paired three-view mean-fusion gains are modest: A6 +0.825 pp [−0.403,+2.213] on distinct-source sets; persistent +1.349 [+.147,+2.748], but persistent absolute performance remains lower than A6. The confidence intervals are image-level, not seed-level or group-aware. No method is promoted and no new training is launched. Full per-dataset effects, win fractions, estimands and caveats: [MULTIVIEW_FUSION_EXTERNAL_ANALYSIS_2026-12-11](reports/MULTIVIEW_FUSION_EXTERNAL_ANALYSIS_2026-12-11.md).
+
+**Next:** verify image/video/patient grouping and inspect per-image delta distributions; complete the representation-versus-utilization diagnosis before specifying any new training-time objective. Do not continue inference threshold sweeps on the already inspected benchmarks.
