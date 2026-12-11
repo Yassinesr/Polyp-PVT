@@ -89,6 +89,13 @@ def data_audit(split):
     roots={'source_train':Path('dataset/TrainDataset'),'source_val':Path('dataset/ValidationDataset')}
     records=[]
     membership={r[0]:k for k,rs in meta['parts'].items() for r in rs}
+    original=pairs(roots['source_train'])
+    expected=sorted(r for rs in meta['parts'].values() for r in rs)
+    if [list(r) for r in original]!=expected:
+        raise ValueError('Source train does not match ERF split manifest')
+    a6=json.loads(Path('runs/eloc_validated_s1/A6/manifest.json').read_text())
+    if [list(r) for r in original]!=a6['train'] or [list(r) for r in pairs(roots['source_val'])]!=a6['validation']:
+        raise ValueError('Source manifest differs from A6')
     for key,root in roots.items():
         for im,gt,ih,gh in pairs(root):
             ex,ph=perceptual(root/'images'/im)
@@ -102,7 +109,7 @@ def data_audit(split):
             if a['decoded_sha']==b['decoded_sha']:
                 decoded.append([a['partition'],a['image'],b['partition'],b['image']])
             else:
-                dist=(a['phash']^b['phash']).bit_count()
+                dist=bin(a['phash']^b['phash']).count('1')
                 if dist<=4:
                     near.append([dist,a['partition'],a['image'],b['partition'],b['image']])
     return dict(grouped=meta['grouped'],n=len(records),decoded_exact_cross_partition=decoded,
