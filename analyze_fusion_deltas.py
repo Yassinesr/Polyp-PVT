@@ -31,8 +31,10 @@ def summarize(x):
     pos=x[x>1e-12]
     neg=x[x< -1e-12]
     order=np.sort(x)
-    top=order[-min(5,len(order)):]
-    bottom=order[:min(5,len(order))]
+    k=min(5,len(order))
+    top=order[-k:]
+    bottom=order[:k]
+    without_top5=float(np.mean(order[:-k])) if len(order)>k else None
     return {
         "n":int(len(x)),
         "mean_pp":float(100*x.mean()),
@@ -47,7 +49,7 @@ def summarize(x):
         "ties_pct":float(100*np.mean(np.abs(x)<=1e-12)),
         "mean_positive_pp":float(100*pos.mean()) if len(pos) else None,
         "mean_negative_pp":float(100*neg.mean()) if len(neg) else None,
-        "mean_without_top5_gains_pp":float(100*np.mean(x[x<=np.sort(x)[-min(5,len(x))]]) ) if len(x)>5 else None,
+        "mean_without_top5_gains_pp":float(100*without_top5) if without_top5 is not None else None,
         "top5_gains_sum_pp":float(100*top.sum()),
         "bottom5_losses_sum_pp":float(100*bottom.sum()),
         "largest_gain_pp":float(100*x.max()),
