@@ -174,10 +174,13 @@ def evaluate(a):
                     raise ValueError('Unexpected saved map '+str(path))
                 s=ev.image_scores(saved,gt)
                 diag=measure(pp,gt)
-                rows.append(dict(image=im,area=float(gt.mean()),mDice=s['meandic'],mIoU=s['meaniou'],saved_dice05=s['dice05'],**diag))
+                target=np.asarray(g,np.float32)
+                target=target/(target.max()+1e-8)
+                soft=float(format((2*(p*target).sum()+1)/(p.sum()+target.sum()+1),'.4f'))
+                rows.append(dict(image=im,area=float(gt.mean()),soft_dice=soft,mDice=s['meandic'],mIoU=s['meaniou'],saved_dice05=s['dice05'],**diag))
                 if (i+1)%50==0:
                     print(a.arm,name,i+1,'/',loader.size,flush=True)
-            keys=('mDice','mIoU','saved_dice05','upright','worst_view','mean_fusion','pixel_oracle','fn_rate','fp_rate','shared_fn','shared_fp')
+            keys=('soft_dice','mDice','mIoU','saved_dice05','upright','worst_view','mean_fusion','pixel_oracle','fn_rate','fp_rate','shared_fn','shared_fp')
             result[name]={k:float(np.mean([r[k] for r in rows])) for k in keys}
             result[name]['n']=len(rows)
             write(out/(name+'.json'),rows)
@@ -232,8 +235,8 @@ def summarize(a):
     for arm,row in d.items():
         table[arm]={k:dict(validation=row[VAL][k],**{s:row[s][k] for s in SETS},
                    five_mean=avg(row,SETS,k),unseen_mean=avg(row,UNSEEN,k),
-                   same_source_mean=avg(row,SAME,k)) for k in ('mDice','mIoU','upright','shared_fn','fn_rate','fp_rate','worst_view','mean_fusion')}
-    for metric in ('mDice','mIoU','upright','shared_fn','fn_rate','fp_rate'):
+                   same_source_mean=avg(row,SAME,k)) for k in ('soft_dice','mDice','mIoU','upright','shared_fn','fn_rate','fp_rate','worst_view','mean_fusion')}
+    for metric in ('soft_dice','mDice','mIoU','upright','shared_fn','fn_rate','fp_rate'):
         print('\n'+metric+' (%)')
         keys=list(table['A6'][metric])
         print(f"{'arm':12s}"+''.join(f'{k:>18s}' for k in keys))
@@ -243,7 +246,7 @@ def summarize(a):
     for arm in ARMS:
         print(arm,{k:round(100*(v-table['A6']['mDice'][k]),4) for k,v in table[arm]['mDice'].items()})
     correlations={}
-    for val_metric in ('mDice','upright'):
+    for val_metric in ('soft_dice','mDice','upright'):
         v=[table[arm][val_metric]['validation'] for arm in ARMS]
         for target in ('five_mean','unseen_mean','same_source_mean'):
             y=[table[arm]['mDice'][target] for arm in ARMS]
