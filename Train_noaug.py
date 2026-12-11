@@ -1142,6 +1142,8 @@ if __name__ == '__main__':
                              'effective batch stays --batchsize. A short last batch runs as '
                              'fewer parts, none bigger than a full batch\'s')
 
+    parser.add_argument('--binary_attention', choices=['legacy','global','spatial'], default='legacy',
+                        help='pinned PraNet-V2 binary attention experiment')
     parser.add_argument('--erf_mode', choices=['hard', 'persistent'], default=None,
                         help='training-time error recovery screening; requires A6')
     parser.add_argument('--eloc_arm', choices=sorted(ELOC_ARMS), default=None,
@@ -1157,6 +1159,8 @@ if __name__ == '__main__':
             parser.error('--val_path requires an existing images/ and masks/ or gt/ directory')
         if opt.save_indomain:
             parser.error('--save_indomain conflicts with validation-only checkpoint selection')
+    if opt.binary_attention != 'legacy' and (opt.host != 'pranetv2' or opt.eloc_arm != 'A6' or opt.erf_mode):
+        parser.error('binary attention screen requires PraNet-V2 A6 with ERF mining disabled')
     if opt.erf_mode and opt.eloc_arm != 'A6':
         parser.error('--erf_mode requires --eloc_arm A6')
     if opt.eloc_arm and (opt.host != 'pranetv2' or opt.fct or opt.flip_control
@@ -1209,6 +1213,14 @@ if __name__ == '__main__':
         torch.manual_seed(opt.seed)
         torch.cuda.manual_seed_all(opt.seed)
     model = HOST.build().cuda()
+    if opt.binary_attention != 'legacy':
+        from lib.binary_attention import install, PIN
+        from hosts import clone_commit
+        if clone_commit(opt.host_root) != PIN:
+            raise RuntimeError('Binary attention requires pinned upstream host')
+        install(model,opt.binary_attention,verify=bool(opt.smoke_steps))
+        with open(os.path.join(opt.train_save, 'attention_mode.txt'),'w') as f:
+            f.write(opt.binary_attention+'\n')
 
     # Stochastic depth. Must be 0 for FCT to measure flip non-equivariance
     # rather than depth-mask noise; must match across arms either way.
