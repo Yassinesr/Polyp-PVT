@@ -153,6 +153,15 @@ def run(a):
     host = get_host('pranetv2', a.host_root)
     host.preflight()
     model = host.build()
+    from lib.binary_attention import recorded_mode, install, PIN
+    from hosts import clone_commit
+    mode = recorded_mode(run_dir)
+    if mode != 'legacy':
+        if clone_commit(a.host_root) != PIN:
+            raise RuntimeError('Binary attention host mismatch')
+        if (ck.parent/'attention_mode.txt').read_text().strip() != mode:
+            raise RuntimeError('Checkpoint attention metadata mismatch')
+        install(model,mode)
     model.load_state_dict(torch.load(ck, map_location='cpu'))
     model.cuda().eval()
     mu = torch.tensor([.485,.456,.406], device='cuda')[None,:,None,None]
@@ -197,7 +206,7 @@ def run(a):
     if out.exists():
         raise SystemExit('Refusing to overwrite: '+str(out))
     out.parent.mkdir(parents=True, exist_ok=True)
-    payload = dict(checkpoint=str(ck), checkpoint_sha256=stored,
+    payload = dict(checkpoint=str(ck), checkpoint_sha256=stored, attention_mode=mode,
                    code_commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                    metric='hard Dice at .5 after per-view minmax; raw sigmoid threshold also reported',
                    summary=summary(rows), per_image=rows)
