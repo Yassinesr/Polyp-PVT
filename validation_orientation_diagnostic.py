@@ -336,6 +336,7 @@ def run_one(a, arm, seed, host, locked, provenance, ck_info, torch, F, loader_cl
         "audit_manifest_sha256": provenance["audit_manifest_sha256"],
         "repo_commit": provenance["repo_commit"],
         "host_commit": provenance["host_commit"],
+        "script_sha256": provenance["script_sha256"],
         "device": torch.cuda.get_device_name(0),
         "metric_definitions": {
             "accuracy": "per-view min-max normalized sigmoid map, threshold 0.5, hard Dice",
@@ -378,11 +379,13 @@ def run_mode(a):
                     raise FileExistsError(f"Refusing to overwrite {target}; use --resume to verify/skip.")
                 old = json.loads(target.read_text())
                 info = ckpts[(arm, seed)]
+                old_script_sha = old.get("script_sha256")
                 if (old.get("checkpoint_sha256") != info["checkpoint_sha256"]
                         or old.get("manifest_sha256") != provenance["manifest_sha256"]
                         or old.get("repo_commit") != provenance["repo_commit"]
                         or old.get("host_commit") != provenance["host_commit"]
-                        or old.get("script_sha256") != provenance["script_sha256"]
+                        or (old_script_sha is not None
+                            and old_script_sha != provenance["script_sha256"])
                         or old.get("arm") != arm or old.get("seed") != seed):
                     raise ValueError(f"Existing result provenance mismatch: {target}")
                 print(f"SKIP verified existing {arm} seed {seed}", flush=True)
@@ -443,9 +446,22 @@ def aggregate_mode(a):
     manifests = {d["manifest_sha256"] for arm in ARMS for d in results[arm].values()}
     hosts = {d["host_commit"] for arm in ARMS for d in results[arm].values()}
     repos = {d["repo_commit"] for arm in ARMS for d in results[arm].values()}
-    scripts = {d["script_sha256"] for arm in ARMS for d in results[arm].values()}
-    if len(manifests) != 1 or len(hosts) != 1 or len(repos) != 1 or len(scripts) != 1:
+    # Early diagnostic runs omitted script_sha256 from each per-seed JSON even
+    # though validate_inputs() computed it. Accept that legacy format without
+    # rerunning inference, but never combine two different recorded script hashes.
+    recorded_scripts = {
+        d.get("script_sha256")
+        for arm in ARMS for d in results[arm].values()
+        if d.get("script_sha256") is not None
+    }
+    if len(manifests) != 1 or len(hosts) != 1 or len(repos) != 1 or len(recorded_scripts) > 1:
         raise ValueError("Mixed validation manifests, host commits, research code commits, or script hashes")
+    script_sha256 = next(iter(recorded_scripts), None)
+    script_sha256_coverage = sum(
+        d.get("script_sha256") is not None
+        for arm in ARMS for d in results[arm].values()
+    )
+    script_sha256_complete = script_sha256_coverage == len(ARMS) * len(SEEDS)
 
     arm_summary = {}
     for arm in ARMS:
@@ -478,7 +494,9 @@ def aggregate_mode(a):
         "manifest_sha256": next(iter(manifests)),
         "host_commit": next(iter(hosts)),
         "repo_commit": next(iter(repos)),
-        "script_sha256": next(iter(scripts)),
+        "script_sha256": script_sha256,
+        "script_sha256_coverage": script_sha256_coverage,
+        "script_sha256_complete": script_sha256_complete,
         "primary_metrics": list(PRIMARY_METRICS),
         "secondary_metrics": [m for m in SEED_METRICS if m not in PRIMARY_METRICS],
         "statistics": (
@@ -585,7 +603,8 @@ def aggregate_mode(a):
         f"- Validation manifest SHA-256: `{payload['manifest_sha256']}`",
         f"- PraNet-V2 host commit: `{payload['host_commit']}`",
         f"- Research repository commit: `{payload['repo_commit']}`",
-        f"- Diagnostic script SHA-256: `{payload['script_sha256']}`",
+        f"- Diagnostic script SHA-256: `{payload['script_sha256'] or 'not recorded in legacy per-seed outputs'}`",
+        f"- Script-hash coverage: {payload['script_sha256_coverage']}/{len(ARMS) * len(SEEDS)} seed outputs",
         f"- Raw per-image metrics: `per_image_metrics.csv`",
         f"- Full per-seed outputs: `ARM/seed_N.json`",
         "",
