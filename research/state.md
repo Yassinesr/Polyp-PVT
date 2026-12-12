@@ -76,5 +76,5 @@ A fixed, read-only three-arm protocol is now committed in [VALIDATION_ORIENTATIO
 
 **Execution:** on the research machine, run `bash run_validation_orientation_diagnostic.sh`. GPU 0 evaluates seeds 1–3 and GPU 1 evaluates seeds 4–6. The runner checks the existing checkpoints/logs, the locked dataset manifest, and the tested PraNet-V2 host commit before inference. Results are written locally to `runs/validation_orientation_3arm_2026-12-12/`; nothing is committed automatically. If a run is interrupted, inspect `gpu0.log` / `gpu1.log` and resume with `RESUME=1 bash run_validation_orientation_diagnostic.sh`.
 
-**Current status:** protocol and CPU self-tests complete; GPU inference pending because the 18 checkpoint files and ValidationDataset are available on the research machine, not in the uploaded A6 ZIP or GitHub repository.
+**Current status:** protocol, CPU metric self-test, syntax checks, and a synthetic aggregation smoke test pass; actual GPU inference is pending because the 18 checkpoint files and ValidationDataset are available on the research machine, not in the uploaded A6 ZIP or GitHub repository.
 
