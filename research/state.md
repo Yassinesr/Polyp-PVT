@@ -62,3 +62,19 @@ The [A6 failure-view case study](reports/A6_FAILURE_VIEW_CASE_STUDY_2026-12-12.m
 The user ran `python export_a6_failure_views.py` successfully. All ten exported cases reproduced the archived A6 measurements. The text report is [A6_FAILURE_VIEW_CASE_STUDY_2026-12-12.md](reports/A6_FAILURE_VIEW_CASE_STUDY_2026-12-12.md). A visual contact sheet was generated locally and is not committed because it contains derived image/mask outputs.
 
 The ten cases are selected extremes from 162 and must not be treated as a representative sample. The findings support two descriptive failure modes (transformed-view under-segmentation and over-segmentation), show that high H/V agreement can be jointly wrong, and show that one view can occasionally contain substantial complementary information. Oracle/repair/damage values are ground-truth-dependent and are not inference-time reliability signals.
+
+## Matched PraNet-V2 validation orientation diagnostic (12 Dec 2026)
+
+A fixed, read-only three-arm protocol is now committed in [VALIDATION_ORIENTATION_DIAGNOSTIC_PROTOCOL_2026-12-12.md](reports/VALIDATION_ORIENTATION_DIAGNOSTIC_PROTOCOL_2026-12-12.md), with implementation in [validation_orientation_diagnostic.py](../validation_orientation_diagnostic.py) and a two-GPU runner in [run_validation_orientation_diagnostic.sh](../run_validation_orientation_diagnostic.sh).
+
+- Arms: `PRANETV2_VANILLA`, `PRANETV2_FLIP1`, `PRANETV2_S3LMUP`; seeds 1–6 paired.
+- Checkpoint: raw `model_pth/<ARM>_s<SEED>/PolypPVT.pth`, the existing best-five-benchmark-set checkpoint used for the paper tables. FLIP1's EMA checkpoint is deliberately not used.
+- Dataset: exact locked 162-image `ValidationDataset`, verified against `runs/external_generalization_s1/manifest.json`.
+- Primary endpoints: native-352 raw H/V flip gap, and H/V normalized hard-Dice delta against upright. Secondary endpoints include worst-view Dice and 5/10/20 pp large-loss rates.
+- Statistics: seed is the inferential unit (n=6), paired 95% t intervals and the repository's exact 2n-split permutation test. Per-image distributions are descriptive; the manifest has no patient/video group key.
+- No training, threshold tuning, benchmark inference, or test-time augmentation is part of this diagnostic.
+
+**Execution:** on the research machine, run `bash run_validation_orientation_diagnostic.sh`. GPU 0 evaluates seeds 1–3 and GPU 1 evaluates seeds 4–6. The runner checks the existing checkpoints/logs, the locked dataset manifest, and the tested PraNet-V2 host commit before inference. Results are written locally to `runs/validation_orientation_3arm_2026-12-12/`; nothing is committed automatically. If a run is interrupted, inspect `gpu0.log` / `gpu1.log` and resume with `RESUME=1 bash run_validation_orientation_diagnostic.sh`.
+
+**Current status:** protocol and CPU self-tests complete; GPU inference pending because the 18 checkpoint files and ValidationDataset are available on the research machine, not in the uploaded A6 ZIP or GitHub repository.
+
