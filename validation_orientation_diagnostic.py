@@ -266,7 +266,7 @@ def run_one(a, arm, seed, host, locked, provenance, ck_info, torch, F, loader_cl
                 if not np.isfinite(prob_gt).all():
                     raise ValueError(f"Nonfinite resized prediction: {expected_image} / {arm} / seed {seed}")
                 probabilities.append(prob_gt)
-                raw_masks_gt.append(prob_gt > 0.5)
+                raw_masks_gt.append(prob_gt >= 0.5)
 
             probabilities = np.stack(probabilities)
             raw_masks_gt = np.stack(raw_masks_gt)
