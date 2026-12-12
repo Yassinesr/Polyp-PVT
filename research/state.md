@@ -1,10 +1,10 @@
 ---
 type: state
 description: Where the FCT research stands now - the one current status; update it whenever a result or decision lands.
-updated: 2026-12-07
+updated: 2026-12-12
 ---
 
-# Research state (7 Dec 2026)
+# Research state (12 Dec 2026)
 
 **Question.** Does FCT (flip-consistency training: three supervised flipped views, label-directed consistency, lag-or-margin) improve polyp segmentation, and what in it does the work?
 
@@ -41,6 +41,15 @@ Nothing. Every arm in [the raw evidence index](artifacts/_index.md) is complete 
 
 The five frozen seed-1 checkpoints have been evaluated on the five locked standard benchmarks. A6 remains the strongest reference: official mDice equal-dataset mean on the three distinct-source sets is 72.525%, versus hard 71.281%, persistent 70.325%, global 69.728%, spatial 69.498%. Image-level paired three-view mean-fusion gains are modest: A6 +0.825 pp [−0.403,+2.213] on distinct-source sets; persistent +1.349 [+.147,+2.748], but persistent absolute performance remains lower than A6. The confidence intervals are image-level, not seed-level or group-aware. No method is promoted and no new training is launched. Full per-dataset effects, win fractions, estimands and caveats: [MULTIVIEW_FUSION_EXTERNAL_ANALYSIS_2026-12-11](reports/MULTIVIEW_FUSION_EXTERNAL_ANALYSIS_2026-12-11.md).
 
-**Next:** verify image/video/patient grouping and inspect per-image delta distributions; complete the representation-versus-utilization diagnosis before specifying any new training-time objective. Do not continue inference threshold sweeps on the already inspected benchmarks.
+**Next:** the A6 validation per-image record is now archived. Run the read-only failure-view exporter and inspect the worst/best cases; verify image/video/patient grouping before completing the representation-versus-utilization diagnosis. Do not continue inference threshold sweeps on the already inspected benchmarks.
 
 Read-only next diagnostic: `analyze_fusion_deltas.py` reports per-image median, quantiles, 10% trimmed mean, win/loss fractions, and sensitivity to the five largest gains. Run it on the already-produced JSON; it does not load or modify the dataset.
+
+
+## A6 validation per-image follow-up (12 Dec 2026)
+
+The 162-image A6 seed-1 validation records are archived at [A6_validation_per_image_2026-12-12.json](measurements/A6_validation_per_image_2026-12-12.json), with the accompanying [failure-analysis report](reports/A6_VALIDATION_PER_IMAGE_FAILURE_ANALYSIS_2026-12-12.md). On this validation population, upright normalized hard Dice is 91.7408%, three-view mean-probability fusion is 91.4888% (−0.2520 pp), and the ground-truth pixel oracle is 94.0528% (+2.3120 pp versus upright). The oracle is an upper bound, not a deployable method. These are development-set image-level measurements, not independent confirmation or group-aware inference.
+
+The read-only [export_a6_failure_views.py](../export_a6_failure_views.py) script exports the five worst and five best per-image fusion cases with upright/H-flip/V-flip predictions, masks, fused/oracle masks, and provenance checks. It has passed syntax compilation but has not been run end-to-end in this environment. Generated PNG/NPZ outputs remain local and must not be committed.
+
+**Next:** run the exporter locally with the existing A6 checkpoint, dataset, PraNet-V2 clone and audit provenance; inspect the ten cases; verify sequence/patient grouping. No new training or threshold sweep is authorized by this diagnostic alone.
