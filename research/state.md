@@ -59,6 +59,6 @@ The [A6 failure-view case study](reports/A6_FAILURE_VIEW_CASE_STUDY_2026-12-12.m
 
 ## A6 exported case study (12 Dec 2026)
 
-The user ran `python export_a6_failure_views.py` successfully. All ten exported cases reproduced the archived A6 measurements. The text report is [A6_FAILURE_VIEW_CASE_STUDY_2026-12-12.md](reports/A6_FAILURE_VIEW_CASE_STUDY_2026-12-12.md). A visual contact sheet was generated locally and is not committed because it contains derived image/mask outputs. A reproducible analyzer is available as [analyze_a6_failure_views.py](../analyze_a6_failure_views.py); it reads the exported NPZ/manifest and writes case-level repair/damage, pairwise IoU, area-ratio, and summary metrics without accessing or modifying source data.
+The user ran `python export_a6_failure_views.py` successfully. All ten exported cases reproduced the archived A6 measurements. The text report is [A6_FAILURE_VIEW_CASE_STUDY_2026-12-12.md](reports/A6_FAILURE_VIEW_CASE_STUDY_2026-12-12.md). A visual contact sheet was generated locally and is not committed because it contains derived image/mask outputs.
 
 The ten cases are selected extremes from 162 and must not be treated as a representative sample. The findings support two descriptive failure modes (transformed-view under-segmentation and over-segmentation), show that high H/V agreement can be jointly wrong, and show that one view can occasionally contain substantial complementary information. Oracle/repair/damage values are ground-truth-dependent and are not inference-time reliability signals.
