@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+# Preview only: DRY_RUN=1 bash run_external_generalization_suite.sh
+source ./_tools/eloc_preview.sh || exit 2
 root="${1:-runs/external_generalization_s1}"
+eloc_preview 1 audit A6,hard,persistent,global,spatial gpus 0,1 output "$root" || exit 2
 export PYTHONUNBUFFERED=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 python -u audit_external_generalization.py prepare --root "$root"
 worker() {

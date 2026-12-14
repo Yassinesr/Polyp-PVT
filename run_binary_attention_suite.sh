@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+# Preview only: DRY_RUN=1 bash run_binary_attention_suite.sh
+source ./_tools/eloc_preview.sh || exit 2
 root="${1:-runs/binary_attention_s1}"
+eloc_preview 1 modes global,spatial gpus 0,1 output "$root" || exit 2
 mkdir -p "$root"
 bash run_binary_attention.sh global 0 "$root" > "$root/global.log" 2>&1 &
 p0=$!

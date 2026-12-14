@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+# Preview only: DRY_RUN=1 bash run_eloc.sh A6 0
+source ./_tools/eloc_preview.sh || exit 2
 arm="${1:?usage: bash run_eloc.sh baseline|A3|A4|A5|A6 GPU [RUN_ROOT]}"
 gpu="${2:?GPU index required}"
 root="${3:-runs/eloc_validated_s1}"
@@ -11,6 +13,7 @@ host="${PRANETV2_ROOT:-../PraNet-V2/binary_seg}"
 train="${ELOC_TRAIN:-./dataset/TrainDataset}"
 val="${ELOC_VAL:-./dataset/ValidationDataset}"
 test="${ELOC_TEST:-./dataset/TestDataset}"
+eloc_preview 3 arm "$arm" gpu "$gpu" output "$root/$arm" train "$train" validation "$val" || exit 2
 mkdir -p "$root"
 out="$root/$arm"
 mkdir "$out" || { echo "Refusing to overwrite $out; choose a fresh run root"; exit 1; }

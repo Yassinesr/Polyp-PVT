@@ -23,3 +23,28 @@ Separate experiments that update segmentation weights from probes that fit reado
 
 ## Check
 Run `python probe_cross_orientation.py --self-test`. A NumPy pass checks classification and matching only. GPU execution requires the real inputs.
+
+## Safe launcher previews
+
+Use the complete research/eloc checkout, including [the shared guard](../../_tools/eloc_preview.sh). Older copies may ignore DRY_RUN and launch real jobs. First verify the guard is installed and run [the isolated test](../../test_eloc_preview.sh). The test uses disposable copies and command traps.
+
+```bash
+bash test_eloc_preview.sh
+```
+
+Only after the test passes, choose the relevant preview from the repository root.
+
+```bash
+DRY_RUN=1 bash run_eloc.sh A6 0
+DRY_RUN=1 bash run_erf_base.sh 0 dataset/ERF_s1 runs/erf_s1/base
+DRY_RUN=1 bash run_erf_train.sh hard 0
+DRY_RUN=1 bash run_erf_audit.sh
+DRY_RUN=1 bash run_binary_attention.sh global 0
+DRY_RUN=1 bash run_binary_attention_suite.sh
+DRY_RUN=1 bash run_rfb3_intervention_suite.sh
+DRY_RUN=1 bash run_external_generalization_suite.sh
+```
+
+These eight scripts also accept `--dry-run` before or after their positional arguments. They print resolved settings and stop before output creation, Python, GPU work or child jobs. A preview does not verify paths, weights or GPU availability. Shell redirection outside the launcher can still create a file.
+
+Missing required arguments and invalid modes fail. DRY_RUN accepts only 0 or 1. Unset or 0 without the flag means real execution. Keep the assignment on the same command line. The flag always requests preview. Do not use these instructions for other launchers or direct Python entry points.

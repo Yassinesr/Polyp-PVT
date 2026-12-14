@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+# Preview only: DRY_RUN=1 bash run_erf_audit.sh
+source ./_tools/eloc_preview.sh || exit 2
 root="${1:-runs/erf_root_cause_s1}"
+eloc_preview 1 probes A6,hard,persistent gpus 0,1 output "$root" || exit 2
 mkdir -p "$root"
 python probe_erf_root_cause.py --self-test
 python probe_erf_gradients.py --self-test

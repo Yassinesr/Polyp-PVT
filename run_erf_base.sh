@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+# Preview only: DRY_RUN=1 bash run_erf_base.sh 0 dataset/ERF_s1 runs/erf_s1/base
+source ./_tools/eloc_preview.sh || exit 2
 gpu="${1:?usage: bash run_erf_base.sh GPU SPLIT_ROOT RUN_ROOT}"
 split="${2:?split root required}"
 out="${3:?new run root required}"
 host="${PRANETV2_ROOT:-../PraNet-V2/binary_seg}"
+eloc_preview 3 arm A6 gpu "$gpu" split "$split" output "$out" || exit 2
 export CUDA_VISIBLE_DEVICES="$gpu" PYTHONUNBUFFERED=1
 python erf_split.py --out "$split" --verify
 mkdir -p "$(dirname "$out")"

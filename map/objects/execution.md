@@ -11,6 +11,8 @@ description: Launchers - one per experiment - and the server workflow that runs 
 
 Each experiment has a launcher whose header holds its pre-registered rules. It checks the data and the CPU tests, waits for a free GPU, trains each seed, writes maps and a flip-gap row, and has a `summary` mode that prints the result tables.
 
+For the ELOC worktree use [safe launcher previews](eloc.md#safe-launcher-previews). The historical server instructions below apply to legacy runs only.
+
 ## Why this shape
 
 The rules are fixed in the launcher before any run, committed, and quoted by the report. The server working copy (`~/projects/Polyp-PVT`) fetches single files with `git show`, so file paths at the repo root must not move.

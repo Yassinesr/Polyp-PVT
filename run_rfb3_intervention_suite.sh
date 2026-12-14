@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+# Preview only: DRY_RUN=1 bash run_rfb3_intervention_suite.sh
+source ./_tools/eloc_preview.sh || exit 2
 root="${1:-runs/rfb3_intervention_s1}"
+eloc_preview 1 probes post,pre gpus 0,1 output "$root" || exit 2
 mkdir -p "$(dirname "$root")"
 mkdir "$root" || { echo "Refusing overwrite $root"; exit 1; }
 host="${PRANETV2_ROOT:-../PraNet-V2/binary_seg}"

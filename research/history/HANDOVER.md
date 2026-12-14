@@ -213,7 +213,7 @@ git show origin/claude/sleepy-planck-2zQ5C:<file> > <file>   # one file at a tim
 python test_flip_control.py | tail -1    # TEST_FLIP_CONTROL PASSED
 python test_fct_step.py | tail -1        # ALL MATCH
 bash check_progress.sh ARM1 ARM2          # status of each seed's run
-DRY_RUN=1 bash <launcher>.sh 1            # print the commands only
+bash -n <launcher>.sh                     # syntax only. See map/objects/eloc.md for supported previews
 GPU=0 nohup bash <launcher>.sh 1 2 3 > x_gpu0.out 2>&1 &
 GPU=1 nohup bash <launcher>.sh 4 5 6 > x_gpu1.out 2>&1 &
 bash <launcher>.sh summary 2>&1 | tee <name>_summary.txt   # only when all six runs have finished

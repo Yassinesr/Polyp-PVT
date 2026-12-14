@@ -22,7 +22,7 @@ Read the row before editing. "Science" means the change alters a result: record 
 | `eval_dice.py` thresholds or measures | **yes** | every number in `research/reports/`; the tracker | recompute one report | training |
 | `seed_summary.py` statistics | **yes** | every interval | recompute one report | training |
 | `indomain_pick.py` rules | **yes** | EXP-12 and the December primaries (last 10) | rerun `--compare` on a finished pair | oracle numbers |
-| a launcher `run_*.sh` | rules: **yes** | its experiment; the server copy if it is running | its `DRY_RUN=1` | other launchers |
+| a launcher `run_*.sh` | rules: **yes** | its experiment; the server copy if it is running | `bash -n` and [ELOC isolation tests](../objects/eloc.md#safe-launcher-previews) where applicable | other launchers |
 | `flip_gap.py` | no | `flip_gap.tsv` rows from then on | one checkpoint | Dice |
 | a file name or location at the root | no | the server's `git show` paths, launchers, parsers | `python -I _tools/links.py` | - |
 | a report in `research/reports/` | it is evidence | the EXP record that quotes it (`_tools/stale.py` flags it) | `python -I _tools/stale.py` | code |

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+# Preview only: DRY_RUN=1 bash run_binary_attention.sh global 0
+source ./_tools/eloc_preview.sh || exit 2
 mode="${1:?global or spatial}"
 gpu="${2:?GPU index}"
 root="${3:-runs/binary_attention_s1}"
@@ -9,6 +11,7 @@ export CUDA_VISIBLE_DEVICES="$gpu" PYTHONUNBUFFERED=1
 host="${PRANETV2_ROOT:-../PraNet-V2/binary_seg}"
 train="${ELOC_TRAIN:-./dataset/TrainDataset}"
 val="${ELOC_VAL:-./dataset/ValidationDataset}"
+eloc_preview 3 mode "$mode" gpu "$gpu" output "$root/$mode" train "$train" validation "$val" || exit 2
 mkdir -p "$root"
 out="$root/$mode"
 mkdir "$out" || { echo "Refusing overwrite $out"; exit 1; }
