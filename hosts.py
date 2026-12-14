@@ -22,6 +22,11 @@ host and the vanilla arm keeps each paper's loss.
              train.py; its own data loader (random horizontal and vertical flips) and
              cosine schedule. The paper's polyp recipe: AdamW 1e-3, weight decay 5e-4,
              batch 12, 20 epochs, scales {1, 1.25} (run_1288.sh sets these).
+  wdnet      WDNet (MICCAI 2025): a wavelet-input CNN trained from scratch. Its loader's
+             grey -> db2 wavelet -> 128 x 128 bands runs inside the model, on the GPU, so a
+             flipped view is the transform of the flipped image; one two-class map;
+             prediction: polyp minus background logit; loss: its cross-entropy. Its recipe:
+             AdamW 6e-5, weight decay 0.05, batch 8, 50 epochs, one scale, warmup + cosine.
 
 No code from these papers is copied here: --host_root points at your own clone, and the
 model (and ASGNet's and SAM2-UNet's data loaders) is imported from it unchanged;
@@ -46,10 +51,11 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 # folder dataset (SAM2-UNet keeps its loader in dataset.py).
 _CLASH = ('lib', 'utils', 'dataset')
 ROOTS = {'pranetv2': '../PraNet-V2/binary_seg', 'asgnet': '../ASGNet/ASGNet_26_TCSVT',
-         'sam2unet': '../SAM2-UNet'}
+         'sam2unet': '../SAM2-UNet', 'wdnet': '../WDNet'}
 COMMITS = {'pranetv2': 'ca08522ae77cbda6c5056609e7951b502dbb08f2',
            'asgnet': '97c4e746e94bb6a184a14775b771226eed88c3e2',
-           'sam2unet': '01598e5e9912ffb23f965ecbebf4d1dfecbaa56e'}
+           'sam2unet': '01598e5e9912ffb23f965ecbebf4d1dfecbaa56e',
+           'wdnet': '7edc0ddfa4fa28ed91e94f19ddc8fa47fb3f48e7'}
 
 
 def _boundary_weight(mask):
@@ -434,7 +440,184 @@ class SAM2UNetHost(PolypPVTHost):
                                'this is ' + torch.__version__)
 
 
-HOSTS = {h.name: h for h in (PolypPVTHost, PraNetV2Host, ASGNetHost, SAM2UNetHost)}
+class _WDNetFront(torch.nn.Module):
+    """WDNet with its input pipeline moved onto the GPU: an RGB batch in, two-class logits out.
+
+    WDNet does not see the image. Its data loader (dataloader/Polyp_Benchmark.py and
+    custom_transforms.py) turns each image into two inputs:
+      1. grey = cv2 BGR2GRAY of the image AFTER its BGR -> RGB conversion, so the weights
+         0.299, 0.587, 0.114 fall on B, G, R (kept as it is: it is the input WDNet trains on)
+      2. LL, (LH, HL, HH) = pywt.dwt2(grey, 'db2'), each band min-max scaled to [0, 1]
+      3. low = LL; high = LH + HL + HH, min-max scaled again
+      4. both resized to 128 x 128 (cv2 INTER_LINEAR) and normalised with its config's
+         Low_mean/std and High_mean/std
+    and its seg_network upsamples the output to the label size.
+
+    Done here, on the image the shared loader serves, a flipped view is the wavelet
+    transform OF THE FLIPPED IMAGE, exactly. db2 is not symmetric, so flipping the wavelet
+    bands instead would only approximate it; this is why the transform cannot stay in
+    a data loader once FCT flips the image inside the training step. The DWT below
+    matches pywt.dwt2(.., 'db2') (mode 'symmetric') to rounding (python hosts.py
+    --hosts wdnet checks it). Differences from its loader: the transform runs on the
+    352 x 352 image of the shared loader instead of the original-size image, in float
+    rather than on cv2's rounded uint8 grey.
+
+    Its decoder adds Gaussian noise (0.1 randn) to the features at every forward, in
+    training and at test time alike. In eval() mode the noise is drawn from a fixed seed
+    (the global RNG is left untouched), so a prediction, and the flip gap measured on
+    it, is the same every time it is made. In train() mode it is the run's RNG, which
+    --fct_sync_rng restores for each view, as it does PVTv2's depth mask.
+    """
+    MEAN, STD = (0.485, 0.456, 0.406), (0.229, 0.224, 0.225)   # the shared loader's Normalize
+    GREY = (0.114, 0.587, 0.299)                               # on R, G, B (see 1. above)
+    LOW, HIGH = (0.307456, 0.204696), (0.441678, 0.056673)     # its config/Polyp_Benchmark.yaml
+    SIZE, EVAL_SEED = 128, 0
+
+    def __init__(self, net):
+        super().__init__()
+        self.net = net
+        import pywt
+        w = pywt.Wavelet('db2')
+        rev = lambda f: torch.tensor(list(f)[::-1], dtype=torch.float32)
+        self.register_buffer('lo', rev(w.dec_lo), persistent=False)
+        self.register_buffer('hi', rev(w.dec_hi), persistent=False)
+        self.register_buffer('mean', torch.tensor(self.MEAN).view(1, 3, 1, 1), persistent=False)
+        self.register_buffer('std', torch.tensor(self.STD).view(1, 3, 1, 1), persistent=False)
+        self.register_buffer('grey', torch.tensor(self.GREY).view(1, 3, 1, 1), persistent=False)
+
+    def _dwt1(self, x, dim):
+        """One level of the db2 DWT along the last (dim -1) or second-to-last axis:
+        half-sample symmetric extension by 3, then the odd outputs of the convolution."""
+        p = self.lo.numel() - 1
+        if dim == -1:
+            x = torch.cat([x[..., :p].flip(-1), x, x[..., -p:].flip(-1)], -1)
+            shape, take = (1, 1, 1, -1), (Ellipsis, slice(1, None, 2))
+        else:
+            x = torch.cat([x[..., :p, :].flip(-2), x, x[..., -p:, :].flip(-2)], -2)
+            shape, take = (1, 1, -1, 1), (Ellipsis, slice(1, None, 2), slice(None))
+        return (F.conv2d(x, self.lo.view(shape))[take], F.conv2d(x, self.hi.view(shape))[take])
+
+    @staticmethod
+    def _minmax(t):
+        lo = t.amin(dim=(2, 3), keepdim=True)
+        hi = t.amax(dim=(2, 3), keepdim=True)
+        return (t - lo) / (hi - lo).clamp(min=1e-12)
+
+    def inputs(self, x):
+        """The two WDNet inputs (low, high), each B x 1 x 128 x 128, from a normalised RGB batch."""
+        x = x.float() * self.std + self.mean                 # back to [0, 1] RGB
+        g = (x * self.grey).sum(1, keepdim=True)
+        l, h = self._dwt1(g, -1)
+        ll, lh = self._dwt1(l, -2)
+        hl, hh = self._dwt1(h, -2)
+        low = self._minmax(ll)
+        high = self._minmax(self._minmax(lh) + self._minmax(hl) + self._minmax(hh))
+        size = (self.SIZE, self.SIZE)
+        low = F.interpolate(low, size=size, mode='bilinear', align_corners=False)
+        high = F.interpolate(high, size=size, mode='bilinear', align_corners=False)
+        return (low - self.LOW[0]) / self.LOW[1], (high - self.HIGH[0]) / self.HIGH[1]
+
+    def forward(self, x):
+        low, high = self.inputs(x)
+        if self.training:
+            out = self.net(low, high)
+        else:
+            with torch.random.fork_rng(devices=[x.device] if x.is_cuda else []):
+                torch.manual_seed(self.EVAL_SEED)
+                out = self.net(low, high)
+        # its seg_network: F.interpolate(out, size=label size, mode='bilinear', align_corners=False)
+        return [F.interpolate(out, size=x.shape[-2:], mode='bilinear', align_corners=False)]
+
+
+class WDNetHost(PolypPVTHost):
+    """WDNet (Wang et al., MICCAI 2025): a wavelet-input CNN trained from scratch (no
+    pretrained weights), one two-class output map. Prediction: the polyp logit minus the
+    background logit (its sigmoid is the softmax polyp probability it is scored on);
+    loss: cross-entropy on the two classes, as in its models/build.py training_step.
+
+    Its train.py with config/Polyp_Benchmark.yaml: AdamW 6e-5, weight decay 0.05, batch 8,
+    50 epochs, one scale, no augmentation, no gradient clipping, full precision; per-step
+    linear warmup over 5 epochs from 1e-6 x lr, then its WarmupCosineAnnealingLR (below).
+    It selected checkpoints on the test sets' IoU every 5 epochs; here, as for every host,
+    the best five-set epoch, evaluated every epoch.
+    """
+    name, paper = 'wdnet', 'WDNet, wavelet CNN from scratch (MICCAI 2025)'
+    weights = None                                      # trained from scratch
+    module = 'models/Wavelet.py'
+    lr_note = ('per step: linear warmup over 5 epochs from 1e-6 x lr, then its '
+               'WarmupCosineAnnealingLR, as in its util/scheduler.py')
+    WARMUP_EPOCHS, WARMUP_RATIO = 5, 1e-6               # its config: warmup_epoch 5, warmup_ratio 0.000001
+
+    def build(self):
+        wavelet = _import_from(self.root, 'models.Wavelet')
+        return _WDNetFront(wavelet.WaveletNet(in_channels=1, num_classes=2))   # its build_model
+
+    def heads(self, out):
+        return list(out)                                # one map: B x 2 x H x W, background and polyp
+
+    def logit(self, heads):
+        return heads[0][:, 1:2] - heads[0][:, 0:1]
+
+    def sup_loss(self, heads, gts, *extra):
+        self._set_lr()
+        return F.cross_entropy(heads[0].float(), (gts[:, 0] > 0.5).long())
+
+    def set_drop_path(self, model, rate):
+        return None
+
+    def lr_at(self, step, steps_per_epoch, epochs, base):
+        """Its WarmupCosineAnnealingLR at optimizer step `step` (0, 1, ...), in closed form.
+        Warmup: base (1 - (1 - step / W)(1 - r)) for step <= W = 5 epochs of steps. After it,
+        torch's recursive CosineAnnealingLR with T_max = (epochs - 5) epochs of steps and
+        last_epoch counting from 0 (warmup included), started from base at step W:
+        base (1 + cos(pi step / T)) / (1 + cos(pi W / T)). Past step T it rises again, as
+        its scheduler does (to ~3% of base at the last step of 50 epochs)."""
+        w = self.WARMUP_EPOCHS * steps_per_epoch
+        t_max = (epochs - self.WARMUP_EPOCHS) * steps_per_epoch
+        if step <= w:
+            return base * (1 - (1 - step / w) * (1 - self.WARMUP_RATIO))
+        return base * (1 + math.cos(math.pi * step / t_max)) / (1 + math.cos(math.pi * w / t_max))
+
+    def lr_schedule(self, optimizer, opt):
+        """Per-step rate: at_epoch records the epoch, and _set_lr (called from sup_loss, which
+        every training step calls before its optimizer step; it is idempotent within a step)
+        sets the rate from this batch's place in the epoch (self.progress, set by
+        Train_noaug.py for each batch). Needs one scale (--multiscale 0)."""
+        self._sched = {'optimizer': optimizer, 'base': opt.lr, 'epochs': opt.epoch - 1, 'epoch': 1,
+                       'steps': None}
+
+        def at_epoch(epoch):
+            self._sched['epoch'] = epoch
+        return at_epoch
+
+    def _set_lr(self):
+        s = getattr(self, '_sched', None)
+        if s is None or not torch.is_grad_enabled():
+            return
+        if s['steps'] is None:
+            s['steps'] = self.steps_per_epoch
+        i = int(round(self.progress * s['steps']))      # this batch, 1 .. steps
+        step = (s['epoch'] - 1) * s['steps'] + (i - 1)
+        lr = self.lr_at(step, s['steps'], s['epochs'], s['base'])
+        for group in s['optimizer'].param_groups:
+            group['lr'] = lr
+
+    steps_per_epoch = None          # set by preflight from the training set and batch size
+
+    def preflight(self, opt=None):
+        super().preflight(opt)
+        try:
+            import pywt                                    # noqa: F401
+        except ImportError:
+            raise ImportError('WDNet takes wavelet bands: pip install PyWavelets')
+        if opt is not None:
+            if opt.multiscale or (opt.size_rates and list(opt.size_rates) != [1.0]):
+                raise SystemExit('WDNet trains at one scale: pass --multiscale 0')
+            n_img = len(os.listdir(os.path.join(opt.train_path, 'images')))
+            self.steps_per_epoch = math.ceil(n_img / opt.batchsize)   # the shared loader keeps the last batch
+
+
+HOSTS = {h.name: h for h in (PolypPVTHost, PraNetV2Host, ASGNetHost, SAM2UNetHost, WDNetHost)}
 
 
 def get_host(name='polyppvt', root=None):
@@ -442,6 +625,28 @@ def get_host(name='polyppvt', root=None):
     if name not in HOSTS:
         raise ValueError('unknown host {!r}; choose from {}'.format(name, ', '.join(sorted(HOSTS))))
     return HOSTS[name](root if root is not None else ROOTS.get(name))
+
+
+def wdnet_input_check(model, seed=0):
+    """Max abs difference between _WDNetFront.inputs and WDNet's own loader transform
+    (custom_transforms.py: cv2 BGR2GRAY on the RGB array, pywt.dwt2 db2, min-max, merge,
+    cv2.resize 128 INTER_LINEAR, its normalisation) on one random image."""
+    import cv2
+    import pywt
+    rgb = np.random.RandomState(seed).rand(352, 352, 3).astype(np.float32)
+    grey = cv2.cvtColor(rgb, cv2.COLOR_BGR2GRAY).astype(np.float64)
+    ll, (lh, hl, hh) = pywt.dwt2(grey, 'db2')
+    mm = lambda a: (a - a.min()) / (a.max() - a.min())
+    ref = [cv2.resize(b, (128, 128), interpolation=cv2.INTER_LINEAR)
+           for b in (mm(ll), mm(mm(lh) + mm(hl) + mm(hh)))]
+    ref = [(ref[0] - _WDNetFront.LOW[0]) / _WDNetFront.LOW[1],
+           (ref[1] - _WDNetFront.HIGH[0]) / _WDNetFront.HIGH[1]]
+    dev = next(model.parameters()).device
+    x = torch.tensor(rgb).permute(2, 0, 1)[None].to(dev)
+    x = (x - model.mean) / model.std
+    with torch.no_grad():
+        got = model.inputs(x)
+    return max(float(np.abs(g[0, 0].cpu().numpy() - r).max()) for g, r in zip(got, ref))
 
 
 if __name__ == '__main__':
@@ -467,6 +672,11 @@ if __name__ == '__main__':
             print('ok    {:<9s} {} maps of {}, prediction {}, loss {:.4f}'.format(
                 name, len(heads), tuple(heads[0].shape), tuple(z.shape), float(loss)))
             print('      ' + host.describe())
+            if name == 'wdnet':
+                err = wdnet_input_check(model)
+                print('      wavelet inputs vs its loader (pywt + cv2): max error {:.1e}'.format(err))
+                if err > 1e-3:
+                    raise RuntimeError('the GPU wavelet front end does not match its loader')
         except Exception as e:                       # report every host, then fail
             failed = True
             print('FAIL  {:<9s} {}: {}'.format(name, type(e).__name__, e))

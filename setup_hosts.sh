@@ -29,6 +29,7 @@ HOSTS="${*:-pranetv2 asgnet sam2unet}"
 PRANETV2_REPO="${PRANETV2_REPO:-../PraNet-V2}"
 ASGNET_REPO="${ASGNET_REPO:-../ASGNet}"
 SAM2UNET_REPO="${SAM2UNET_REPO:-../SAM2-UNet}"
+WDNET_REPO="${WDNET_REPO:-../WDNet}"
 
 clone() {   # url, folder, commit
   [ -d "$2/.git" ] || git clone "$1" "$2"
@@ -67,12 +68,17 @@ setup_sam2unet() {
   fetch https://dl.fbaipublicfiles.com/segment_anything_2/072824/sam2_hiera_large.pt pretrained_pth/sam2_hiera_large.pt
 }
 
+setup_wdnet() {
+  clone https://github.com/hedongdong6060/WDNet "$WDNET_REPO" 7edc0ddfa4fa28ed91e94f19ddc8fa47fb3f48e7
+  pip install PyWavelets            # its loader's wavelet transform, here run inside the model
+}
+
 for h in $HOSTS; do
   case "$h" in
-    pranetv2|asgnet|sam2unet) "setup_$h" ;;
-    *) echo "unknown host: $h (choose from pranetv2 asgnet sam2unet)"; exit 1 ;;
+    pranetv2|asgnet|sam2unet|wdnet) "setup_$h" ;;
+    *) echo "unknown host: $h (choose from pranetv2 asgnet sam2unet wdnet)"; exit 1 ;;
   esac
 done
 
 python hosts.py --hosts $HOSTS --pranetv2_root "$PRANETV2_REPO/binary_seg" \
-  --asgnet_root "$ASGNET_REPO/ASGNet_26_TCSVT" --sam2unet_root "$SAM2UNET_REPO"
+  --asgnet_root "$ASGNET_REPO/ASGNet_26_TCSVT" --sam2unet_root "$SAM2UNET_REPO" --wdnet_root "$WDNET_REPO"

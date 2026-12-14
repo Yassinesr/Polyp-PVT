@@ -74,6 +74,12 @@
 #                    fast, where its train.py is full precision. Use one value of each for
 #                    both arms. A checkpoint is ~0.9 GB (best + last: ~1.8 GB per run).
 #  sam2unet_s3lmup   the same with FCT exactly as in s3lmup
+#  wdnet_vanilla     WDNet (MICCAI 2025), a wavelet-input CNN trained from scratch, from WDNET_ROOT
+#                    (default ../WDNet), with its loss (two-class cross-entropy) and recipe: AdamW
+#                    6e-5, weight decay 0.05, batch 8, 50 epochs (--epoch 51), one scale, warmup +
+#                    cosine per step, no clipping. Mixed precision and WDNET_ACCUM parts for 12 GB
+#                    (see WDNET_RECIPE). Its wavelet front end runs inside the model (hosts.py).
+#  wdnet_s3lmup      the same with FCT exactly as in s3lmup
 #                    Run setup_hosts.sh once before the host stages.
 #  gate          inference only: gate_share.py on existing checkpoints
 #
@@ -85,7 +91,7 @@
 #                          | s3sigy | s3lm | s3lmup | s3lmup_a05 | s3lmup_a10 | s3lmup_a15
 #                          | s3lmup_a30 | pranetv2_vanilla | pranetv2_s3lmup | asgnet_vanilla
 #                          | asgnet_s3lmup | sam2unet_vanilla | sam2unet_s3lmup | sam2unet_tune
-#                          | hgm_vanilla | hgm_s3lmup | gate
+#                          | wdnet_vanilla | wdnet_s3lmup | hgm_vanilla | hgm_s3lmup | gate
 #         SEED=1 bash run_1288.sh s3err
 #         bash run_1288.sh all            # = s3err
 # =============================================================================
@@ -182,6 +188,20 @@ sam2unet_tune()    { [ -n "${TUNE:-}" ] || { echo "!! sam2unet_tune needs TUNE=<
                      HOSTARGS="$SAM2UNET"; local n="SAM2UNET_S3LMUP_${TUNE}$SFX"
                      train_arm "$n" $HOSTARGS $SAM2UNET_RECIPE $FCT --fct_weit 8 --fct_up 1 ${TUNE_ARGS:-} \
                        && infer_arm "$n" PolypPVT; }
+WDNET="--host wdnet --host_root ${WDNET_ROOT:-../WDNet}"
+# WDNet recipe (its train.py + config/Polyp_Benchmark.yaml): AdamW 6e-5, weight decay 0.05, batch 8,
+# 50 epochs (--epoch 51: the loop runs 1..50), one scale, no clipping; warmup + cosine per step from
+# WDNetHost. It builds 569M parameters, 376M of them used by its forward: weights, gradients and
+# AdamW state take ~6.3 GB, and one image's activations ~1.8 GB in full precision. On a 12 GB card
+# it runs in mixed precision (WDNET_AMP, default 1) with the batch as WDNET_ACCUM parts and one
+# step (default 4, parts of 2). Its train.py is full precision on one GPU. Use one value of each
+# for both arms.
+WDNET_RECIPE="--optimizer AdamW --lr 6e-5 --weight_decay 0.05 --batchsize 8 --epoch 51 --multiscale 0 \
+              --clip 0 --drop_path 0 --amp ${WDNET_AMP:-1} --accum ${WDNET_ACCUM:-4}"
+wdnet_vanilla() { HOSTARGS="$WDNET"; train_arm WDNET_VANILLA$SFX $HOSTARGS $WDNET_RECIPE \
+                    && infer_arm WDNET_VANILLA$SFX PolypPVT; }
+wdnet_s3lmup()  { HOSTARGS="$WDNET"; train_arm WDNET_S3LMUP$SFX $HOSTARGS $WDNET_RECIPE $FCT --fct_weit 8 --fct_up 1 \
+                    && infer_arm WDNET_S3LMUP$SFX PolypPVT; }
 HGM="--host hgm --host_root ${HGM_ROOT:-../HGM}"
 # HGM recipe (its MyTrain.py): Adam 3e-5, 200 epochs (--epoch 201: the loop runs 1..200),
 # 352 px, multi-scale {0.75,1,1.25}, gradient clip 0.5; the x0.1 steps at epochs 50/100/150
@@ -226,6 +246,8 @@ case "$STAGE" in
   sam2unet_vanilla) sam2unet_vanilla ;;
   sam2unet_s3lmup)  sam2unet_s3lmup ;;
   sam2unet_tune)    sam2unet_tune ;;
+  wdnet_vanilla)    wdnet_vanilla ;;
+  wdnet_s3lmup)     wdnet_s3lmup ;;
   hgm_vanilla)      hgm_vanilla ;;
   hgm_s3lmup)       hgm_s3lmup ;;
   gate)        gate; exit 0 ;;
