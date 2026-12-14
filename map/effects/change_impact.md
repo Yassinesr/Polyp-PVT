@@ -10,8 +10,8 @@ Read the row before editing. "Science" means the change alters a result: record 
 | Change | Science? | Hits | Tests to rerun | Does not hit |
 |---|---|---|---|---|
 | A default in `Train_noaug.py` (820-1007) | **yes** | every later run; reproducibility of all 157 logged runs | all four `test_*.py` | finished logs |
-| `_fct_v2_step` (393-552), `--fct_weit`, `--fct_lm_a`, `--fct_weight` | **yes** | FCT arms (S3*, PRANETV2_S3*, ASGNET_S3LMUP); claims CLM-01..03 | `test_fct_step.py`, `test_flip_consistency.py` | vanilla, flip controls |
-| `_flip_control_step` (581-618), `--flip_passes`, `--orientations` | **yes** | PRANETV2_FLIP3, PRANETV2_FLIP1, PRANETV2_ROT8, PVT_FLIP1; EXP-14..17; CLM-04..06 | `test_flip_control.py` | FCT arms |
+| `_fct_v2_step` (398-557), `--fct_weit`, `--fct_lm_a`, `--fct_weight` | **yes** | FCT arms (S3*, PRANETV2_S3*, ASGNET_S3LMUP); claims CLM-01..03 | `test_fct_step.py`, `test_flip_consistency.py` | vanilla, flip controls |
+| `_flip_control_step` (586-626), `--flip_passes`, `--orientations` | **yes** | PRANETV2_FLIP3, PRANETV2_FLIP1, PRANETV2_ROT8, PVT_FLIP1; EXP-14..17; CLM-04..06 | `test_flip_control.py` | FCT arms |
 | `_flip_each`, `_orient8_each` (555-579) | **yes** | the same control arms | `test_flip_control.py` | FCT arms |
 | `evaluate_all` / `test` (293-358) or the log format | no, but | the oracle checkpoint pick; `indomain_pick.py`, `eta.py`, `check_progress.sh`, `sweep_summary.py`, `_tools/index_artifacts.py` all parse the logs | rerun the parsers on one log | official Dice (`eval_dice.py`) |
 | `_save_indomain` (804-815) | no | in-domain checkpoints of runs from 2 Dec | `test_flip_control.py` | oracle checkpoints |

@@ -102,7 +102,7 @@ For checkpoint selection during training:
 
 The codebase already has some protections:
 
-1. **Memory note** ([MEMORY.md](../MEMORY.md)):
+1. **Memory note** (an assistant memory file, not in this repository):
    - "PolypGen is scored only with the owner's go-ahead"
    - Already documented in [DEC-24](decisions/DEC-24.md)
 

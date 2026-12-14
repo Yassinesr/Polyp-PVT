@@ -21,7 +21,7 @@ One script for all arms means a comparison differs only in its flags, and the de
 - Evaluates the five test sets every `--eval_every` epochs; logs `mean:`; keeps `PolypPVT.pth` (best five-set epoch, the oracle), `last.pth`, optional EMA and in-domain checkpoints.
 - Recipes: Polyp-PVT AdamW 1e-4, batch 16, `--epoch 100` (loop 1..99); PraNet-V2 Adam, batch 8, `--epoch 30`. Both: multi-scale, drop path 0.1, AMP, constant LR.
 
-Citations: `Train_noaug.py:621`, `Train_noaug.py:818`.
+Citations: `Train_noaug.py:737`, `Train_noaug.py:950`.
 
 ## Connected to
 
