@@ -64,6 +64,7 @@ run_name() {   # run_1288.sh stage -> run name without the seed suffix
     vanilla)     echo PVT_VANILLA ;;
     vanilla_aug) echo PVT_VANILLA_AUG ;;
     vanilla_3x)  echo PVT_VANILLA_3X ;;
+    vanilla_3x_flip) echo PVT_VANILLA_3X_FLIP16 ;;
     *)           echo "${1^^}" ;;
   esac
 }
