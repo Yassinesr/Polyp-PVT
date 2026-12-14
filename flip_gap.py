@@ -44,7 +44,8 @@ HOST = get_host('polyppvt')           # set from --host below
 def _mask(model, x, dims=None):
     if dims is not None:
         x = torch.flip(x, dims)
-    p = torch.sigmoid(HOST.logit(HOST.heads(model(x))))
+    with HOST.view(model, None if dims is None else (lambda t: torch.flip(t, dims))):
+        p = torch.sigmoid(HOST.logit(HOST.heads(model(x))))
     if dims is not None:
         p = torch.flip(p, dims)
     return p > 0.5

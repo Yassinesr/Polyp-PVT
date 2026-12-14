@@ -194,10 +194,11 @@ WDNET="--host wdnet --host_root ${WDNET_ROOT:-../WDNet}"
 # WDNetHost. It builds 569M parameters, 376M of them used by its forward: weights, gradients and
 # AdamW state take ~6.3 GB, and one image's activations ~1.8 GB in full precision. On a 12 GB card
 # it runs in mixed precision (WDNET_AMP, default 1) with the batch as WDNET_ACCUM parts and one
-# step (default 4, parts of 2). Its train.py is full precision on one GPU. Use one value of each
-# for both arms.
+# step (default 2, parts of 4; 4 = parts of 2 if that does not fit). Its train.py is full precision
+# on one GPU, batch norm over all 8. Fix both values with a smoke run of the FCT arm (DEC-28) and
+# use them for every WDNet run.
 WDNET_RECIPE="--optimizer AdamW --lr 6e-5 --weight_decay 0.05 --batchsize 8 --epoch 51 --multiscale 0 \
-              --clip 0 --drop_path 0 --amp ${WDNET_AMP:-1} --accum ${WDNET_ACCUM:-4}"
+              --clip 0 --drop_path 0 --amp ${WDNET_AMP:-1} --accum ${WDNET_ACCUM:-2}"
 wdnet_vanilla() { HOSTARGS="$WDNET"; train_arm WDNET_VANILLA$SFX $HOSTARGS $WDNET_RECIPE \
                     && infer_arm WDNET_VANILLA$SFX PolypPVT; }
 wdnet_s3lmup()  { HOSTARGS="$WDNET"; train_arm WDNET_S3LMUP$SFX $HOSTARGS $WDNET_RECIPE $FCT --fct_weit 8 --fct_up 1 \

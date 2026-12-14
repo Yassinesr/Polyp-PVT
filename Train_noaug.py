@@ -385,7 +385,7 @@ def _flip_probs(model, images, opt, rng0):
         for f in flips:
             if rng0 is not None:
                 _rng_restore(rng0)
-            with autocast(enabled=bool(opt.amp)):
+            with autocast(enabled=bool(opt.amp)), HOST.view(model, f):
                 out_k = HOST.heads(model(f(images[:n])))
             probs.append(torch.sigmoid(HOST.logit([f(h) for h in out_k]).float()))
     for m, mom in zip(bns, moms):
@@ -475,7 +475,7 @@ def _fct_v2_step(model, images, gts, heads, loss, lam, rng0, opt, state,
     for f in flips:
         if rng0 is not None:
             _rng_restore(rng0)                 # same depth mask as the upright view
-        with autocast(enabled=bool(opt.amp)):
+        with autocast(enabled=bool(opt.amp)), HOST.view(model, f):
             heads_f = [f(h) for h in HOST.heads(model(f(images[:n])))]   # back to the upright frame
             sup_f = None
             if opt.fct_sup:

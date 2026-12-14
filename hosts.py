@@ -39,6 +39,8 @@ import sys
 import math
 import argparse
 import functools
+import contextlib
+import types
 import importlib
 import subprocess
 
@@ -208,6 +210,11 @@ class PolypPVTHost:
         for h in heads[1:]:
             loss = loss + structure_loss(h, gts)
         return loss
+
+    def view(self, model, f):
+        """Context for a forward of the view f(x) (f flips the image; None = upright). Hosts
+        whose forward draws spatial noise flip it to match the view (WDNet); others ignore it."""
+        return contextlib.nullcontext()
 
     def set_drop_path(self, model, rate):
         """Stochastic depth of the PVTv2 backbone; returns the rate now in effect."""
@@ -440,6 +447,21 @@ class SAM2UNetHost(PolypPVTHost):
                                'this is ' + torch.__version__)
 
 
+def _wdnet_diffusion_forward(block, x, state):
+    """WDNet's DiffusionBlock.forward (models/Wavelet.py at the tested commit), with its noise
+    flipped by the current view's dims: the same draws from the RNG, in the same order."""
+    for layer in block.noise_layers:
+        noise = torch.randn_like(x)
+        if state['dims']:
+            noise = noise.flip(state['dims'])
+        if state['record'] is not None:
+            state['record'].append(noise.detach())
+        x = x + noise * 0.1
+        x = layer(x)
+    x = block.channel_project(x)
+    return x
+
+
 class _WDNetFront(torch.nn.Module):
     """WDNet with its input pipeline moved onto the GPU: an RGB batch in, two-class logits out.
 
@@ -463,10 +485,16 @@ class _WDNetFront(torch.nn.Module):
     rather than on cv2's rounded uint8 grey.
 
     Its decoder adds Gaussian noise (0.1 randn) to the features at every forward, in
-    training and at test time alike. In eval() mode the noise is drawn from a fixed seed
-    (the global RNG is left untouched), so a prediction, and the flip gap measured on
-    it, is the same every time it is made. In train() mode it is the run's RNG, which
-    --fct_sync_rng restores for each view, as it does PVTv2's depth mask.
+    training and at test time alike. Two changes make that noise follow the view, so FCT and
+    the flip gap measure the network and not the noise:
+      * the noise is flipped with the view: in a forward of f(x) (WDNetHost.view, set by
+        Train_noaug.py's flipped passes and by flip_gap.py), each DiffusionBlock draws its
+        noise as before and flips it by f. With --fct_sync_rng restoring the RNG for each
+        view, a flipped view's noise is then the upright view's noise, flipped, as its
+        features are. The upright forward, and so the vanilla model, is unchanged.
+      * in eval() mode the noise is drawn from a fixed seed (the global RNG is left
+        untouched), so a prediction is the same every time it is made.
+    The wavelet front end runs in full precision under --amp.
     """
     MEAN, STD = (0.485, 0.456, 0.406), (0.229, 0.224, 0.225)   # the shared loader's Normalize
     GREY = (0.114, 0.587, 0.299)                               # on R, G, B (see 1. above)
@@ -484,6 +512,14 @@ class _WDNetFront(torch.nn.Module):
         self.register_buffer('mean', torch.tensor(self.MEAN).view(1, 3, 1, 1), persistent=False)
         self.register_buffer('std', torch.tensor(self.STD).view(1, 3, 1, 1), persistent=False)
         self.register_buffer('grey', torch.tensor(self.GREY).view(1, 3, 1, 1), persistent=False)
+        # the view's flip dims for the decoder noise (None = upright); a plain dict, not a
+        # module attribute, so the blocks can share it without registering the front as a child
+        self.noise = {'dims': None, 'record': None}
+        blocks = [m for m in net.modules() if type(m).__name__ == 'DiffusionBlock']
+        if not blocks or not all(hasattr(b, 'noise_layers') and hasattr(b, 'channel_project') for b in blocks):
+            raise RuntimeError('WDNet DiffusionBlock not as at the tested commit')
+        for b in blocks:
+            b.forward = types.MethodType(functools.partial(_wdnet_diffusion_forward, state=self.noise), b)
 
     def _dwt1(self, x, dim):
         """One level of the db2 DWT along the last (dim -1) or second-to-last axis:
@@ -505,7 +541,11 @@ class _WDNetFront(torch.nn.Module):
 
     def inputs(self, x):
         """The two WDNet inputs (low, high), each B x 1 x 128 x 128, from a normalised RGB batch."""
-        x = x.float() * self.std + self.mean                 # back to [0, 1] RGB
+        with torch.autocast(device_type=x.device.type, enabled=False):
+            return self._inputs(x.float())
+
+    def _inputs(self, x):
+        x = x * self.std + self.mean                         # back to [0, 1] RGB
         g = (x * self.grey).sum(1, keepdim=True)
         l, h = self._dwt1(g, -1)
         ll, lh = self._dwt1(l, -2)
@@ -564,6 +604,27 @@ class WDNetHost(PolypPVTHost):
 
     def set_drop_path(self, model, rate):
         return None
+
+    @contextlib.contextmanager
+    def view(self, model, f):
+        """Flip the decoder noise by f during this forward: f's dims are read off its action
+        on a 2 x 2 probe, so any flip function will do."""
+        dims = None
+        if f is not None:
+            probe = torch.arange(4.0).view(1, 1, 2, 2)
+            out = f(probe)
+            for d in ([-1], [-2], [-2, -1]):
+                if torch.equal(out, probe.flip(d)):
+                    dims = d
+            if dims is None and not torch.equal(out, probe):
+                raise ValueError('WDNet views are flips; this f is not one')
+        front = model.module if hasattr(model, 'module') else model
+        old = front.noise['dims']
+        front.noise['dims'] = dims
+        try:
+            yield
+        finally:
+            front.noise['dims'] = old
 
     def lr_at(self, step, steps_per_epoch, epochs, base):
         """Its WarmupCosineAnnealingLR at optimizer step `step` (0, 1, ...), in closed form.

@@ -28,3 +28,4 @@
 - [DEC-25 (tracker D25) Paper framing after the flips results.](DEC-25.md) - Paper framing after the flips results. (To confirm (O8))
 - [DEC-26 (tracker D26) HGM dropped as a host](DEC-26.md) - HGM dropped as a host; the paper covers Polyp-PVT and PraNet-V2. (Decided (you))
 - [DEC-27 (tracker D27) Shading-swap direction stopped by Gate A](DEC-27.md) - Shading-swap direction stopped by Gate A; Gate B is not built. (Decided (pre-registered rule))
+- [DEC-28 (tracker D28) WDNet is the third network, pre-registered](DEC-28.md) - WDNet (MICCAI 2025) is the third network: six seeds, vanilla vs FCT, reported whatever the outcome. (To confirm (you))
