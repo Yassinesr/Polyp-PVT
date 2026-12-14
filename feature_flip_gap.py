@@ -61,6 +61,25 @@ measured; from the council of 1 Dec)
     views-alone runs at stage 3 (mean over seeds), the residual's R^2 is >= 0.25 and >= 2 x the
     null copy's, for the flip(s) that are pulled.
 
+Controls for the origin claim (rules fixed on 14 Dec 2026, before either control was measured)
+  * --random N measures the same network with N random initialisations (arm RANDOM): every layer
+    redrawn with its own default initialiser, batch-norm statistics re-estimated on the same 200
+    images. It separates the weights from the architecture: padding, patch embeddings or
+    positional code could break flip symmetry with any weights.
+  * --imagenet or --random also measure the vanilla checkpoints (default arms: vanilla and views
+    alone), so the inherited share is reported against the network the paper calls biased.
+  * Reading, stage 3, each flip, excess = map gap - map floor (means over seeds / inits):
+      vanilla share  = excess(IMAGENET) / excess(vanilla):  >= 0.8 -> inherited in vanilla;
+                       below -> learned in polyp training.
+      pretraining    = excess(IMAGENET) / excess(RANDOM):    >= 2   -> created by pretraining;
+                       <= 0.8 -> reduced by pretraining; between -> left as in random weights.
+                       excess(RANDOM) <= 0 -> random weights are symmetric: the asymmetry is in
+                       the pretrained weights.
+      left-right vs upside-down: pretraining reduced the left-right asymmetry more if
+                       pretraining(h) <= 0.8 x pretraining(v).
+  * The controls measure backbone features, not output masks; a random network's masks mean
+    nothing, so the link to the mask-level flip gap stays an inference.
+
 Usage (on the GPU machine, from the polyp-pvt folder; one network per call):
   python feature_flip_gap.py --out feature_flip_gap.tsv 2>&1 | tee feature_flip_gap_pvt.txt
   python feature_flip_gap.py --host pranetv2 --host_root ../PraNet-V2/binary_seg \\
@@ -68,11 +87,14 @@ Usage (on the GPU machine, from the polyp-pvt folder; one network per call):
   python feature_flip_gap.py --imagenet --out feature_origin.tsv 2>&1 | tee feature_origin_pvt.txt
   python feature_flip_gap.py --host pranetv2 --host_root ../PraNet-V2/binary_seg --imagenet \\
       --out feature_origin.tsv 2>&1 | tee feature_origin_pranetv2.txt
+  python feature_flip_gap.py --imagenet --random 3 --out feature_controls.tsv 2>&1 | tee feature_controls_pvt.txt
+  python feature_flip_gap.py --host pranetv2 --host_root ../PraNet-V2/binary_seg --imagenet --random 3 \\
+      --out feature_controls.tsv 2>&1 | tee feature_controls_pranetv2.txt
   python feature_flip_gap.py --selftest          # CPU checks of the measurement itself
 
-Defaults: the vanilla, views-alone and FCT arms of the chosen host (with --imagenet: the
-views-alone arm only), seeds 1-6, 200 training images drawn once with a fixed seed (the same
-images for every checkpoint), size 352.
+Defaults: the vanilla, views-alone and FCT arms of the chosen host (with --imagenet or --random:
+the vanilla and views-alone arms), seeds 1-6, 200 training images drawn once with a fixed seed
+(the same images for every checkpoint), size 352.
 """
 import argparse
 import copy
@@ -95,6 +117,10 @@ CANDIDATES = (2, 3)                   # pre-specified candidate stages (1-based)
 ARMS = {'polyppvt': ['PVT_VANILLA', 'S3', 'S3LMUP'],
         'pranetv2': ['PRANETV2_VANILLA', 'PRANETV2_S3', 'PRANETV2_S3LMUP']}
 VIEWS = {'polyppvt': 'S3', 'pranetv2': 'PRANETV2_S3'}
+VANILLA = {'polyppvt': 'PVT_VANILLA', 'pranetv2': 'PRANETV2_VANILLA'}
+CTRL_STAGE = 3                        # pre-specified control rules (14 Dec 2026, see the header)
+CTRL_VANILLA, CTRL_CREATED, CTRL_REDUCED, CTRL_HV = 0.8, 2.0, 0.8, 0.8
+RANDOM_SEED0 = 1000                   # random init k uses torch seed RANDOM_SEED0 + k
 KILL_STAGE, KILL_SHARE = 3, 0.8       # pre-specified origin rule (see the header)
 KILL_FLIPS = {'polyppvt': ('h', 'v'), 'pranetv2': ('v',)}
 PROBE_R2, PROBE_X = 0.25, 2.0         # pre-specified position rule (see the header)
@@ -172,6 +198,47 @@ def symmetrized(model, dim):
             if isinstance(m, (nn.Conv2d, nn.ConvTranspose2d)):
                 m.weight.copy_(0.5 * (m.weight + m.weight.flip(kd)))
     return null.eval()
+
+
+def randomize(model, seed):
+    """Redraw every weight of `model` in place with its layer's default initialiser (seeded).
+    Layers without reset_parameters() that own weights directly get N(0, 0.02) (matrices) or
+    zeros (vectors); their names are returned so the log shows what was not covered."""
+    torch.manual_seed(seed)
+    fallback = []
+    with torch.no_grad():
+        for name, m in model.named_modules():
+            own = list(m.named_parameters(recurse=False))
+            if own and hasattr(m, 'reset_parameters'):
+                m.reset_parameters()          # batch norm: also resets its running statistics
+            elif own:
+                for pn, p in own:
+                    nn.init.normal_(p, 0.0, 0.02) if p.dim() > 1 else nn.init.zeros_(p)
+                    fallback.append('{}.{}'.format(name, pn) if name else pn)
+            elif hasattr(m, 'reset_running_stats'):
+                m.reset_running_stats()
+    return fallback
+
+
+def calibrate_bn(model, images, batch, device):
+    """Re-estimate batch-norm statistics on `images` (cumulative average, no gradients), so a
+    randomly initialised network is measured with sensible normalisation. Returns the number of
+    batch-norm layers; 0 means nothing to do."""
+    bns = [m for m in model.modules() if isinstance(m, nn.modules.batchnorm._BatchNorm)]
+    if not bns:
+        return 0
+    saved = [m.momentum for m in bns]
+    for m in bns:
+        m.reset_running_stats()
+        m.momentum = None
+    model.train()
+    with torch.no_grad():
+        for i in range(0, len(images), batch):
+            model(torch.stack(images[i:i + batch]).to(device))
+    for m, mo in zip(bns, saved):
+        m.momentum = mo
+    model.eval()
+    return len(bns)
 
 
 # ---------------------------------------------------------------- the comparisons
@@ -381,13 +448,14 @@ def _ratio(a, b):
     return a / b if b > 0 else float('inf')
 
 
-def summarize(table, host_name, views_arm, arms):
+def summarize(table, host_name, views_arm, arms, vanilla_arm=None):
     """table: {arm: rows of every seed}. Prints the tables and the pre-specified readings."""
     print('\nFEATURE FLIP GAP, mean (sd) over seeds; ratio = gap / floor (null copy, same alignment)')
     print('{:<17s} {:<4s} {:<5s} {:>5s}  {:<15s} {:<15s} {:>6s}  {:<15s} {:<15s} {:>6s}'.format(
         'arm', 'flip', 'stage', 'align', 'gap', 'floor', 'ratio', 'map gap', 'map floor', 'ratio'))
     agg = {}
-    order = (['IMAGENET'] if 'IMAGENET' in table else []) + [a for a in arms if a != 'IMAGENET']
+    order = ([a for a in ('IMAGENET', 'RANDOM') if a in table]
+             + [a for a in arms if a not in ('IMAGENET', 'RANDOM')])
     for arm in order:
         rows = table.get(arm, [])
         for f, _ in FLIPS:
@@ -476,6 +544,54 @@ def summarize(table, host_name, views_arm, arms):
         else:
             print('ORIGIN VERDICT {}: BUILD the feature pull for flip{} {}.'.format(
                 host_name, 's' if len(keep) > 1 else '', ' and '.join(keep)))
+    controls(agg, host_name, vanilla_arm)
+
+
+def _excess(a):
+    return a['map'] - a['map_floor']
+
+
+def controls(agg, host_name, vanilla_arm):
+    """The pre-specified readings of the 14 Dec controls (vanilla arm, random weights), stage 3."""
+    s = CTRL_STAGE
+    has_rnd = any(k[0] == 'RANDOM' for k in agg)
+    has_van = vanilla_arm is not None and any(k[0] == vanilla_arm for k in agg)
+    if not (any(k[0] == 'IMAGENET' for k in agg) and (has_rnd or has_van)):
+        return
+    print('\nCONTROLS (pre-specified 14 Dec 2026; stage {}; excess = map gap - map floor)'.format(s))
+    print('{:<5s} {:>9s} {:>9s} {:>9s}  {}'.format('flip', 'ImageNet', 'random', 'vanilla', 'reading'))
+    ratio = {}
+    for f, _ in FLIPS:
+        a_in, a_rnd = agg.get(('IMAGENET', f, s)), agg.get(('RANDOM', f, s))
+        a_van = agg.get((vanilla_arm, f, s)) if has_van else None
+        if a_in is None:
+            continue
+        ex_in = _excess(a_in)
+        ex_rnd = _excess(a_rnd) if a_rnd else None
+        ex_van = _excess(a_van) if a_van else None
+        read = []
+        if ex_van is not None:
+            sh = ex_in / ex_van if ex_van > 0 else float('inf')
+            read.append('vanilla share {:.2f} -> {}'.format(
+                sh, 'inherited in vanilla' if sh >= CTRL_VANILLA else 'learned in polyp training'))
+        if ex_rnd is not None:
+            if ex_rnd <= 0:
+                read.append('random weights carry no asymmetry -> it is in the pretrained weights')
+            else:
+                r = ex_in / ex_rnd
+                ratio[f] = r
+                read.append('pretraining ratio {:.2f} -> {}'.format(r, 'created by pretraining' if r >= CTRL_CREATED
+                            else 'reduced by pretraining' if r <= CTRL_REDUCED
+                            else 'left as in random weights'))
+        print('{:<5s} {:>9.4f} {:>9s} {:>9s}  {}'.format(
+            f, ex_in, '%.4f' % ex_rnd if ex_rnd is not None else '-',
+            '%.4f' % ex_van if ex_van is not None else '-', '; '.join(read)))
+    if 'h' in ratio and 'v' in ratio:
+        more = ratio['h'] <= CTRL_HV * ratio['v']
+        print('CONTROL VERDICT {}: pretraining ratio h {:.2f}, v {:.2f} -> {}'.format(
+            host_name, ratio['h'], ratio['v'],
+            'pretraining removed more of the left-right than the upside-down asymmetry' if more
+            else 'no left-right / upside-down difference from pretraining'))
 
 
 # ---------------------------------------------------------------- self-test (CPU)
@@ -604,6 +720,54 @@ def selftest():
     check('PVT-v2, kernels as they are: gap above its floor at every stage and flip',
           all(r['gap'] > r['floor'] for r in rows),
           ' '.join('{}{} {:.3f}/{:.3f}'.format(r['flip'], r['stage'], r['gap'], r['floor']) for r in rows))
+    # 7. random weights: every tensor redrawn, layers without an initialiser named, batch norm re-estimated
+    class Scale(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.g = nn.Parameter(torch.ones(8, 1, 1))
+
+        def forward(self, x):
+            return x * self.g
+
+    net = Toy(nn.Conv2d(3, 8, 3, 1, 1))
+    net.layer2 = nn.Sequential(nn.Conv2d(8, 8, 3, 1, 1), nn.BatchNorm2d(8), Scale(), nn.ReLU())
+    with torch.no_grad():
+        net.layer2[1].running_mean.fill_(5.0)
+    before = {n: p.clone() for n, p in net.named_parameters()}
+    fb = randomize(net, RANDOM_SEED0 + 1)
+    changed = [n for n, p in net.named_parameters()
+               if not torch.equal(p, before[n]) or n.endswith('.bias') or 'layer2.1' in n]
+    check('randomize: every weight redrawn, the layer without an initialiser named',
+          len(changed) == len(before) and fb == ['layer2.2.g'], 'fallback {}'.format(fb))
+    a1 = [p.clone() for p in net.parameters()]
+    randomize(net, RANDOM_SEED0 + 1)
+    check('randomize: the same seed gives the same weights', all(torch.equal(x, y) for x, y in zip(a1, net.parameters())))
+    nbn = calibrate_bn(net, small, 2, 'cpu')
+    bn = net.layer2[1]
+    check('calibrate_bn: statistics re-estimated on the images, network left in eval mode',
+          nbn == 1 and abs(float(bn.running_mean.abs().max())) < 5.0 and float(bn.running_var.min()) > 0
+          and not net.training and bn.momentum == 0.1)
+
+    # 8. the control readings, on made-up excesses (map floor 0)
+    import contextlib
+    import io
+
+    def fake(ex):
+        return dict(map=ex, map_floor=0.0)
+
+    agg = {('IMAGENET', 'h', 3): fake(0.20), ('IMAGENET', 'v', 3): fake(0.40),
+           ('RANDOM', 'h', 3): fake(0.40), ('RANDOM', 'v', 3): fake(0.40),
+           ('VAN', 'h', 3): fake(0.22), ('VAN', 'v', 3): fake(0.80)}
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        controls(agg, 'toy', 'VAN')
+    out = buf.getvalue()
+    check('controls: inherited / learned, reduced / left, and the left-right verdict read as specified',
+          'vanilla share 0.91 -> inherited in vanilla' in out and 'vanilla share 0.50 -> learned in polyp training' in out
+          and 'pretraining ratio 0.50 -> reduced by pretraining' in out
+          and 'pretraining ratio 1.00 -> left as in random weights' in out
+          and 'removed more of the left-right' in out, out.strip().splitlines()[-1])
+
     print('SELFTEST', 'PASSED' if ok else 'FAILED')
     return ok
 
@@ -627,6 +791,8 @@ if __name__ == '__main__':
     parser.add_argument('--out', type=str, default='', help='TSV file; rows are appended')
     parser.add_argument('--imagenet', action='store_true',
                         help='also measure the network as built (untouched ImageNet backbone), as arm IMAGENET')
+    parser.add_argument('--random', type=int, default=0, metavar='N',
+                        help='also measure the network with N random initialisations, as arm RANDOM')
     parser.add_argument('--selftest', action='store_true')
     opt = parser.parse_args()
 
@@ -637,7 +803,8 @@ if __name__ == '__main__':
     from Test_maps import resolve_checkpoint
     host = get_host(opt.host, opt.host_root)
     views_arm = opt.views_arm or VIEWS.get(opt.host)
-    arms = opt.arms or ([views_arm] if opt.imagenet else ARMS.get(opt.host))
+    vanilla_arm = VANILLA.get(opt.host)
+    arms = opt.arms or ([vanilla_arm, views_arm] if (opt.imagenet or opt.random) else ARMS.get(opt.host))
     if not arms or None in arms:
         sys.exit('pass --arms (and --views_arm) for host ' + opt.host)
     header = ('host\trun\tarm\tseed\tflip\tstage\tchannels\tcells\talign\tgap\tfloor\tmap_gap\t'
@@ -647,17 +814,26 @@ if __name__ == '__main__':
             if fh.readline().rstrip('\n') != header:
                 sys.exit('{} has other columns (an older version of this script); pass a new --out'.format(opt.out))
     images, files = load_images(opt.images, opt.n_images, opt.size)
-    print('== host {} | {} images from {} at {} | arms {}{} | seeds {} | device {}'.format(
-        opt.host, len(images), opt.images, opt.size, 'IMAGENET ' if opt.imagenet else '', ' '.join(arms),
+    print('== host {} | {} images from {} at {} | arms {}{}{} | seeds {} | device {}'.format(
+        opt.host, len(images), opt.images, opt.size, 'IMAGENET ' if opt.imagenet else '',
+        'RANDOM x{} '.format(opt.random) if opt.random else '', ' '.join(arms),
         ' '.join(map(str, opt.seeds)), opt.device))
 
     jobs = [('IMAGENET', 0)] if opt.imagenet else []
+    jobs += [('RANDOM', k) for k in range(1, opt.random + 1)]
     jobs += [(arm, seed) for arm in arms for seed in opt.seeds]
     table, lines = {}, []
     for arm, seed in jobs:
         model = host.build()
         if arm == 'IMAGENET':                      # as built: ImageNet backbone, no checkpoint
             run, ck = 'IMAGENET', 'no checkpoint: the ImageNet backbone as built'
+        elif arm == 'RANDOM':                      # same architecture, every weight redrawn
+            fb = randomize(model, RANDOM_SEED0 + seed)
+            model.to(opt.device)
+            nbn = calibrate_bn(model, images, opt.batch, opt.device)
+            run = 'RANDOM_r{}'.format(seed)
+            ck = 'random weights, torch seed {}; {} batch-norm layers re-estimated; default init missing for: {}'.format(
+                RANDOM_SEED0 + seed, nbn, ', '.join(fb) or 'none')
         else:
             run = '{}_s{}'.format(arm, seed)
             d = os.path.join(opt.model_root, run)
@@ -686,7 +862,7 @@ if __name__ == '__main__':
         if opt.device.startswith('cuda'):
             torch.cuda.empty_cache()
 
-    summarize(table, opt.host, views_arm, arms)
+    summarize(table, opt.host, views_arm, arms, vanilla_arm)
     if opt.out and lines:
         new = not os.path.isfile(opt.out)
         with open(opt.out, 'a') as fh:
