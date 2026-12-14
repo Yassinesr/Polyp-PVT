@@ -77,7 +77,7 @@
 #  wdnet_vanilla     WDNet (MICCAI 2025), a wavelet-input CNN trained from scratch, from WDNET_ROOT
 #                    (default ../WDNet), with its loss (two-class cross-entropy) and recipe: AdamW
 #                    6e-5, weight decay 0.05, batch 8, 50 epochs (--epoch 51), one scale, warmup +
-#                    cosine per step, no clipping. Mixed precision and WDNET_ACCUM parts for 12 GB
+#                    cosine per step, no clipping. Mixed precision to fit 12 GB
 #                    (see WDNET_RECIPE). Its wavelet front end runs inside the model (hosts.py).
 #  wdnet_s3lmup      the same with FCT exactly as in s3lmup
 #                    Run setup_hosts.sh once before the host stages.
@@ -194,11 +194,10 @@ WDNET="--host wdnet --host_root ${WDNET_ROOT:-../WDNet}"
 # WDNetHost. It builds 569M parameters, 376M of them used by its forward: weights, gradients and
 # AdamW state take ~6.3 GB, and one image's activations ~1.8 GB in full precision. On a 12 GB card
 # it runs in mixed precision (WDNET_AMP, default 1) with the batch as WDNET_ACCUM parts and one
-# step (default 2, parts of 4; 4 = parts of 2 if that does not fit). Its train.py is full precision
-# on one GPU, batch norm over all 8. Fix both values with a smoke run of the FCT arm (DEC-28) and
-# use them for every WDNet run.
+# step (default 1: the whole batch, as in its train.py; the FCT arm peaked at 9.2 GB on a 12 GB
+# card, DEC-28). Its train.py is full precision on one GPU. Use the same values for every WDNet run.
 WDNET_RECIPE="--optimizer AdamW --lr 6e-5 --weight_decay 0.05 --batchsize 8 --epoch 51 --multiscale 0 \
-              --clip 0 --drop_path 0 --amp ${WDNET_AMP:-1} --accum ${WDNET_ACCUM:-2}"
+              --clip 0 --drop_path 0 --amp ${WDNET_AMP:-1} --accum ${WDNET_ACCUM:-1}"
 wdnet_vanilla() { HOSTARGS="$WDNET"; train_arm WDNET_VANILLA$SFX $HOSTARGS $WDNET_RECIPE \
                     && infer_arm WDNET_VANILLA$SFX PolypPVT; }
 wdnet_s3lmup()  { HOSTARGS="$WDNET"; train_arm WDNET_S3LMUP$SFX $HOSTARGS $WDNET_RECIPE $FCT --fct_weit 8 --fct_up 1 \
