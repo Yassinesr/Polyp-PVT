@@ -2,8 +2,8 @@
 type: object
 cluster: consistency
 universe: live
-status: verified 2026-12-06
-entity: Train_noaug.py:393
+status: verified 2026-12-14
+entity: Train_noaug.py:398
 description: FCT itself - three supervised views, label-directed consistency, lag-or-margin - and the flips-only control it is tested against.
 ---
 
@@ -17,11 +17,11 @@ Each part is a separate flag, so the dissection could switch parts off one at a 
 
 ## Shape
 
-- `_fct_v2_step` (393-552): views, consistency, weights 0-8 (`--fct_weit`), a (`--fct_lm_a`), the pull to the upright (`--fct_up`).
-- `_flip_control_step` (581-618), `_flip_each` (555), `_orient8_each` (562).
+- `_fct_v2_step` (398-557): views, consistency, weights 0-8 (`--fct_weit`), a (`--fct_lm_a`), the pull to the upright (`--fct_up`).
+- `_flip_control_step` (586-623), `_flip_each` (560), `_orient8_each` (567).
 - Arms: see [research/experiments](../../research/experiments/_index.md).
 
-Citations: `Train_noaug.py:492` (lag-or-margin), `Train_noaug.py:581`.
+Citations: `Train_noaug.py:497` (lag-or-margin), `Train_noaug.py:586`.
 
 ## Connected to
 

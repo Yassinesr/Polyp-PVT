@@ -12,12 +12,13 @@ What keeps this repository navigable. Each item names who does it and the check 
 3. `python -I _tools/index.py research/experiments research/claims research/decisions research/reports research/notes map/objects`.
 
 ## After every code change (03_implement)
-1. Update `map/train_noaug_symbols.md` line ranges and `map/effects/change_impact.md` in the same commit.
+1. Run `python -I _tools/sync_train_map.py --write` after training source edits. Inspect the diff and review prose citations. Update `map/train_noaug_symbols.md` line ranges and `map/effects/change_impact.md` in the same commit.
 2. The four CPU tests pass.
 
 ## Before every push
 ```
 python -I _tools/links.py --skip result_map --skip dataset --skip model_pth --skip pretrained_pth
+python -I _tools/sync_train_map.py
 python -I _tools/check_records.py
 python -I _tools/stale.py
 python -I _tools/index_artifacts.py --check
@@ -40,3 +41,9 @@ Record the discrepancy in the claim or record that touches it; do not choose. Kn
 
 ## Physical layout
 Code, launchers, logs, `model_pth/`, `result_map/`, `dataset/` stay at the root: launchers, parsers and the server read them by fixed paths. `results/README.md` maps the pre-restructure paths for comments in the code.
+
+## ELOC structural audit, 14 December 2026
+
+Base revision e54191e867. The six-stage workflow, record shelves and code map already existed. The branch adds a workspace contract, workflow catalog, design template, ELOC card and impact routing. No existing path moved. Fixed server paths, ignored worktree outputs and historical evidence remain in place. The project skill is pinned to [icm-architect 8bc2f56](https://github.com/RinDig/icm-architect/tree/8bc2f5610d3843b3ffa31a142effe6b6337fef3c) under `.agents/skills/icm-architect/` with its MIT license.
+
+The original 23 failures came from obsolete line references. The audit used GitHub tree metadata for evidence path existence and actual source and record contents for range, hash and walk checks. It did not rehash the raw artifact collection or inspect untracked server files. Run the full checks above in the training checkout after syncing. New ELOC work stays on research/eloc in its own worktree. Never merge into main without owner approval.

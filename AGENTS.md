@@ -2,13 +2,15 @@
 
 Flip-consistency training (FCT) for polyp segmentation, tested on Polyp-PVT and PraNet-V2, built on the Polyp-PVT code of Bo Dong et al. ([README.md](README.md), upstream attribution). Read [research/state.md](research/state.md) first.
 
+[Workspace contract](CONTEXT.md) · [ELOC entry](map/objects/eloc.md) · [Records check](research/check.md) · [ICM Architect](.agents/skills/icm-architect/SKILL.md)
+
 ## Where things live
 
 | Folder | What it holds |
 |---|---|
 | [research/](research/CONTEXT.md) | records: [state](research/state.md), [experiments](research/experiments/_index.md), [claims](research/claims/_index.md), [decisions](research/decisions/_index.md), [reports](research/reports/_index.md) (the canonical numbers), [raw evidence index](research/artifacts/_index.md) |
 | [map/](map/CONTEXT.md) | what the code is: [object cards](map/objects/_index.md), [Train_noaug.py symbols](map/train_noaug_symbols.md), [change impact](map/effects/change_impact.md), [live/leftover/ghost](map/universes.md) |
-| [workflows/](workflows/01_design/CONTEXT.md) | the pipeline: 01_design, 02_preregister, 03_implement, 04_run, 05_score, 06_synthesis |
+| [workflows/](workflows/CONTEXT.md) | the pipeline: 01_design, 02_preregister, 03_implement, 04_run, 05_score, 06_synthesis |
 | `evidence/` | closed launcher outputs (`runs/`) and tables (`tables/`); never edited |
 | `_tools/` | index, link, record and staleness checks ([MAINTENANCE.md](MAINTENANCE.md)) |
 | repo root | the code, launchers `run_*.sh`, `logs_*.txt`; it stays flat because launchers and the server read these paths |

@@ -2,7 +2,7 @@
 type: object
 cluster: training
 universe: live
-status: verified 2026-12-06
+status: verified 2026-12-14
 entity: Train_noaug.py
 description: The training script every arm runs through; defaults reproduce vanilla Polyp-PVT.
 ---
@@ -18,10 +18,10 @@ One script for all arms means a comparison differs only in its flags, and the de
 ## Shape
 
 - Step chosen per batch: vanilla supervised; `_fct_v2_step` (views and consistency, `--fct 1 --fct_sup 1`); `_flip_control_step` (`--flip_control 1`).
-- Evaluates the five test sets every `--eval_every` epochs; logs `mean:`; keeps `PolypPVT.pth` (best five-set epoch, the oracle), `last.pth`, optional EMA and in-domain checkpoints.
+- ELOC uses `--eloc_arm` with validation and can dispatch `--erf_mode`. With `--val_path` the selection score comes from validation alone. The historical default evaluates the five test sets every `--eval_every` epochs; logs `mean:`; keeps `PolypPVT.pth` (best five-set epoch, the oracle), `last.pth`, optional EMA and in-domain checkpoints.
 - Recipes: Polyp-PVT AdamW 1e-4, batch 16, `--epoch 100` (loop 1..99); PraNet-V2 Adam, batch 8, `--epoch 30`. Both: multi-scale, drop path 0.1, AMP, constant LR.
 
-Citations: `Train_noaug.py:621`, `Train_noaug.py:818`.
+Citations: `Train_noaug.py:737`, `Train_noaug.py:950`.
 
 ## Connected to
 

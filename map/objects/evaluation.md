@@ -13,7 +13,7 @@ A run's checkpoint becomes prediction maps (`Test_maps.py` -> `result_map/<run>/
 
 ## Why this shape
 
-Training-time scores (`Train_noaug.test`) pick the oracle checkpoint; the official numbers come only from `eval_dice.py` on saved maps. The December tests use the last-10 rule so no epoch is picked on the test sets.
+For new ELOC work, select on validation with `--val_path` ([dataset policy](../../research/dataset_policy.md)). Historical training-time scores (`Train_noaug.test`) pick the oracle checkpoint; the official numbers come only from `eval_dice.py` on saved maps. The December tests use the last-10 rule so no epoch is picked on the test sets.
 
 ## Shape
 

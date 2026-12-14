@@ -102,13 +102,12 @@ For checkpoint selection during training:
 
 The codebase already has some protections:
 
-1. **Memory note** ([MEMORY.md](../MEMORY.md)):
+1. **Owner authorization** ([DEC-24](decisions/DEC-24.md)):
    - "PolypGen is scored only with the owner's go-ahead"
-   - Already documented in [DEC-24](decisions/DEC-24.md)
 
 2. **Rules in state.md**:
    - "PolypGen is scored only with your go-ahead"
-   - Enforced across all scripts
+   - Check the selected launcher before running
 
 3. **train.sh launchers**:
    - Some launchers refuse to run if `dataset/TestDataset/test` exists
