@@ -54,7 +54,7 @@ The following scripts currently use TestDataset in development contexts:
 1. **`diag_pipeline.py`** (lines 37, 218-221)
    - Hardcoded `TESTSETS` list includes all five test sets
    - `--splits test` runs inference on `./dataset/TestDataset/{testset}/images/`
-   - **Fix**: Restrict default to `--splits train` or add `--splits val` for ValidationDataset
+   - The default is already train. Check explicit overrides and prediction provenance.
 
 2. **`measure_A.py`, `measure_B.py`, `measure_C.py`**
    - Read predictions from `diag_pipeline.py` outputs

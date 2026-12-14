@@ -9,7 +9,7 @@ description: Launchers - one per experiment - and the server workflow that runs 
 
 # Execution (launchers and the server)
 
-Each experiment has a launcher whose header holds its pre-registered rules. It checks the data and the CPU tests, waits for a free GPU, trains each seed, writes maps and a flip-gap row, and has a `summary` mode that prints the result tables.
+The [ELOC launcher family](eloc.md#safe-launcher-previews) uses script-specific arguments. The following description applies to historical seed sweeps only. Each historical sweep has a launcher whose header holds its pre-registered rules. It checks the data and the CPU tests, waits for a free GPU, trains each seed, writes maps and a flip-gap row, and has a `summary` mode that prints the result tables.
 
 For the ELOC worktree use [safe launcher previews](eloc.md#safe-launcher-previews). The historical server instructions below apply to legacy runs only.
 

@@ -11,7 +11,7 @@ Read the row before editing. "Science" means the change alters a result: record 
 |---|---|---|---|---|
 | [ELOC and ERF](../objects/eloc.md) (627-734) | yes | A3–A6 and optional recovery | training controls and validation selection | existing checkpoints |
 | [Cross-orientation probe](../../probe_cross_orientation.py) | diagnostic | pair categories and matched comparisons | self-test and frozen replay | training weights |
-| A default in `Train_noaug.py` (952-1153) | **yes** | every later run; reproducibility of all 157 logged runs | all four `test_*.py` | finished logs |
+| A default in `Train_noaug.py` (952-1153) | **yes** | every later run; reproducibility of the [logged runs](../../research/artifacts/_index.md) | all four `test_*.py` | finished logs |
 | `_fct_v2_step` (398-557), `--fct_weit`, `--fct_lm_a`, `--fct_weight` | **yes** | FCT arms (S3*, PRANETV2_S3*, ASGNET_S3LMUP); claims CLM-01..03 | `test_fct_step.py`, `test_flip_consistency.py` | vanilla, flip controls |
 | `_flip_control_step` (586-623), `--flip_passes`, `--orientations` | **yes** | PRANETV2_FLIP3, PRANETV2_FLIP1, PRANETV2_ROT8, PVT_FLIP1; EXP-14..17; CLM-04..06 | `test_flip_control.py` | FCT arms |
 | `_flip_each`, `_orient8_each` (560-583) | **yes** | the same control arms | `test_flip_control.py` | FCT arms |

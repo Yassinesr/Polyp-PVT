@@ -1,21 +1,14 @@
-# 05_score - turn runs into the pre-registered numbers
-
-One job: run the launcher's summary and write the experiment report.
+# 05_score
 
 ## Inputs
-- Working (this run): `../../evidence/runs/<name>_summary.txt`
-- Reference (every run): the launcher header (the rule)
 - Reference (every run): `../../map/objects/evaluation.md`
-
-Do NOT load: other experiments' reports, except the one whose numbers are reused.
+- Working (this run): the selected study, record or proposed change.
 
 ## Process
-1. Recompute the primary from the raw logs (`indomain_pick.py --compare A B`) and confirm it matches the summary.
-2. Write `research/reports/<NAME>_1288.md`: runs and checks, the pre-registered result with its verdict word for word from the rule, secondary rules, raw evidence.
-3. PolypGen only with the go-ahead (DEC-24).
+First run `python -I _tools/icm.py require ID 04_run` and read the approved 04_run/output.md. Recompute every registered metric from the locked manifest. Separate validation from external evaluation. Require owner approval for PolypGen.
 
 ## Outputs
-- `<NAME>_1288.md` -> `../../research/reports/`
+Record revision, artifacts and deviations in research/work/ID/05_score/output.md.
 
 ## Check
-A second recomputation (another person or script) agrees to the last digit; write `check.md` here.
+Check raw coverage and apply the exact registered decision rule. Link the canonical report. Record the verdict beside output.md using the [register](../../research/work/CONTEXT.md).

@@ -6,6 +6,7 @@
 - [Binary attention screen — 2026-12-11](BINARY_ATTENTION_SCREEN.md)
 - [Compute control on the 1288 split: vanilla Polyp-PVT trained three times as long](COMPUTE_CONTROL_1288.md)
 - [FCT component dissection on the 1288 split (Polyp-PVT, run_dissection.sh, GPU 0)](DISSECTION_1288.md)
+- [ELOC diagnostic synthesis, 14 December 2026](ELOC_DIAGNOSTICS_2026-12-14.md) - Frozen ERF readouts and cross-orientation results for the stage 2 design. (exploratory)
 - [ELOC screening correction](ELOC_SCREENING_CORRECTION.md)
 - [ELOC Seed-1 Screening Design](ELOC_SCREENING_DESIGN.md) (Implementation ready, awaiting execution)
 - [ELOC Seed-1 Screening Results](ELOC_SEED1_SCREENING_RESULTS.md) (INVALID - supervised-flips control executed instead of ELOC)

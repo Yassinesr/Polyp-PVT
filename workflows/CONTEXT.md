@@ -5,6 +5,7 @@
 - Working: [current decision](../research/state.md).
 
 ## Process
+Use the [work register](../research/work/CONTEXT.md) for all stage checks. Keep separate records for concurrent experiments.
 Read only the current stage and its declared inputs. Stop at the first unmet check.
 
 1. [Design](01_design/CONTEXT.md) the comparison using a [blank design record](../_templates/design.md).

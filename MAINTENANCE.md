@@ -17,13 +17,17 @@ What keeps this repository navigable. Each item names who does it and the check 
 
 ## Before every push
 ```
+python -I _tools/icm.py audit
+python -I _tools/test_icm.py
+python -I _tools/source_catalog.py
+bash test_eloc_preview.sh
 python -I _tools/links.py --skip result_map --skip dataset --skip model_pth --skip pretrained_pth
 python -I _tools/sync_train_map.py
 python -I _tools/check_records.py
 python -I _tools/stale.py
 python -I _tools/index_artifacts.py --check
 ```
-All four exit 0. `check_records.py` and `stale.py` write `research/check.md`.
+All commands must pass. Only `check_records.py` writes `research/check.md`.
 
 ## Canonical homes (one fact, one home)
 

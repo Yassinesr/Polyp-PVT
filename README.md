@@ -1,5 +1,7 @@
 # Polyp-PVT
 
+[Research workspace](AGENTS.md) · [ELOC](research/eloc/CONTEXT.md). Upstream documentation follows.
+
 by Bo Dong, Wenhai Wang, Jinpeng Li, Deng-Ping Fan.
 
 This repo is the official implementation of ["Polyp-PVT: Polyp Segmentation with Pyramid Vision Transformers"](https://arxiv.org/pdf/2108.06932.pdf). 

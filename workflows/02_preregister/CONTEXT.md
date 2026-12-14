@@ -1,19 +1,14 @@
-# 02_preregister - fix the rule before any run
-
-One job: write the decision rule where it cannot move: the launcher header, committed before the first run.
+# 02_preregister
 
 ## Inputs
-- Working (this run): `../../research/notes/` (the design note from 01_design)
-- Reference (every run): `../../research/decisions/DEC-20.md` (primary rule of December tests)
-- Example (optional): `../../run_pvt_flips.sh` (a header with its rules)
+- Reference (every run): `../../research/dataset_policy.md`
+- Working (this run): the selected study, record or proposed change.
 
 ## Process
-1. Write in the launcher header: comparison, primary metric and rule, what each interval outcome means, the secondary rules reported whatever they show.
-2. Add a DEC record in `../../research/decisions/` and the same row in FCT_tracker.xlsx.
-3. Commit and push before launching.
+First run `python -I _tools/icm.py require ID 01_design` and read the approved 01_design/output.md. Commit the launcher header with arms, seeds, metrics, thresholds, failure handling and expected outputs. Record a decision and tracker entry.
 
 ## Outputs
-- `run_<name>.sh` header -> repo root; `DEC-NN.md` -> `../../research/decisions/`
+Record revision, artifacts and deviations in research/work/ID/02_preregister/output.md.
 
 ## Check
-`git log` shows the header commit is older than the first `logs_<arm>_s1.txt` line (`research/artifacts/runs.tsv`, first_step). Write `check.md` here.
+Verify the protocol commit precedes execution. Record the verdict beside output.md using the [register](../../research/work/CONTEXT.md).

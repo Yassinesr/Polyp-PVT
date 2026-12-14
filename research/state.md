@@ -8,7 +8,7 @@ updated: 2026-12-14
 
 ## ELOC worktree
 
-The [frozen orientation diagnostic](../map/objects/eloc.md) completed on the original ERF base. Stage 2 is a candidate for a controlled comparison. No CODP training result exists. Next step is [design](../workflows/01_design/CONTEXT.md), with FLIP1, matched supervision and single-view selection controls. Use validation for new checkpoint selection. Historical rules below describe earlier comparisons. Patient grouping remains unverified.
+See the [design draft](work/CODP-S2/01_design/output.md) and [diagnostic synthesis](reports/ELOC_DIAGNOSTICS_2026-12-14.md). The [frozen orientation diagnostic](../map/objects/eloc.md) completed on the original ERF base. Stage 2 is a candidate for a controlled comparison. No CODP training result exists. Next step is [design](../workflows/01_design/CONTEXT.md), with FLIP1, matched supervision and single-view selection controls. Use validation for new checkpoint selection. Historical rules below describe earlier comparisons. Patient grouping remains unverified.
 
 **Question.** Does FCT (flip-consistency training: three supervised flipped views, label-directed consistency, lag-or-margin) improve polyp segmentation, and what in it does the work?
 
@@ -16,7 +16,7 @@ The [frozen orientation diagnostic](../map/objects/eloc.md) completed on the ori
 
 ## Historical run inventory
 
-Every arm in [the raw evidence index](artifacts/_index.md) is complete except `S3_r2` (stopped after 2 evaluations, a pilot). HGM is dropped ([DEC-26](decisions/DEC-26.md)); the study covers Polyp-PVT and PraNet-V2.
+Use the finished column in [runs.tsv](artifacts/runs.tsv). Distinguish explicit completion, all epochs without an end marker, unknown legacy status and incomplete runs. HGM is dropped ([DEC-26](decisions/DEC-26.md)); the study covers Polyp-PVT and PraNet-V2.
 
 ## Open decisions (yours and the supervisor's)
 

@@ -2,7 +2,7 @@
 
 Flip-consistency training (FCT) for polyp segmentation, tested on Polyp-PVT and PraNet-V2, built on the Polyp-PVT code of Bo Dong et al. ([README.md](README.md), upstream attribution). Read [research/state.md](research/state.md) first.
 
-[Workspace contract](CONTEXT.md) · [ELOC entry](map/objects/eloc.md) · [Records check](research/check.md) · [ICM Architect](.agents/skills/icm-architect/SKILL.md)
+[Workspace contract](CONTEXT.md) · [ELOC](research/eloc/CONTEXT.md) · [CODP](research/work/CODP-S2/CONTEXT.md) · [Source catalog](map/source_catalog.md) · [Records check](research/check.md) · [ICM Architect](.agents/skills/icm-architect/SKILL.md)
 
 ## Where things live
 
@@ -26,13 +26,3 @@ Flip-consistency training (FCT) for polyp segmentation, tested on Polyp-PVT and 
 | changing code | [change impact](map/effects/change_impact.md), then [03_implement](workflows/03_implement/CONTEXT.md) | the CPU tests |
 | a run finished on the server | [04_run](workflows/04_run/CONTEXT.md), then 05 and 06 | the stage's check |
 | something looks inconsistent | [MAINTENANCE.md](MAINTENANCE.md) | `_tools` checks |
-
-## Rules that never bend
-
-- Do not change model architectures, losses, defaults, data splits, seeds, metrics or checkpoint rules of existing arms. New behaviour is a new flag, default off.
-- Never edit raw evidence (`logs_*.txt`, `evidence/`, `result_map/`) or delete runs, checkpoints or datasets.
-- Rules are fixed in the launcher header before the first run. Report every pre-registered result, met or not.
-- Do not edit a launcher that is running on the server; the server fetches files with `git show`.
-- PolypGen is scored only with the owner's go-ahead. The paper draft in BACFR is frozen.
-- Where sources disagree, record the discrepancy; never silently pick a winner.
-- Nothing moves to the next workflow stage until the last one's check passes.

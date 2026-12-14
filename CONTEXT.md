@@ -15,3 +15,14 @@
 
 ## Check
 Follow [maintenance](MAINTENANCE.md). Read [the record verdict](research/check.md) before relying on generated records. A pass covers record structure only. Each workflow stage has its own check.
+
+## Research safeguards
+
+
+- Do not change model architectures, losses, defaults, data splits, seeds, metrics or checkpoint rules of existing arms. New behaviour is a new flag, default off.
+- Never edit raw evidence (`logs_*.txt`, `evidence/`, `result_map/`) or delete runs, checkpoints or datasets.
+- Rules are fixed in the launcher header before the first run. Report every pre-registered result, met or not.
+- Do not edit a launcher that is running on the server; the server fetches files with `git show`.
+- PolypGen is scored only with the owner's go-ahead. The paper draft in BACFR is frozen.
+- Where sources disagree, record the discrepancy; never silently pick a winner.
+- Nothing moves to the next workflow stage until the last one's check passes.

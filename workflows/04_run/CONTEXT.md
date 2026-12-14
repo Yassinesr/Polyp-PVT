@@ -1,19 +1,14 @@
-# 04_run - train on the server
-
-One job: run the launcher on the GPUs and bring the logs back.
+# 04_run
 
 ## Inputs
-- Reference (every run): `../../map/objects/execution.md` (launchers, server workflow)
-- Working (this run): `run_<name>.sh` (committed, with its rules)
+- Reference (every run): `../../map/objects/execution.md`
+- Working (this run): the selected study, record or proposed change.
 
 ## Process
-1. For ELOC, verify the separate research/eloc worktree and use its locked revision. For historical deployments: `git fetch` and `git show origin/<branch>:<file> > <file>` for each changed file. Never overwrite a launcher that is running.
-2. For ELOC use the [preview instructions](../../map/objects/eloc.md#safe-launcher-previews) in the isolated worktree. Run `bash test_eloc_preview.sh` after updating. A preview prints its plan and exits. It does not check inputs or authorize execution. Use the registered launcher arguments for a separate real run only after approval. For any other launcher, check syntax with `bash -n script.sh`. Never assume an environment variable prevents execution.
-3. Watch with `bash check_progress.sh`. Push logs, `.out` and summary files on a result branch.
-4. Keep ELOC results on research/eloc. For other work follow the approved integration path. After integration, move closed `*.out` and `*_summary.txt` into `evidence/runs/`, run `python -I _tools/index_artifacts.py`.
+First run `python -I _tools/icm.py require ID 03_implement` and read the approved 03_implement/output.md. Verify branch, revision, data hashes, GPU availability and fresh output paths. Follow [supported ELOC previews](../../map/objects/eloc.md#safe-launcher-previews). Other scripts may ignore DRY_RUN. Execute only the locked command after approval. Never replace active launchers.
 
 ## Outputs
-- `logs_<arm>_s<seed>.txt` -> repo root; closed outputs -> `../../evidence/runs/`
+Record revision, artifacts and deviations in research/work/ID/04_run/output.md.
 
 ## Check
-`python -I _tools/index_artifacts.py --check` passes and every arm shows the preregistered number of complete runs (six for historical six-seed comparisons) in `research/artifacts/_index.md`; write `check.md` here.
+Verify timestamps, expected arms and seeds, checkpoint provenance and failures against the registered plan. Record the verdict beside output.md using the [register](../../research/work/CONTEXT.md).

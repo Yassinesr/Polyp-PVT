@@ -1,22 +1,14 @@
-# 01_design - turn a question into a testable experiment
-
-One job: write the hypothesis, the arms and the comparison for one experiment.
+# 01_design
 
 ## Inputs
 - Reference (every run): `../../research/state.md`
-- Reference (every run): `../../research/claims/_index.md` (what is already settled)
-- Reference (every run): `../../map/objects/consistency.md`
-- Example (optional): `../../research/experiments/EXP-16.md` (a complete record)
-
-Do NOT load: raw logs, `result_map/`, the history folder.
+- Working (this run): the selected study, record or proposed change.
 
 ## Process
-1. If the question is already answered by a claim, stop and say which.
-2. Name the arms (existing run names where they exist), the network, the seeds (six, paired), the primary metric and rule.
-3. Estimate GPU-hours from `research/artifacts/runs.tsv` (first and last step of a comparable run). No GPU run starts from this stage.
+Check linked claims. Identify the hypothesis, falsifier, matched controls, split, checkpoint rule, sample budget, seeds and GPU estimate. No GPU run starts here.
 
 ## Outputs
-- a design note -> `../../research/notes/<date>_<topic>.md`
+Record revision, artifacts and deviations in research/work/ID/01_design/output.md.
 
 ## Check
-A person (you or the supervisor) reads the design note and says go or no-go; write `check.md` here with `pass` or `fail: <why>`.
+Obtain explicit owner or supervisor review. Record the verdict beside output.md using the [register](../../research/work/CONTEXT.md).
