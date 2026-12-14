@@ -9,7 +9,7 @@
 - [FCT beats plain flip augmentation](CLM-06.md) - FCT beats plain flip augmentation - not supported (three pre-registered tests, none met) (not supported (three pre-registered tests, none met))
 - [Plain flips give most of FCT's unseen-hospital gain](CLM-07.md) - Plain flips give most of FCT's unseen-hospital gain - computed from report numbers (computed from report numbers)
 - [Upside-down flips change predictions more than left-right flips](CLM-08.md) - Upside-down flips change predictions more than left-right flips - recorded only in HANDOVER.md; no standalone report (recorded only in HANDOVER.md; no standalone report)
-- [The middle-stage flip asymmetry is inherited from ImageNet](CLM-09.md) - The middle-stage flip asymmetry is inherited from ImageNet - supported by the pre-set rule (supported by the pre-set rule)
+- [The networks enter polyp training flip-asymmetric (ImageNet weights on PVT, backbone default on Res2Net)](CLM-09.md) - The networks enter polyp training flip-asymmetric - supported, narrowed by the 14 Dec controls (supported; narrowed by the 14 Dec controls)
 - [Picking epochs on the test sets inflates Polyp-PVT's unseen-set gains](CLM-10.md) - Picking epochs on the test sets inflates Polyp-PVT's unseen-set gains - supported (supported)
 - [FCT is insensitive to its weights λ and a](CLM-11.md) - FCT is insensitive to its weights λ and a - supported (supported)
 - [The networks use polyp shading as a valid shape cue, not a brightness shortcut](CLM-12.md) - The networks use polyp shading as a valid shape cue, not a brightness shortcut - supported by a pre-registered probe (supported by a pre-registered probe)

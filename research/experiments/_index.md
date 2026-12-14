@@ -20,3 +20,4 @@
 - [PolypGen: FCT against plain flips, both networks](EXP-17.md) - 2026-12-05: PraNet-V2 FCT − plain flips "+0.57 [−0.18, +1.32], p 0.109, 4/6" "No difference shown"; Polyp-PVT "+0.11 [−0.50, +0.72], 4/6" "No difference shown". (complete)
 - [Single-seed pilots (October-November)](EXP-18.md) - 2026-11-13: None: single runs cannot support a claim. Their per-run scores are in research/artifacts/runs.tsv. (exploratory, n = 1, no verdict)
 - [Gate A: is the polyp brightness cue a shortcut?](EXP-19.md) - 2026-12-07: "GATE A: STOP." Both networks: "D1 only: brightness is a valid cue here, not a shortcut. STOP". D1 +10.60 [+8.79, +12.40] (PraNet-V2), +4.38 [+3.02, +5.73] ... (complete)
+- [Origin of the flip asymmetry: random-weight and vanilla controls](EXP-20.md) - 2026-12-14: Polyp-PVT: pretraining ratio 23.39 (h) / 21.94 (v) -> "created by pretraining"; vanilla share 0.81 / 0.88 -> inherited. PraNet-V2: ratio 0.88 / 1.35 -> ... (complete)
