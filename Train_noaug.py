@@ -472,7 +472,14 @@ def _fct_v2_step(model, images, gts, heads, loss, lam, rng0, opt, state,
     g_cons = None
     cons_sum, cons_n = 0.0, 0
     lead_sum = wl_sum = 0.0
-    for f in flips:
+    # --fct_pair_weight: each flipped view is also pulled toward the OTHER flipped view's detached
+    # probability (from _flip_probs, same weights and depth mask), so h and v learn from each other
+    # as well as from the upright view. Warmed up with lam.
+    lam_p = (getattr(opt, 'fct_pair_weight', 0.0) * lam / opt.fct_weight
+             if getattr(opt, 'fct_pair_weight', 0.0) > 0 and opt.fct_weight > 0 and len(flips) == 2 else 0.0)
+    if lam_p > 0 and flip_probs is None:
+        flip_probs = _flip_probs(model, images, opt, rng0)
+    for vi, f in enumerate(flips):
         if rng0 is not None:
             _rng_restore(rng0)                 # same depth mask as the upright view
         with autocast(enabled=bool(opt.amp)), HOST.view(model, f):
@@ -485,6 +492,12 @@ def _fct_v2_step(model, images, gts, heads, loss, lam, rng0, opt, state,
             z_f = HOST.logit(heads_f)
             fix = (gate_o, yb) if opt.fct_weit == 7 else (None, None)
             per, dis = _per_pixel_consistency(z_f, z_o, p_o, opt.fct_loss, *fix)
+            if getattr(opt, 'fct_focal', 0.0) > 0:
+                # focal consistency: each pixel's pull scaled by |p_f - p_o|^gamma (detached), divided
+                # by its per-image mean, so the total stays the same and moves to the disagreeing pixels
+                d = (torch.sigmoid(z_f.detach().float()) - p_o).abs().pow(opt.fct_focal)
+                q = d / d.mean(dim=(2, 3), keepdim=True).clamp(min=1e-12)
+                per, dis = per * q, dis * q
             if opt.fct_weit in (3, 4, 5, 6, 7, 8):
                 if opt.fct_weit == 3:          # error gate, all pixels in the divisor
                     w_v, den = gate_o, hw
@@ -518,6 +531,20 @@ def _fct_v2_step(model, images, gts, heads, loss, lam, rng0, opt, state,
             else:
                 cons_f = _reduce(per, weit, eps)
                 cons_sum += float(_reduce(dis, weit, eps))
+            if lam_p > 0:
+                # pull toward the other flipped view, with the same weight as the pull toward the
+                # upright view, the other view in the upright's place (lag-or-margin: 1 where this
+                # view lags it, max(0, 1 - a e_k) where it leads; --fct_weit 0: 1 everywhere)
+                p_k = flip_probs[1 - vi]
+                p_f = torch.sigmoid(z_f.detach().float())
+                e_f, e_k = (p_f - yb).abs(), (p_k - yb).abs()
+                w_p = (torch.where(e_f >= e_k, torch.ones_like(e_k), (1.0 - opt.fct_lm_a * e_k).clamp(min=0.0))
+                       if opt.fct_weit == 8 else torch.ones_like(e_k))
+                per_p = F.binary_cross_entropy_with_logits(z_f.float(), p_k, reduction='none')
+                pair_f = _wsum_reduce(per_p, w_p, hw)
+                cons_f = cons_f + (lam_p / lam) * pair_f
+                v = float(pair_f.detach())
+                state['pair'] = v if state.get('pair') is None else 0.98 * state['pair'] + 0.02 * v
             cons_n += 1
 
         w_c = lam / len(flips)
@@ -789,7 +816,7 @@ def train(train_loader, model, optimizer, epoch, opt, state):
                 # --fct_up's flipped passes without gradients run first, while no graph
                 # is alive, so they add nothing to the peak memory.
                 flip_probs = (_flip_probs(model, images, opt, rng0)
-                              if do_fct and v2 and opt.fct_up and lam > 0 else None)
+                              if do_fct and v2 and (opt.fct_up or opt.fct_pair_weight > 0) and lam > 0 else None)
 
                 def _bw(t, retain=False):
                     """Backward one term, accumulating into .grad."""
@@ -892,6 +919,8 @@ def train(train_loader, model, optimizer, epoch, opt, state):
                     msg += ', up: {:0.4f}'.format(state['up_frac'])
                 if state.get('lead_frac') is not None:
                     msg += ', lead: {:0.4f}, wl: {:0.4f}'.format(state['lead_frac'], state['wl_frac'])
+                if state.get('pair') is not None:
+                    msg += ', pair: {:0.5f}'.format(state['pair'])
             print(msg)
 
     os.makedirs(opt.train_save, exist_ok=True)
@@ -1059,6 +1088,16 @@ if __name__ == '__main__':
                              'value that gives every wrong upright w = 0 and every right one '
                              'w > 0; below 2 some pull toward a wrong upright remains, above 2 a '
                              'right upright can lose its pull. Other values are for the sweep')
+    parser.add_argument('--fct_focal', type=float, default=0.0,
+                        help='focal consistency: scale each pixel\'s pull of a flipped view toward '
+                             'the upright by |p_f - p_o|^gamma (detached), divided by its per-image '
+                             'mean, so the pull moves to the pixels where the views disagree without '
+                             'changing its total. 0 = off (FCT); 2 = the focal-loss value')
+    parser.add_argument('--fct_pair_weight', type=float, default=0.0,
+                        help='pull between the flipped views: each flipped view is also pulled '
+                             'toward the other flipped view\'s detached probability, weighted like '
+                             'its pull toward the upright (--fct_weit 8 or 0) and by '
+                             'fct_pair_weight / n_flips. 0 = off (FCT); needs --fct_vflip 1')
     parser.add_argument('--seed', type=int, default=-1,
                         help='seed python/numpy/torch RNGs (-1 = unseeded, as before). '
                              'cuDNN kernels can still make runs differ slightly')
@@ -1177,6 +1216,10 @@ if __name__ == '__main__':
         parser.error('--fct_lm_a only applies to the lag-or-margin weight (--fct_weit 8)')
     if opt.fct_lm_a < 0:
         parser.error('--fct_lm_a must be >= 0')
+    if opt.fct_focal < 0 or opt.fct_pair_weight < 0:
+        parser.error('--fct_focal and --fct_pair_weight must be >= 0')
+    if opt.fct_pair_weight > 0 and (not opt.fct_vflip or not opt.fct_flip_pull or opt.fct_weit not in (0, 8)):
+        parser.error('--fct_pair_weight needs --fct_vflip 1, --fct_flip_pull 1 and --fct_weit 8 or 0')
     if opt.size_rates is not None and 1.0 not in opt.size_rates:
         parser.error('--size_rates must include 1: the loss is logged and the FCT warmup counted there')
     if opt.fct_weit and not opt.fct_sup:
@@ -1341,6 +1384,9 @@ if __name__ == '__main__':
         print('  FCT pulls: flipped views to the upright view {}, upright view to the best flipped view '
               '(--fct_up) {}'.format(
             'ON' if opt.fct_flip_pull else 'OFF', 'ON' if opt.fct_up else 'OFF'))
+        if opt.fct_focal > 0 or opt.fct_pair_weight > 0:
+            print('  FCT variants: focal consistency gamma {:g}, pull between the flipped views {:g}'.format(
+                opt.fct_focal, opt.fct_pair_weight))
         if opt.fct_weight <= 0:
             print('  (consistency OFF: this is the supervised-flips control)')
         if opt.fct_up:

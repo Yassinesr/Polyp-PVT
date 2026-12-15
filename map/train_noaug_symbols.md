@@ -2,9 +2,9 @@
 type: object
 cluster: training
 universe: live
-status: verified 2026-12-14 at c3f1f3ebc
+status: verified 2026-12-15 (DEC-29 variants)
 entity: Train_noaug.py
-description: Symbol-level map of Train_noaug.py (1,396 lines) - line ranges, what each part does, which flags reach it.
+description: Symbol-level map of Train_noaug.py (1,442 lines) - line ranges, what each part does, which flags reach it.
 ---
 
 # Train_noaug.py, symbol by symbol
@@ -31,20 +31,20 @@ Line ranges are checked by `_tools/check_records.py` (each `def` must still star
 | 294-321 | `test` | Dice on one test set at 352 (training-time score, not eval_dice) | - |
 | 324-366 | `evaluate_all` | five-set scores, the `mean:` line in the logs | `--val_path` |
 | 367 | `_flip_probs` | predictions of the flipped views | `--fct_vflip`, `--fct_all_scales` |
-| 398-557 | `_fct_v2_step` | **FCT step**: three supervised views + consistency; lag-or-margin at line 497 (`fct_weit == 8`) | `--fct_weight` (λ), `--fct_weit`, `--fct_lm_a` (a), `--fct_up`, `--fct_flip_pull`, `--fct_loss`, `--fct_all_scales` |
-| 560 | `_flip_each` | turn each sample by its own code (0 up, 1 LR, 2 UD) | `--flip_control` |
-| 567 | `_orient8_each` | the eight symmetries of the square, code 4f + k | `--orientations 8` |
-| 586-626 | `_flip_control_step` | **flips-only control / plain flips**: `--flip_passes` passes of different images, own generator seeded 1000003 + seed | `--flip_control`, `--flip_passes`, `--orientations` |
-| 631, 637 | `_eloc_transform`, `_eloc_vector` | ELOC arms (A6 work): the eight square symmetries and a per-image PraNet-V2 loss per orientation | `--eloc_arm` |
-| 646-693 | `_eloc_step` | ELOC step: scores the candidate orientations of a batch and trains on the selected one (A6 work) | `--eloc_arm` |
-| 696-734 | `_erf_step` | ERF step: hard or persistent training-time error mining (A6 work) | `--erf_mode` |
-| 737-933 | `train` | one epoch: picks the step, logs, evaluates, saves best / last / EMA | `--epoch`, `--eval_every`, `--amp`, `--clip` |
-| 936-947 | `_save_indomain` | keep the best epoch on Kvasir + ClinicDB | `--save_indomain` |
-| 950-1396 | `__main__` | arguments (951-1151), checks, model, loader, optimizer, loop | all |
+| 398-584 | `_fct_v2_step` | **FCT step**: three supervised views + consistency; lag-or-margin at line 510 (`fct_weit == 8`); focal consistency (`--fct_focal`) and the pull between the flipped views (`--fct_pair_weight`, DEC-29) | `--fct_weight` (λ), `--fct_weit`, `--fct_lm_a` (a), `--fct_up`, `--fct_flip_pull`, `--fct_loss`, `--fct_all_scales`, `--fct_focal`, `--fct_pair_weight` |
+| 587 | `_flip_each` | turn each sample by its own code (0 up, 1 LR, 2 UD) | `--flip_control` |
+| 594 | `_orient8_each` | the eight symmetries of the square, code 4f + k | `--orientations 8` |
+| 613-653 | `_flip_control_step` | **flips-only control / plain flips**: `--flip_passes` passes of different images, own generator seeded 1000003 + seed | `--flip_control`, `--flip_passes`, `--orientations` |
+| 658, 664 | `_eloc_transform`, `_eloc_vector` | ELOC arms (A6 work): the eight square symmetries and a per-image PraNet-V2 loss per orientation | `--eloc_arm` |
+| 673-720 | `_eloc_step` | ELOC step: scores the candidate orientations of a batch and trains on the selected one (A6 work) | `--eloc_arm` |
+| 723-761 | `_erf_step` | ERF step: hard or persistent training-time error mining (A6 work) | `--erf_mode` |
+| 764-962 | `train` | one epoch: picks the step, logs, evaluates, saves best / last / EMA | `--epoch`, `--eval_every`, `--amp`, `--clip` |
+| 965-976 | `_save_indomain` | keep the best epoch on Kvasir + ClinicDB | `--save_indomain` |
+| 979-1442 | `__main__` | arguments (980-1190), checks, model, loader, optimizer, loop | all |
 
 **The defaults, which must not change** (D-rule: defaults reproduce vanilla): `--epoch 100`, `--lr 1e-4`, `--optimizer AdamW`, `--batchsize 16`, `--fct 0`, `--fct_weight 0.5`, `--fct_lm_a 2.0`, `--flip_control 0`, `--flip_passes 3`, `--orientations 3`, `--orientation_aug 0`, `--multiscale 1`, `--drop_path 0.1`, `--ema 0`, `--eval_every 1`.
 
-Citations: `Train_noaug.py:497`, `Train_noaug.py:586`, `Train_noaug.py:951`.
+Citations: `Train_noaug.py:510`, `Train_noaug.py:613`, `Train_noaug.py:980`.
 
 ## Connected to
 

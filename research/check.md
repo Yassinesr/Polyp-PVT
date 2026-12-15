@@ -1,11 +1,11 @@
 pass
 
-Written by `python -I _tools/check_records.py`. Experiments 20, claims 12, decisions 27.
+Written by `python -I _tools/check_records.py`. Experiments 20, claims 12, decisions 29.
 
 
 - 01_design: inputs about 3124 tokens
 - 02_preregister: inputs about 2208 tokens
-- 03_implement: inputs about 2014 tokens
+- 03_implement: inputs about 2050 tokens
 - 04_run: inputs about 870 tokens
 - 05_score: inputs about 718 tokens
 - 06_synthesis: inputs about 1895 tokens

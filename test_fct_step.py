@@ -23,7 +23,7 @@ hf, vf = (lambda t: torch.flip(t, [3])), (lambda t: torch.flip(t, [2]))
 
 def opt(**kw):
     d = dict(fct_vflip=1, fct_sub=0, fct_sup=1, fct_weit=8, fct_up=1, amp=0, fct_lm_a=2.0, fct_loss='bce',
-             grad_diag=0, fct_flip_pull=1, batchsize=B)
+             grad_diag=0, fct_flip_pull=1, batchsize=B, fct_weight=lam, fct_focal=0.0, fct_pair_weight=0.0)
     d.update(kw); return argparse.Namespace(**d)
 
 def grads_from_step(model, o):
@@ -37,7 +37,7 @@ def grads_from_step(model, o):
                    lambda t, retain=False: t.backward(retain_graph=retain), True, flip_probs=flip_probs)
     return [p.grad.clone() for p in model.parameters()]
 
-def grads_reference(model, a=2.0, flip_pull=True, up=True, weight='lm'):
+def grads_reference(model, a=2.0, flip_pull=True, up=True, weight='lm', focal=0.0, pair=0.0):
     """Eqs. (7)-(11) written from the paper, without the module's helpers."""
     model.zero_grad()
     y = (gts > 0.5).float()
@@ -62,7 +62,17 @@ def grads_reference(model, a=2.0, flip_pull=True, up=True, weight='lm'):
                 w = right + (1 - right) * torch.where(y > 0.5, 1 + po, 1 - po)
             else:
                 w = torch.ones_like(eo)
-            L = L + lam / 2 * per_image_mean(w * bce(zk[k], po))                              # Eq. (9)
+            q = torch.ones_like(eo)
+            if focal > 0:                               # focal: |p_k - p_o|^gamma over its per-image mean
+                d = (torch.sigmoid(zk[k]).detach() - po).abs() ** focal
+                q = d / d.mean(dim=(2, 3), keepdim=True)
+            L = L + lam / 2 * per_image_mean(w * q * bce(zk[k], po))                          # Eq. (9)
+            if pair > 0:                                # pull toward the other flipped view, same weight form
+                j = 'v' if k == 'h' else 'h'
+                pj = torch.sigmoid(zk[j]).detach(); ej = (pj - y).abs()
+                wp = (torch.where(ek >= ej, torch.ones_like(ej), (1 - a * ej).clamp(min=0))
+                      if weight == 'lm' else torch.ones_like(ej))
+                L = L + pair / 2 * per_image_mean(wp * bce(zk[k], pj))
     if up:
         with torch.no_grad():
             pk = {k: torch.sigmoid(logit([f(h) for h in model(f(x))])) for k, f in views.items()}
@@ -86,7 +96,12 @@ cases = [('FCT (both pulls, lag-or-margin)', opt(), dict()),
          ('both pulls, unweighted', opt(fct_weit=0), dict(weight='none')),
          ('a = 0.5', opt(fct_lm_a=0.5), dict(a=0.5)),
          ('both pulls, lag-only gate (--fct_weit 5)', opt(fct_weit=5), dict(weight='lag')),
-         ('pull to the upright only, graded (6)', opt(fct_weit=6, fct_up=0), dict(weight='graded', up=False))]
+         ('pull to the upright only, graded (6)', opt(fct_weit=6, fct_up=0), dict(weight='graded', up=False)),
+         ('FCT + pull between flipped views', opt(fct_pair_weight=0.5), dict(pair=0.5)),
+         ('FCT + pull between flipped views, 1.0', opt(fct_pair_weight=1.0), dict(pair=1.0)),
+         ('unweighted + pull between flipped views', opt(fct_weit=0, fct_pair_weight=0.5), dict(weight='none', pair=0.5)),
+         ('unweighted, focal gamma 2', opt(fct_weit=0, fct_focal=2.0), dict(weight='none', focal=2.0)),
+         ('FCT, focal gamma 2', opt(fct_focal=2.0), dict(focal=2.0))]
 ok = True
 for name, o, kw in cases:
     r = rel(grads_from_step(model, o), grads_reference(model, **kw))
@@ -111,7 +126,9 @@ g_flip = grads_from_step(model, opt(fct_up=0))                              # pu
 moves = [('the pull to the best flip (alone vs no pull)', rel(g_up, g_none)),
          ('the pull to the upright (alone vs no pull)', rel(g_flip, g_none)),
          ('the pull to the upright, on top of the pull to the best flip', rel(g_fct, g_up)),
-         ('the pull to the best flip, on top of the pull to the upright', rel(g_fct, g_flip))]
+         ('the pull to the best flip, on top of the pull to the upright', rel(g_fct, g_flip)),
+         ('the pull between flipped views, on top of FCT', rel(grads_from_step(model, opt(fct_pair_weight=0.5)), g_fct)),
+         ('focal consistency, on top of FCT', rel(grads_from_step(model, opt(fct_focal=2.0)), g_fct))]
 for name, r_ in moves:
     print('moves the gradient: %-62s %.2e' % (name, r_))
     ok &= r_ > 1e-3

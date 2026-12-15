@@ -17,11 +17,11 @@ Each part is a separate flag, so the dissection could switch parts off one at a 
 
 ## Shape
 
-- `_fct_v2_step` (398-557): views, consistency, weights 0-8 (`--fct_weit`), a (`--fct_lm_a`), the pull to the upright (`--fct_up`).
-- `_flip_control_step` (586-626), `_flip_each` (560), `_orient8_each` (567).
+- `_fct_v2_step` (398-584): views, consistency, weights 0-8 (`--fct_weit`), a (`--fct_lm_a`), the pull to the upright (`--fct_up`).
+- `_flip_control_step` (613-653), `_flip_each` (587), `_orient8_each` (594).
 - Arms: see [research/experiments](../../research/experiments/_index.md).
 
-Citations: `Train_noaug.py:497` (lag-or-margin), `Train_noaug.py:586`.
+Citations: `Train_noaug.py:510` (lag-or-margin), `Train_noaug.py:613`.
 
 ## Connected to
 
