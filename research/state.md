@@ -14,8 +14,9 @@ updated: 2026-12-15
 
 ## Running now (server; logs not yet in the repo)
 
-- GPU 1, `~/projects/pvt-wdnet` (a worktree of main): the [DEC-29](decisions/DEC-29.md) queue, `S3LMUP_PAIR_s1-6` then `S3FUP_L10_s1-6` and `S3FUP_L20_s1-6` (`run_consistency.sh`, about 85 GPU-hours from 15 Dec).
-- GPU 0, `~/projects/Polyp-PVT`: `PVT_VANILLA_3X_FLIP16_s1-6`, rotation + flips at batch 16 with AMP, the matched-cost version of [EXP-03](experiments/EXP-03.md) (seed 6 last reported).
+- GPU 1, `~/projects/pvt-wdnet` (a worktree of main): the [DEC-29](decisions/DEC-29.md) queue, `S3LMUP_PAIR_s1-6`, then the unweighted sweep `S3FUP_L10` / `S3FUP_L20` for seeds 1-3 (seeds 4-6 are skipped once GPU 0 has them).
+- GPU 0, same worktree: `S3FUP_L10` / `S3FUP_L20` for seeds 4-6.
+- Done 15 Dec: `PVT_VANILLA_3X_FLIP16_s1-6` ([EXP-21](experiments/EXP-21.md)): rotation + flips at FCT's batch still does not beat vanilla, and FCT beats it on 6/6 seeds (training-script scores; official pending).
 - Finished, not pushed: `WDNET_VANILLA_s1` ([DEC-28](decisions/DEC-28.md)): official five-set Dice 0.553 (Kvasir 0.706, ClinicDB 0.704, ColonDB 0.444, CVC-300 0.589, ETIS 0.324), mask change under a flip 41.6%.
 
 Everything in [the raw evidence index](artifacts/_index.md) is complete except `S3_r2` (a pilot). HGM is dropped ([DEC-26](decisions/DEC-26.md)).

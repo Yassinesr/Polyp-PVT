@@ -147,4 +147,13 @@ E = [
       raw=['evidence/runs/feature_controls_pvt.txt', 'evidence/runs/feature_controls_pranetv2.txt', 'evidence/runs/feature_controls.tsv'],
       verdict='Polyp-PVT: pretraining ratio 23.39 (h) / 21.94 (v) -> "created by pretraining"; vanilla share 0.81 / 0.88 -> inherited. PraNet-V2: ratio 0.88 / 1.35 -> "left as in random weights"; "pretraining removed more of the left-right than the upside-down asymmetry"; vanilla share 0.60 (h, learned) / 0.89 (v, inherited).',
       related=['EXP-10', 'EXP-11']),
+ dict(id='EXP-21', title='Rotation-and-flip baseline at FCT\'s batch (batch 16, AMP)', date='2026-12-15', status='complete (training-script scores; official scores pending)',
+      hypothesis='The rotation-and-flip baseline (EXP-03) lost to FCT because it ran at batch 8 without AMP.', preregistered='no',
+      host='Polyp-PVT (PVT-v2-b2), AdamW 1e-4 constant, batch 16, AMP, 298 epochs (297 run), with RandomRotation + flips',
+      arms=['PVT_VANILLA_3X_FLIP16', 'PVT_VANILLA', 'PVT_VANILLA_3X_FLIP', 'S3', 'S3LMUP'], seeds='1-6',
+      metric='five-set mean Dice, paired (training-script scores; official pending)', selection=ORACLE + ', scored every 3rd epoch (99 evaluations)',
+      compute='three times vanilla\'s epochs; as many evaluations as FCT', impl='n/a (stock --orientation_aug 1)', result='b987f725a', launcher='by hand on GPU 0 (no launcher stage)',
+      report='research/reports/FLIP_BASELINE_B16_1288.md', raw=['evidence/logs/logs_PVT_VANILLA_3X_FLIP16_s*.txt'],
+      verdict='"At FCT\'s batch and precision, rotation-and-flip augmentation still does not beat vanilla (-0.0009, 2/6 seeds), and FCT beats it on every seed (+0.0061, 6/6), on the training script\'s five-set scores; the official numbers are pending."',
+      related=['EXP-03', 'EXP-16']),
 ]

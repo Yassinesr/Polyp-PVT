@@ -128,3 +128,7 @@ your goal (all 5 sets won, one by >= 0.001):
   seed 6: won 4/5
   seed means: won 3/5
 ```
+
+## Update, 15 Dec 2026
+
+The logs are now in the repo (`evidence/logs/logs_PVT_VANILLA_3X_FLIP_s1..6.txt`). They show the recipe: batch 8, AMP off, constant lr 1e-4, 300 epochs (299 run), scored every epoch, best five-set epoch kept. The batch-16 rerun with FCT's batch and AMP is [FLIP_BASELINE_B16_1288](FLIP_BASELINE_B16_1288.md).

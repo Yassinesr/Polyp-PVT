@@ -19,6 +19,7 @@
 - [Origin of the feature flip asymmetry, and the position probe (feature pull cancelled)](FEATURE_ORIGIN_1288.md)
 - [Final Diagnostic Synthesis - Selection Mechanisms and Gradient Structure](FINAL_DIAGNOSTIC_SYNTHESIS.md) (Complete)
 - [Rotation-and-flip baseline on the 1288 split: PVT_VANILLA_3X_FLIP, seeds 1-6](FLIP_BASELINE_1288.md)
+- [Rotation-and-flip baseline at FCT's batch: PVT_VANILLA_3X_FLIP16, seeds 1-6](FLIP_BASELINE_B16_1288.md)
 - [Flips-only control on PraNet-V2: random flips match the views and FCT (3 Dec 2026)](FLIP_CONTROL_1288.md)
 - [Evidence-led flip-based segmentation system — discovery protocol](FLIP_SYSTEM_RESEARCH_PLAN.md)
 - [Gate A: the polyp's brightness is a valid cue, not a shortcut (7 Dec 2026)](GATE_A_SHADING_1288.md)
