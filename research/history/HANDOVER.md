@@ -24,7 +24,7 @@ The paper's framing is the open decision. "FCT beats flip augmentation" is not s
 ## 2. Where things live, and the rules
 
 **Repositories:**
-- Experiments: `github.com/Yassinesr/Polyp-PVT`, working branch `claude/sleepy-planck-2zQ5C`. It holds all code, launchers, logs, `results/*.md`, `research/history/STORY.md` (the paper story) and `FCT_tracker.xlsx` (the tracker).
+- Experiments: `github.com/Yassinesr/Polyp-PVT`, working branch `claude/sleepy-planck-2zQ5C`. It holds all code, launchers, logs, `results/*.md`, `research/history/STORY.md` (the paper story) and `research/artifacts/FCT_tracker.xlsx` (the tracker).
 - Paper: `github.com/Yassinesr/BACFR`. Its `paper/` folder is **frozen**; it was written for an older framing. Do not edit it.
 
 **GPU server:**
@@ -37,7 +37,7 @@ The paper's framing is the open decision. "FCT beats flip augmentation" is not s
   - Push only to `claude/sleepy-planck-2zQ5C`. No pull requests unless asked. No force pushes.
   - On the server, fetch single files with `git show origin/claude/sleepy-planck-2zQ5C:<file> > <file>`, not `git pull`.
   - Never overwrite a launcher while it is running (see section 8).
-  - Never commit the server's local `Train_noaug.py`, `hosts.py` or `train_log_noaug.log` with results.
+  - Never commit the server's local `Train_noaug.py`, `hosts.py` or `evidence/logs/train_log_noaug.log` with results.
   - Commit messages end with the Co-Authored-By / Claude-Session lines used throughout the history. No model names in commits.
 - **Experiments:**
   - Every comparison has its rule fixed in the launcher header **before** any run is scored.
@@ -198,7 +198,7 @@ Four councils were run along the way; their transcripts are in Claude's scratchp
 1. **Decide the framing** with the supervisor. Everything else waits on it.
 2. **Optional:** a third network, vanilla vs plain flips. Six plain-flip runs take about 6–15 GPU-hours depending on the network, plus vanilla runs where none exist. The freeze is mid-December.
 3. **HGM:** check its status on the server.
-4. **Update `FCT_tracker.xlsx`.** It has not been updated since 2 Dec: add the runs, results and decisions from 3–5 Dec.
+4. **Update `research/artifacts/FCT_tracker.xlsx`.** It has not been updated since 2 Dec: add the runs, results and decisions from 3–5 Dec.
 5. **Correct the wins page** once the framing is decided.
 6. **Draft the outline and abstract** for the chosen framing (offered, not started).
 7. Before submission, check the literature again: which official polyp recipes flip, and whether anyone has reported flip augmentation's effect or the orientation fragility of polyp networks.
@@ -262,4 +262,4 @@ git checkout -b <experiment> && git add logs_<ARM>_s*.txt <name>_summary.txt fli
 
 **Tests:** `test_flip_control.py`, `test_fct_step.py` (CPU).
 
-**Records:** `results/*.md` (one per experiment, each with its rule and checks), `research/history/STORY.md`, `FCT_tracker.xlsx`.
+**Records:** `results/*.md` (one per experiment, each with its rule and checks), `research/history/STORY.md`, `research/artifacts/FCT_tracker.xlsx`.

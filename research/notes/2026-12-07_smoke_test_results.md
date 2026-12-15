@@ -18,9 +18,9 @@ All components executed successfully:
 **Files generated:**
 - `diag_predictions_smoke_pranetv2.h5` - 339 MB
 - `diag_predictions_smoke_pvt.h5` - 347 MB
-- `measurement_A_results.json` - 6.9 KB
-- `measurement_B_results.json` - 2.8 KB
-- `measurement_C_results.json` - 4.4 KB
+- `evidence/measurements/measurement_A_results.json` - 6.9 KB
+- `evidence/measurements/measurement_B_results.json` - 2.8 KB
+- `evidence/measurements/measurement_C_results.json` - 4.4 KB
 
 ---
 

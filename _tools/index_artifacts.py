@@ -7,7 +7,7 @@
 Indexes only files tracked by git, so every clone and the server produce the same index
 (untracked logs in a working folder are ignored). Reads only. Deterministic: rows are sorted, no clock time is written, so two runs on the same
 tree give byte-identical files. Everything comes from the files themselves:
-  logs_<RUN>.txt         the header block Train_noaug.py prints (model, optimizer, batch, epochs,
+  evidence/logs/logs_<RUN>.txt  the header block Train_noaug.py prints (model, optimizer, batch, epochs,
                          FCT/control/EMA lines), the evaluation blocks (five per-set Dice lines and
                          "mean:"), and "=== training finished" when the run ended normally.
   evidence/runs/*        launcher stdout and summary files: size and sha256 prefix.
@@ -31,7 +31,9 @@ SEED = re.compile(r'^(.*)_s(\d+)$')
 
 def parse_log(p):
     t = p.read_text(encoding='utf-8', errors='replace').splitlines()
-    r = {'model': '', 'optimizer': t[0].split(' ')[0] if t else '', 'batch': '', 'epochs': '',
+    # the optimizer's repr opens with its class name, "AdamW (" or "Adam ("; warnings may come first
+    opt = next((x.split(' ')[0] for x in t[:40] if re.match(r'^[A-Za-z]+ \($', x)), t[0].split(' ')[0] if t else '')
+    r = {'model': '', 'optimizer': opt, 'batch': '', 'epochs': '',
          'train_images': '', 'fct': '', 'control': '', 'ema': '', 'evals': 0, 'last_mean': '',
          'best_mean': '', 'finished': 'no', 'first': '', 'last': ''}
     means, ts = [], []
@@ -88,8 +90,8 @@ def sha(p):
 
 def build():
     rows = []
-    tracked = subprocess.check_output(['git', '-C', str(ROOT), 'ls-files', 'logs_*.txt', 'evidence'], text=True).split()
-    for p in sorted(ROOT / f for f in tracked if f.startswith('logs_') and '/' not in f):
+    tracked = subprocess.check_output(['git', '-C', str(ROOT), 'ls-files', 'evidence'], text=True).split()
+    for p in sorted(ROOT / f for f in tracked if f.startswith('evidence/logs/logs_') and f.endswith('.txt')):
         run = RUN.match(p.name).group(1)
         m = SEED.match(run)
         arm, seed = (m.group(1), m.group(2)) if m else (run, '')
@@ -99,16 +101,12 @@ def build():
         maps = 'yes' if (ROOT / 'result_map' / run).is_dir() else 'no'
         rows.append([arm, seed, run, r['model'], r['optimizer'], r['batch'], r['epochs'], r['train_images'],
                      r['fct'], r['control'], r['ema'], str(r['evals']), r['best_mean'], r['last_mean'],
-                     r['finished'], r['first'], r['last'], maps, cks, p.name])
+                     r['finished'], r['first'], r['last'], maps, cks, 'evidence/logs/' + p.name])
     files = []
-    for d in ('evidence/runs', 'evidence/tables'):
+    for d in ('evidence/runs', 'evidence/tables', 'evidence/measurements', 'evidence/logs'):
         for p in sorted(ROOT / f for f in tracked if f.startswith(d + '/')):
-            if p.is_file() and p.name != 'CONTEXT.md':
+            if p.is_file() and p.name != 'CONTEXT.md' and not (d == 'evidence/logs' and p.name.startswith('logs_')):
                 files.append([d + '/' + p.name, str(p.stat().st_size), sha(p)])
-    for name in ('flip_gap.tsv', 'feature_flip_gap.tsv', 'feature_origin.tsv', 'per_image_dice.csv', 'train_log_noaug.log'):
-        p = ROOT / name
-        if p.is_file():
-            files.append([name, str(p.stat().st_size), sha(p)])
     return rows, files
 
 

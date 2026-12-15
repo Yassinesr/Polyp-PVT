@@ -19,7 +19,7 @@ result_commit: "59901aed6"
 launcher: "feature_flip_gap.py"
 result_report: research/reports/FEATURE_FLIP_GAP_1288.md
 report_sha: c2498b85addbff4476fe51c921c903f54258bbff
-raw_evidence: [evidence/runs/feature_flip_gap_pvt.txt, evidence/runs/feature_flip_gap_pranetv2.txt, feature_flip_gap.tsv]
+raw_evidence: [evidence/runs/feature_flip_gap_pvt.txt, evidence/runs/feature_flip_gap_pranetv2.txt, evidence/tables/feature_flip_gap.tsv]
 verdict: "\"Verdict: GO on both networks; clear on Polyp-PVT, marginal on PraNet-V2\"."
 supersedes: "none"
 related_experiments: [EXP-11]
@@ -37,6 +37,6 @@ related_experiments: [EXP-11]
 - **Compute:** n/a (inference)
 - **Report:** [FEATURE_FLIP_GAP_1288.md](../../research/reports/FEATURE_FLIP_GAP_1288.md)
 - **Launcher:** feature_flip_gap.py
-- **Raw evidence:** `evidence/runs/feature_flip_gap_pvt.txt`, `evidence/runs/feature_flip_gap_pranetv2.txt`, `feature_flip_gap.tsv` (per-run rows: [runs.tsv](../artifacts/runs.tsv))
+- **Raw evidence:** `evidence/runs/feature_flip_gap_pvt.txt`, `evidence/runs/feature_flip_gap_pranetv2.txt`, `evidence/tables/feature_flip_gap.tsv` (per-run rows: [runs.tsv](../artifacts/runs.tsv))
 - **Commits:** implementation c6dc104d7; results 59901aed6
 - **Related:** [EXP-11](EXP-11.md)

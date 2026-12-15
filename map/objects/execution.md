@@ -2,7 +2,7 @@
 type: object
 cluster: execution
 universe: live
-status: verified 2026-12-06
+status: verified 2026-12-15
 entity: run_*.sh
 description: Launchers - one per experiment - and the server workflow that runs them.
 ---
@@ -29,6 +29,9 @@ The rules are fixed in the launcher before any run, committed, and quoted by the
 | `run_pranetv2_orient.sh` | [EXP-15](../../research/experiments/EXP-15.md) |
 | `run_pvt_flips.sh` | [EXP-16](../../research/experiments/EXP-16.md) |
 | `run_fct_vs_flips_polypgen.sh` | [EXP-17](../../research/experiments/EXP-17.md) |
+| `run_consistency.sh` | [DEC-29](../../research/decisions/DEC-29.md): unweighted λ sweep, focal consistency, pull between flipped views (running) |
+| `run_1288.sh` `wdnet_vanilla`, `wdnet_s3lmup` | [DEC-28](../../research/decisions/DEC-28.md): WDNet, pending |
+| diagnostics launchers (`run_erf_*`, `run_eloc.sh`, `run_binary_attention*`, `run_diagnostics.sh`, ...) | [diagnostics](diagnostics.md) |
 | `run_fct_v2.sh`, `run_final_1450.sh`, `run_aug_arms.sh`, `queue_sam2_tune.sh` | leftover (pilots, the 1,450 split, SAM2-UNet tuning) |
 | `setup_hosts.sh` | clones the sibling networks |
 | `check_progress.sh`, `eta.py` | progress of running arms |

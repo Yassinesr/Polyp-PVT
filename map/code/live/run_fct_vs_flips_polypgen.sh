@@ -1,0 +1,1 @@
+../../../run_fct_vs_flips_polypgen.sh

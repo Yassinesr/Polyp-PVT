@@ -1,29 +1,36 @@
 ---
 type: state
 description: Where the FCT research stands now - the one current status; update it whenever a result or decision lands.
-updated: 2026-12-07
+updated: 2026-12-15
 ---
 
-# Research state (7 Dec 2026)
+# Research state (15 Dec 2026)
 
 **Question.** Does FCT (flip-consistency training: three supervised flipped views, label-directed consistency, lag-or-margin) improve polyp segmentation, and what in it does the work?
 
-**Answer so far.** FCT beats vanilla on both networks ([CLM-01](claims/CLM-01.md)), but the gain comes from flipping the images: the consistency adds nothing measurable ([CLM-03](claims/CLM-03.md)), the three views do no better than random flips at the same compute ([CLM-04](claims/CLM-04.md)), and no pre-registered test shows FCT beating plain flip augmentation ([CLM-06](claims/CLM-06.md)). Plain flips give 76-86% of FCT's unseen-hospital gain ([CLM-07](claims/CLM-07.md)). A follow-up direction, a shading swap against a supposed brightness shortcut, was stopped by its pre-registered probe: the networks use polyp shading as a valid shape cue ([CLM-12](claims/CLM-12.md), [DEC-27](decisions/DEC-27.md)).
+**Answer so far.** FCT beats vanilla on both networks ([CLM-01](claims/CLM-01.md)), but the gain comes from flipping the images: the consistency adds nothing measurable ([CLM-03](claims/CLM-03.md)), the three views do no better than random flips at the same compute ([CLM-04](claims/CLM-04.md)), and no pre-registered test shows FCT beating plain flip augmentation ([CLM-06](claims/CLM-06.md)). Plain flips give 76-86% of FCT's unseen-hospital gain ([CLM-07](claims/CLM-07.md)). A follow-up direction, a shading swap against a supposed brightness shortcut, was stopped by its pre-registered probe: the networks use polyp shading as a valid shape cue ([CLM-12](claims/CLM-12.md), [DEC-27](decisions/DEC-27.md)). The orientation bias is in the pretrained Polyp-PVT backbone, not in random weights; on PraNet-V2 it is already there in random weights ([EXP-20](experiments/EXP-20.md), [CLM-09](claims/CLM-09.md) narrowed).
 
-## Running now
+**Sources disagree (recorded, not resolved).** [CLM-03](claims/CLM-03.md) reads the consistency's gain over the three views (+0.0016 five-set Dice, six seeds) as not measurable, because its interval includes 0. The MICCAI story the supervisor endorses reads the same six-seed mean as the label-aware weight's contribution and presents FCT as flipping first and label-aware weighted consistency second. Both read the same runs.
 
-Nothing. Every arm in [the raw evidence index](artifacts/_index.md) is complete except `S3_r2` (stopped after 2 evaluations, a pilot). HGM is dropped ([DEC-26](decisions/DEC-26.md)); the study covers Polyp-PVT and PraNet-V2.
+## Running now (server; logs not yet in the repo)
+
+- GPU 1, `~/projects/pvt-wdnet` (a worktree of main): the [DEC-29](decisions/DEC-29.md) queue, `S3LMUP_PAIR_s1-6` then `S3FUP_L10_s1-6` and `S3FUP_L20_s1-6` (`run_consistency.sh`, about 85 GPU-hours from 15 Dec).
+- GPU 0, `~/projects/Polyp-PVT`: `PVT_VANILLA_3X_FLIP16_s1-6`, rotation + flips at batch 16 with AMP, the matched-cost version of [EXP-03](experiments/EXP-03.md) (seed 6 last reported).
+- Finished, not pushed: `WDNET_VANILLA_s1` ([DEC-28](decisions/DEC-28.md)): official five-set Dice 0.553 (Kvasir 0.706, ClinicDB 0.704, ColonDB 0.444, CVC-300 0.589, ETIS 0.324), mask change under a flip 41.6%.
+
+Everything in [the raw evidence index](artifacts/_index.md) is complete except `S3_r2` (a pilot). HGM is dropped ([DEC-26](decisions/DEC-26.md)).
 
 ## Open decisions (yours and the supervisor's)
 
-1. **Paper framing** ([DEC-25](decisions/DEC-25.md)). "FCT beats flip augmentation" is not supported. The option the evidence supports: an FCT paper on what makes flip-consistency training work (the flips), with the dissection, the orientation fragility ([CLM-08](claims/CLM-08.md), [CLM-09](claims/CLM-09.md)) and the epoch-picking lesson ([CLM-10](claims/CLM-10.md)). Options in [HANDOVER section 7](history/HANDOVER.md).
-2. **Optional third network**, vanilla against plain flips: 6-15 GPU-hours per network. Depends on 1. (Not HGM: dropped, [DEC-26](decisions/DEC-26.md).)
+1. **Paper framing** ([DEC-25](decisions/DEC-25.md)). Being written as the MICCAI story: flipping is the main topic, label-aware weighted consistency the second component; Polyp-PVT is the only network dissected. "FCT beats flip augmentation" stays unsupported as a pre-registered claim ([CLM-06](claims/CLM-06.md)).
+2. **Third network** ([DEC-28](decisions/DEC-28.md), to confirm): WDNet's vanilla baseline is 30 points under the other two networks. Keep it as a stated low-capacity case, or drop it before its FCT seeds.
+3. **Consistency follow-ups** ([DEC-29](decisions/DEC-29.md), to confirm): whether the pull between flipped views joins FCT depends on its six seeds; if it does, the PraNet-V2 (and WDNet) FCT runs are redone with it.
 
 ## Next actions
 
-- Correct the wins page (artifact of 2 Dec) once the framing is decided.
-- Draft the outline and abstract for the chosen framing.
-- Before submission: check which official polyp recipes flip.
+- When the DEC-29 queue finishes: `bash run_consistency.sh summary pair` and `summary unweighted`; record EXP entries and update Table 3.
+- Push `WDNET_VANILLA_s1` and the `PVT_VANILLA_3X_FLIP16_s*` logs; give each a home in `../evidence/logs/` (see [maintenance](../_meta/MAINTENANCE.md)).
+- The recipe audit (which official polyp recipes flip) is done: 14 of 20 repos flip by default; the PraNet family does not.
 
 ## Rules in force
 
@@ -34,7 +41,7 @@ Nothing. Every arm in [the raw evidence index](artifacts/_index.md) is complete 
 
 ## Where the history is
 
-[HANDOVER.md](history/HANDOVER.md) (5 Dec synthesis), [STORY.md](history/STORY.md) (the November framing; superseded), [FCT_tracker.xlsx](../FCT_tracker.xlsx) (spreadsheet mirror of these records).
+[HANDOVER.md](history/HANDOVER.md) (5 Dec synthesis), [STORY.md](history/STORY.md) (the November framing; superseded), [FCT_tracker.xlsx](artifacts/FCT_tracker.xlsx) (spreadsheet mirror of these records).
 
 
 ## Current external generalization screen (11 Dec 2026)

@@ -6,11 +6,11 @@ One job: hold what was asked, what was run, what it showed and what was decided,
 - Reference (every run): `state.md` (current status; read first)
 - Reference (every run): `experiments/_index.md` (EXP records: hypothesis, arms, rule, report, raw evidence, verdict)
 - Reference (every run): `claims/_index.md` (CLM records: what can be said, with its evidence)
-- Reference (every run): `decisions/_index.md` (DEC records, mirrored in FCT_tracker.xlsx)
+- Reference (every run): `decisions/_index.md` (DEC records, mirrored in `artifacts/FCT_tracker.xlsx`)
 - Working (this run): `reports/` (the experiment reports: the canonical numbers)
 - Working (this run): `artifacts/_index.md` (generated index of every log and closed output)
 
-Do NOT load: `history/` unless asked about the old framing; `notes/` unless doing a novelty check; the raw logs.
+Do NOT load: `history/` unless asked about the old framing; `notes/` unless doing a novelty check; `migration_progress.md` (the restructure log) unless changing the tree; the raw logs.
 
 ## Process
 1. Numbers live only in `reports/`. A record quotes its report's verdict word for word and links it.

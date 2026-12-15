@@ -19,7 +19,7 @@ result_commit: "759515db7"
 launcher: "run_1288.sh (stage vanilla_3x)"
 result_report: research/reports/COMPUTE_CONTROL_1288.md
 report_sha: 52f1ad87d47734a02b269633776031e6079de408
-raw_evidence: [logs_PVT_VANILLA_3X_s*.txt, evidence/runs/vanilla3x_summary.txt]
+raw_evidence: [evidence/logs/logs_PVT_VANILLA_3X_s*.txt, evidence/runs/vanilla3x_summary.txt]
 verdict: "\"Training three times as long gives vanilla nothing: the five-set mean is -0.0000 [-0.0048, +0.0048]\"; \"FCT beats the compute-matched vanilla by +0.0052 [+0.0008, +0.0096] on the five-set mean (p 0.028, 5/6 seeds)\"."
 supersedes: "none"
 related_experiments: [EXP-01]
@@ -37,6 +37,6 @@ related_experiments: [EXP-01]
 - **Compute:** matched to FCT in supervised passes
 - **Report:** [COMPUTE_CONTROL_1288.md](../../research/reports/COMPUTE_CONTROL_1288.md)
 - **Launcher:** run_1288.sh (stage vanilla_3x)
-- **Raw evidence:** `logs_PVT_VANILLA_3X_s*.txt`, `evidence/runs/vanilla3x_summary.txt` (per-run rows: [runs.tsv](../artifacts/runs.tsv))
+- **Raw evidence:** `evidence/logs/logs_PVT_VANILLA_3X_s*.txt`, `evidence/runs/vanilla3x_summary.txt` (per-run rows: [runs.tsv](../artifacts/runs.tsv))
 - **Commits:** implementation not recorded; results 759515db7
 - **Related:** [EXP-01](EXP-01.md)

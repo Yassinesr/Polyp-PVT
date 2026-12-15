@@ -19,7 +19,7 @@ result_commit: "not recorded"
 launcher: "indomain_pick.py"
 result_report: research/reports/INDOMAIN_PICK_1288.md
 report_sha: 13818c07d5af631cf389946e1c602eeeabbc25ac
-raw_evidence: [evidence/tables/indomain_pick.txt, logs_*_s*.txt]
+raw_evidence: [evidence/tables/indomain_pick.txt, evidence/logs/logs_*_s*.txt]
 verdict: "\"PraNet-V2: FCT's unseen-set gain does not need test-set picking.\" \"Polyp-PVT: FCT's unseen-set gain depends on picking epochs on the test sets.\""
 supersedes: "none"
 related_experiments: [EXP-01, EXP-09]
@@ -37,6 +37,6 @@ related_experiments: [EXP-01, EXP-09]
 - **Compute:** n/a (log analysis)
 - **Report:** [INDOMAIN_PICK_1288.md](../../research/reports/INDOMAIN_PICK_1288.md)
 - **Launcher:** indomain_pick.py
-- **Raw evidence:** `evidence/tables/indomain_pick.txt`, `logs_*_s*.txt` (per-run rows: [runs.tsv](../artifacts/runs.tsv))
+- **Raw evidence:** `evidence/tables/indomain_pick.txt`, `evidence/logs/logs_*_s*.txt` (per-run rows: [runs.tsv](../artifacts/runs.tsv))
 - **Commits:** implementation not recorded; results not recorded
 - **Related:** [EXP-01](EXP-01.md), [EXP-09](EXP-09.md)

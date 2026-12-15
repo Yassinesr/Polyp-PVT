@@ -19,7 +19,7 @@ result_commit: "0769a076e"
 launcher: "run_seeds.sh, run_1288.sh"
 result_report: research/reports/POLYPGEN_1288.md
 report_sha: 767f72760f2916469e492af0ecdcdcf74c3123cc
-raw_evidence: [logs_S3LMUP_A*_s*.txt, logs_S3SIG_s*.txt, evidence/runs/seeds_sweep.out, evidence/runs/seeds_hosts.out, evidence/runs/seeds.out]
+raw_evidence: [evidence/logs/logs_S3LMUP_A*_s*.txt, evidence/logs/logs_S3SIG_s*.txt, evidence/runs/seeds_sweep.out, evidence/runs/seeds_hosts.out, evidence/runs/seeds.out]
 verdict: "PolypGen (POLYPGEN_1288.md): \"The margin factor a does not matter either: pooled +0.0087 / +0.0100 / +0.0081 / +0.0086 for a = 0.5 / 1 / 1.5 / 2.\" The five-set tables are in evidence/runs/seeds_sweep.out; no report summarises them."
 supersedes: "none"
 related_experiments: [EXP-01, EXP-04, EXP-06]
@@ -37,6 +37,6 @@ related_experiments: [EXP-01, EXP-04, EXP-06]
 - **Compute:** same as FCT
 - **Report:** [POLYPGEN_1288.md](../../research/reports/POLYPGEN_1288.md)
 - **Launcher:** run_seeds.sh, run_1288.sh
-- **Raw evidence:** `logs_S3LMUP_A*_s*.txt`, `logs_S3SIG_s*.txt`, `evidence/runs/seeds_sweep.out`, `evidence/runs/seeds_hosts.out`, `evidence/runs/seeds.out` (per-run rows: [runs.tsv](../artifacts/runs.tsv))
+- **Raw evidence:** `evidence/logs/logs_S3LMUP_A*_s*.txt`, `evidence/logs/logs_S3SIG_s*.txt`, `evidence/runs/seeds_sweep.out`, `evidence/runs/seeds_hosts.out`, `evidence/runs/seeds.out` (per-run rows: [runs.tsv](../artifacts/runs.tsv))
 - **Commits:** implementation not recorded; results 0769a076e
 - **Related:** [EXP-01](EXP-01.md), [EXP-04](EXP-04.md), [EXP-06](EXP-06.md)

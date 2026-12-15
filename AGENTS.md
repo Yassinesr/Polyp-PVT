@@ -9,9 +9,10 @@ Flip-consistency training (FCT) for polyp segmentation, tested on Polyp-PVT and 
 | [research/](research/CONTEXT.md) | records: [state](research/state.md), [experiments](research/experiments/_index.md), [claims](research/claims/_index.md), [decisions](research/decisions/_index.md), [reports](research/reports/_index.md) (the canonical numbers), [raw evidence index](research/artifacts/_index.md) |
 | [map/](map/CONTEXT.md) | what the code is: [object cards](map/objects/_index.md), [Train_noaug.py symbols](map/train_noaug_symbols.md), [change impact](map/effects/change_impact.md), [live/leftover/ghost](map/universes.md) |
 | [workflows/](workflows/01_design/CONTEXT.md) | the pipeline: 01_design, 02_preregister, 03_implement, 04_run, 05_score, 06_synthesis |
-| `evidence/` | closed launcher outputs (`runs/`) and tables (`tables/`); never edited |
-| `_tools/` | index, link, record and staleness checks ([MAINTENANCE.md](MAINTENANCE.md)) |
-| repo root | the code, launchers `run_*.sh`, `logs_*.txt`; it stays flat because launchers and the server read these paths |
+| [evidence/](evidence/CONTEXT.md) | raw outputs, never edited: run logs (`logs/`), measurements, tables, launcher outputs |
+| [_shared/](_shared/CONTEXT.md) | stable reference: schemas, ELOC configs, the validation overlap manifest |
+| `_tools/`, [_meta/](_meta/MAINTENANCE.md) | index, link, record and staleness checks; the maintenance contract |
+| repo root | the code and launchers, here on purpose ([map/code](map/code/CONTEXT.md) says why and sorts them by role); every other root file is a symlink to its home |
 
 ## Route by what just happened
 
@@ -23,12 +24,12 @@ Flip-consistency training (FCT) for polyp segmentation, tested on Polyp-PVT and 
 | planning a new experiment | [01_design](workflows/01_design/CONTEXT.md) | the stage's check |
 | changing code | [change impact](map/effects/change_impact.md), then [03_implement](workflows/03_implement/CONTEXT.md) | the CPU tests |
 | a run finished on the server | [04_run](workflows/04_run/CONTEXT.md), then 05 and 06 | the stage's check |
-| something looks inconsistent | [MAINTENANCE.md](MAINTENANCE.md) | `_tools` checks |
+| something looks inconsistent | [MAINTENANCE.md](_meta/MAINTENANCE.md) | `_tools` checks |
 
 ## Rules that never bend
 
 - Do not change model architectures, losses, defaults, data splits, seeds, metrics or checkpoint rules of existing arms. New behaviour is a new flag, default off.
-- Never edit raw evidence (`logs_*.txt`, `evidence/`, `result_map/`) or delete runs, checkpoints or datasets.
+- Never edit raw evidence (`evidence/`, the `logs_*.txt` links to it, `result_map/`) or delete runs, checkpoints or datasets.
 - Rules are fixed in the launcher header before the first run. Report every pre-registered result, met or not.
 - Do not edit a launcher that is running on the server; the server fetches files with `git show`.
 - PolypGen is scored only with the owner's go-ahead. The paper draft in BACFR is frozen.

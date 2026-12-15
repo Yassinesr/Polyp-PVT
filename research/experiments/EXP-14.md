@@ -19,7 +19,7 @@ result_commit: "6c3a51665"
 launcher: "run_pranetv2_flipcontrol.sh"
 result_report: research/reports/FLIP_CONTROL_1288.md
 report_sha: 6063ee70cde66c1827d57f0cd7e95202a0a4f9bd
-raw_evidence: [logs_PRANETV2_FLIP3_s*.txt, logs_PRANETV2_S3E_s*.txt, evidence/runs/pranetv2_flipcontrol_summary.txt, evidence/runs/fc_gpu0.out, evidence/runs/fc_gpu1.out]
+raw_evidence: [evidence/logs/logs_PRANETV2_FLIP3_s*.txt, evidence/logs/logs_PRANETV2_S3E_s*.txt, evidence/runs/pranetv2_flipcontrol_summary.txt, evidence/runs/fc_gpu0.out, evidence/runs/fc_gpu1.out]
 verdict: "\"Primary: views alone − control, five-set mean, mean of the last 10 evaluations: −1.08 [−2.32, +0.16], p 0.076, views ahead in 1 of 6 seeds.\" \"Under the rule, this means no difference is shown at six seeds.\""
 supersedes: "none"
 related_experiments: [EXP-09, EXP-15]
@@ -37,6 +37,6 @@ related_experiments: [EXP-09, EXP-15]
 - **Compute:** matched: 14,094 vs 14,007 optimizer steps
 - **Report:** [FLIP_CONTROL_1288.md](../../research/reports/FLIP_CONTROL_1288.md)
 - **Launcher:** run_pranetv2_flipcontrol.sh
-- **Raw evidence:** `logs_PRANETV2_FLIP3_s*.txt`, `logs_PRANETV2_S3E_s*.txt`, `evidence/runs/pranetv2_flipcontrol_summary.txt`, `evidence/runs/fc_gpu0.out`, `evidence/runs/fc_gpu1.out` (per-run rows: [runs.tsv](../artifacts/runs.tsv))
+- **Raw evidence:** `evidence/logs/logs_PRANETV2_FLIP3_s*.txt`, `evidence/logs/logs_PRANETV2_S3E_s*.txt`, `evidence/runs/pranetv2_flipcontrol_summary.txt`, `evidence/runs/fc_gpu0.out`, `evidence/runs/fc_gpu1.out` (per-run rows: [runs.tsv](../artifacts/runs.tsv))
 - **Commits:** implementation not recorded; results 6c3a51665
 - **Related:** [EXP-09](EXP-09.md), [EXP-15](EXP-15.md)

@@ -19,7 +19,7 @@ result_commit: "not recorded"
 launcher: "run_dissection.sh"
 result_report: research/reports/DISSECTION_1288.md
 report_sha: 8b9630d1e87fab3877f5a39276b6678330f5bcee
-raw_evidence: [logs_PVT_VANILLA_s*.txt, logs_S3_s*.txt, logs_S3LMUP_s*.txt, logs_S3LM_s*.txt, logs_S3FUP_s*.txt, logs_S3RELUP_s*.txt, evidence/runs/seeds_s3lmup.out, evidence/runs/seeds_s3lm.out]
+raw_evidence: [evidence/logs/logs_PVT_VANILLA_s*.txt, evidence/logs/logs_S3_s*.txt, evidence/logs/logs_S3LMUP_s*.txt, evidence/logs/logs_S3LM_s*.txt, evidence/logs/logs_S3FUP_s*.txt, evidence/logs/logs_S3RELUP_s*.txt, evidence/runs/seeds_s3lmup.out, evidence/runs/seeds_s3lm.out]
 verdict: "PVT_VANILLA -> S3LMUP, five-set mean: \"+0.0052 [ +0.0015, +0.0090] 0.016 0.011 6/6 yes\"; ETIS \"+0.0165 [ +0.0088, +0.0242]\". S3 -> S3LMUP: \"+0.0016 [ -0.0030, +0.0062] ... 3/6 no\"."
 supersedes: "none"
 related_experiments: [EXP-02, EXP-05, EXP-17]
@@ -37,6 +37,6 @@ related_experiments: [EXP-02, EXP-05, EXP-17]
 - **Compute:** views arms see each image three times per step; see EXP-02
 - **Report:** [DISSECTION_1288.md](../../research/reports/DISSECTION_1288.md)
 - **Launcher:** run_dissection.sh
-- **Raw evidence:** `logs_PVT_VANILLA_s*.txt`, `logs_S3_s*.txt`, `logs_S3LMUP_s*.txt`, `logs_S3LM_s*.txt`, `logs_S3FUP_s*.txt`, `logs_S3RELUP_s*.txt`, `evidence/runs/seeds_s3lmup.out`, `evidence/runs/seeds_s3lm.out` (per-run rows: [runs.tsv](../artifacts/runs.tsv))
+- **Raw evidence:** `evidence/logs/logs_PVT_VANILLA_s*.txt`, `evidence/logs/logs_S3_s*.txt`, `evidence/logs/logs_S3LMUP_s*.txt`, `evidence/logs/logs_S3LM_s*.txt`, `evidence/logs/logs_S3FUP_s*.txt`, `evidence/logs/logs_S3RELUP_s*.txt`, `evidence/runs/seeds_s3lmup.out`, `evidence/runs/seeds_s3lm.out` (per-run rows: [runs.tsv](../artifacts/runs.tsv))
 - **Commits:** implementation not recorded; results not recorded
 - **Related:** [EXP-02](EXP-02.md), [EXP-05](EXP-05.md), [EXP-17](EXP-17.md)

@@ -1,0 +1,68 @@
+# Arm A3: Mean D4 supervision (3 candidates, mean aggregation)
+# Multi-view mean supervision on D4 orientations
+# L_mean = (1/B) × sum_i mean_T e(i,T)
+#
+# This is the control for A5 (ELOC): same candidate sequence, but mean aggregation
+# instead of max aggregation.
+
+# Basic settings
+name: "A3_mean_d4"
+description: "Three D4 candidates with mean aggregation (control for A5 ELOC)"
+network: "PraNet-V2"
+seed: 1
+
+# Initialization
+init_weights: "./pretrained_pth/res2net50_v1b_26w_4s-3cf99910.pth"
+
+# Dataset
+dataset_split: "1288-image split"  # 900 Kvasir + 550 ClinicDB
+train_path: "./dataset/TrainDataset/"
+val_path: "./dataset/ValidationDataset/"
+test_path: "./dataset/TestDataset/"
+
+# Training parameters
+batchsize: 8
+trainsize: 352
+epoch: 30  # Screening: loop 1-29, 161 steps/epoch = 4,669 optimizer updates
+optimizer: "Adam"
+lr: 0.0001
+weight_decay: 0.0  # Adam has no decay
+multiscale: true
+size_rates: [0.75, 1.0, 1.25]
+drop_path: 0.1  # Disabled for FCT-related methods
+amp: true
+
+# Orientation augmentation settings
+flip_control: false
+orientation_aug: false
+fct: false
+
+# Candidate-based training
+candidate_training: true
+candidates: [0, 4, 7]  # D4 IDs: I (identity), H (horizontal flip), HR (H+R)
+candidate_aggregation: "mean"  # Mean across candidates per image
+
+# Gradient computation
+gradient_enabled_forward: true  # All candidates compute gradients
+backward_passes_per_step: 3  # One per candidate (stacked for mean)
+
+# Checkpoint settings
+checkpoint_selection: "ValidationDataset"
+ema: false
+ema_decay: null
+save_indomain: false
+
+# Compute budget estimation (PraNet-V2 throughput: ~161 steps/epoch at batch 8)
+images_sampled_per_epoch: 1288
+candidate_forward_passes_per_step: 3  # One per candidate
+gradient_enabled_forward_passes_per_step: 3
+backward_passes_per_step: 3
+optimizer_updates_per_epoch: 4669
+estimated_compute_image_passes: 4669 * 3 * 8 = 112056
+estimated_gpu_hours: ~12  # Based on historical runs
+
+# Notes
+# - Uses D4 transforms (exact symmetries: flips + 90° rotations)
+# - Mean aggregation: average loss across all candidates per image
+# - All candidates compute gradients (higher memory than ELOC)
+# - Matched to A5 in candidate sequence, differs only in aggregation

@@ -18,8 +18,9 @@ Mode: ICM Restructure (icm-architect, commit 8bc2f5610). The owner approved movi
 | 5 | Workflow stage contracts | 9ece70fd1 | check_records.py |
 | 6 | AGENTS.md, CLAUDE.md, MAINTENANCE.md | b9400cf26 | AGENTS.md 36 lines |
 | 7 | FCT_tracker.xlsx brought up to date | 2095f28ed | LibreOffice recalculation |
-| 8 | Claims link reports; walk test; navigation benchmark; validation | this commit | [validation.md](validation.md) |
+| 8 | Claims link reports; walk test; navigation benchmark; validation | 6 Dec | [validation.md](validation.md) |
+| 9 | 15 Dec: every root file gets a home. 222 files move (logs to `evidence/logs/`, measurements to `evidence/measurements/`, tables to `evidence/tables/`, schemas and configs to `_shared/`, `MAINTENANCE.md` to `_meta/`, the tracker to `research/artifacts/`), each leaving a root symlink; code linked by role in `map/code/`; audit fixes (EXP-03 logs, state, hosts, diagnostics card, universes) | the 15 Dec restructure commit | SHA-256 parity of all 222 files; the four maintenance checks; CPU tests |
 
-**Not moved, on purpose.** The code, launchers, `logs_*.txt`, `model_pth/`, `result_map/` and `dataset/` stay at the root: launchers, parsers and the server's `git show` read them by fixed paths.
+**Not moved, on purpose.** The code and launchers stay at the root: Python takes a script's import path from the folder of the file it runs, so a moved script run through a root symlink cannot import `hosts`, `lib` or `utils`; the server also fetches code by root path. `model_pth/`, `result_map/` and `dataset/` stay where the code reads them. Every other root path is now a symlink to its home ([map/code](../map/code/CONTEXT.md)).
 
 **Not deleted, on purpose.** Leftover launchers and upstream files that reports or attribution still cite (see [map/universes.md](../map/universes.md)).

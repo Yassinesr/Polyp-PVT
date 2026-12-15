@@ -1,0 +1,1 @@
+../../../clean_old_checkpoints.sh

@@ -19,7 +19,7 @@ result_commit: "3952fcefe"
 launcher: "run_pvt_flips.sh"
 result_report: research/reports/PVT_FLIPS_1288.md
 report_sha: fe2a4405fd7376c986448c32249b8be21b7e496e
-raw_evidence: [logs_PVT_FLIP1_s*.txt, evidence/runs/pvt_flips_summary.txt, evidence/runs/pvtflips_gpu0.out, evidence/runs/pvtflips_gpu1.out, evidence/runs/pvtflips_s2.out, evidence/runs/pvtflips_s3.out]
+raw_evidence: [evidence/logs/logs_PVT_FLIP1_s*.txt, evidence/runs/pvt_flips_summary.txt, evidence/runs/pvtflips_gpu0.out, evidence/runs/pvtflips_gpu1.out, evidence/runs/pvtflips_s2.out, evidence/runs/pvtflips_s3.out]
 verdict: "Plain flips − vanilla \"+0.03 [−0.64, +0.69], 4/6\" \"No difference shown\"; FCT (S3LMUP) − plain flips \"+0.40 [−0.22, +1.02], 4/6\" \"No difference shown at six seeds\"."
 supersedes: "none"
 related_experiments: [EXP-15, EXP-17]
@@ -37,6 +37,6 @@ related_experiments: [EXP-15, EXP-17]
 - **Compute:** stock: 81 batches of 16 per epoch
 - **Report:** [PVT_FLIPS_1288.md](../../research/reports/PVT_FLIPS_1288.md)
 - **Launcher:** run_pvt_flips.sh
-- **Raw evidence:** `logs_PVT_FLIP1_s*.txt`, `evidence/runs/pvt_flips_summary.txt`, `evidence/runs/pvtflips_gpu0.out`, `evidence/runs/pvtflips_gpu1.out`, `evidence/runs/pvtflips_s2.out`, `evidence/runs/pvtflips_s3.out` (per-run rows: [runs.tsv](../artifacts/runs.tsv))
+- **Raw evidence:** `evidence/logs/logs_PVT_FLIP1_s*.txt`, `evidence/runs/pvt_flips_summary.txt`, `evidence/runs/pvtflips_gpu0.out`, `evidence/runs/pvtflips_gpu1.out`, `evidence/runs/pvtflips_s2.out`, `evidence/runs/pvtflips_s3.out` (per-run rows: [runs.tsv](../artifacts/runs.tsv))
 - **Commits:** implementation not recorded; results 3952fcefe
 - **Related:** [EXP-15](EXP-15.md), [EXP-17](EXP-17.md)

@@ -19,7 +19,7 @@ result_commit: "25475cc3d"
 launcher: "feature_flip_gap.py --imagenet"
 result_report: research/reports/FEATURE_ORIGIN_1288.md
 report_sha: 81fe8699b1368e68a4a61618ec1461227b954018
-raw_evidence: [evidence/runs/feature_origin_pvt.txt, evidence/runs/feature_origin_pranetv2.txt, feature_origin.tsv]
+raw_evidence: [evidence/runs/feature_origin_pvt.txt, evidence/runs/feature_origin_pranetv2.txt, evidence/tables/feature_origin.tsv]
 verdict: "\"Verdict: the feature pull is cancelled on both networks\"."
 supersedes: "EXP-10 (its GO is overruled)"
 related_experiments: [EXP-10]
@@ -37,7 +37,7 @@ related_experiments: [EXP-10]
 - **Compute:** n/a (inference)
 - **Report:** [FEATURE_ORIGIN_1288.md](../../research/reports/FEATURE_ORIGIN_1288.md)
 - **Launcher:** feature_flip_gap.py --imagenet
-- **Raw evidence:** `evidence/runs/feature_origin_pvt.txt`, `evidence/runs/feature_origin_pranetv2.txt`, `feature_origin.tsv` (per-run rows: [runs.tsv](../artifacts/runs.tsv))
+- **Raw evidence:** `evidence/runs/feature_origin_pvt.txt`, `evidence/runs/feature_origin_pranetv2.txt`, `evidence/tables/feature_origin.tsv` (per-run rows: [runs.tsv](../artifacts/runs.tsv))
 - **Commits:** implementation 4bab094c7; results 25475cc3d
 - **Related:** [EXP-10](EXP-10.md)
 - **Supersedes:** EXP-10 (its GO is overruled)

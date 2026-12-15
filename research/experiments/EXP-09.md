@@ -19,7 +19,7 @@ result_commit: "75f4f4727"
 launcher: "run_pranetv2_views.sh"
 result_report: research/reports/PRANETV2_VIEWS_1288.md
 report_sha: 21f39c3dde377c1418811c91cdf79979d77baaa5
-raw_evidence: [logs_PRANETV2_S3_s*.txt, logs_PRANETV2_S3LMUP_s*.txt, logs_PRANETV2_VANILLA_s*.txt, evidence/runs/pranetv2_views_summary.txt, evidence/runs/seeds_pranetv2.out, evidence/runs/pranetv2_views_polypgen_summary.txt]
+raw_evidence: [evidence/logs/logs_PRANETV2_S3_s*.txt, evidence/logs/logs_PRANETV2_S3LMUP_s*.txt, evidence/logs/logs_PRANETV2_VANILLA_s*.txt, evidence/runs/pranetv2_views_summary.txt, evidence/runs/seeds_pranetv2.out, evidence/runs/pranetv2_views_polypgen_summary.txt]
 verdict: "\"The planned test is not met. FCT minus views alone is +0.0018 [−0.0032, +0.0067] on the five-set mean (p 0.402, permutation p 0.610, 4/6 seeds).\""
 supersedes: "none"
 related_experiments: [EXP-01, EXP-15]
@@ -37,6 +37,6 @@ related_experiments: [EXP-01, EXP-15]
 - **Compute:** views and FCT matched
 - **Report:** [PRANETV2_VIEWS_1288.md](../../research/reports/PRANETV2_VIEWS_1288.md)
 - **Launcher:** run_pranetv2_views.sh
-- **Raw evidence:** `logs_PRANETV2_S3_s*.txt`, `logs_PRANETV2_S3LMUP_s*.txt`, `logs_PRANETV2_VANILLA_s*.txt`, `evidence/runs/pranetv2_views_summary.txt`, `evidence/runs/seeds_pranetv2.out`, `evidence/runs/pranetv2_views_polypgen_summary.txt` (per-run rows: [runs.tsv](../artifacts/runs.tsv))
+- **Raw evidence:** `evidence/logs/logs_PRANETV2_S3_s*.txt`, `evidence/logs/logs_PRANETV2_S3LMUP_s*.txt`, `evidence/logs/logs_PRANETV2_VANILLA_s*.txt`, `evidence/runs/pranetv2_views_summary.txt`, `evidence/runs/seeds_pranetv2.out`, `evidence/runs/pranetv2_views_polypgen_summary.txt` (per-run rows: [runs.tsv](../artifacts/runs.tsv))
 - **Commits:** implementation ede876b9f; results 75f4f4727
 - **Related:** [EXP-01](EXP-01.md), [EXP-15](EXP-15.md)

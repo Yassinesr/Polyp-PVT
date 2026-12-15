@@ -19,7 +19,7 @@ result_commit: "a50f67d2d"
 launcher: "run_pranetv2_orient.sh"
 result_report: research/reports/ORIENT_1288.md
 report_sha: 0bc9d6c25ec858175965634400e21538199524bc
-raw_evidence: [logs_PRANETV2_FLIP1_s*.txt, logs_PRANETV2_ROT8_s*.txt, evidence/runs/pranetv2_orient_summary.txt, evidence/runs/orient_gpu0.out]
+raw_evidence: [evidence/logs/logs_PRANETV2_FLIP1_s*.txt, evidence/logs/logs_PRANETV2_ROT8_s*.txt, evidence/runs/pranetv2_orient_summary.txt, evidence/runs/orient_gpu0.out]
 verdict: "FLIP1 − vanilla \"+3.01 [+2.33, +3.69], 6/6\" \"Met: flips help at no extra cost\"; ROT8 − FLIP1 \"+0.44 [−0.62, +1.50], 4/6\" \"No difference shown at six seeds\". Secondary, picked on Kvasir + ClinicDB: \"five-set +1.45 [−0.72, +3.62]\"."
 supersedes: "none"
 related_experiments: [EXP-14, EXP-16, EXP-17]
@@ -37,6 +37,6 @@ related_experiments: [EXP-14, EXP-16, EXP-17]
 - **Compute:** stock: 161 batches of 8 per epoch
 - **Report:** [ORIENT_1288.md](../../research/reports/ORIENT_1288.md)
 - **Launcher:** run_pranetv2_orient.sh
-- **Raw evidence:** `logs_PRANETV2_FLIP1_s*.txt`, `logs_PRANETV2_ROT8_s*.txt`, `evidence/runs/pranetv2_orient_summary.txt`, `evidence/runs/orient_gpu0.out` (per-run rows: [runs.tsv](../artifacts/runs.tsv))
+- **Raw evidence:** `evidence/logs/logs_PRANETV2_FLIP1_s*.txt`, `evidence/logs/logs_PRANETV2_ROT8_s*.txt`, `evidence/runs/pranetv2_orient_summary.txt`, `evidence/runs/orient_gpu0.out` (per-run rows: [runs.tsv](../artifacts/runs.tsv))
 - **Commits:** implementation not recorded; results a50f67d2d
 - **Related:** [EXP-14](EXP-14.md), [EXP-16](EXP-16.md), [EXP-17](EXP-17.md)

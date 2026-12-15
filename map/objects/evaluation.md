@@ -18,14 +18,14 @@ Training-time scores (`Train_noaug.test`) pick the oracle checkpoint; the offici
 ## Shape
 
 - **Rules:** oracle (best five-set epoch; supervisor, D15); in-domain pick (Kvasir + ClinicDB); last 10 evaluations (primary from 2 Dec); last evaluation.
-- **Flip gap:** `flip_gap.py` - 1 − Dice between the upright mask and the flipped-back mask; rows append to `flip_gap.tsv`.
+- **Flip gap:** `flip_gap.py` - 1 − Dice between the upright mask and the flipped-back mask; rows append to `evidence/tables/flip_gap.tsv`.
 - `per_image_compare.py`, `sweep_summary.py`, `eta.py`, `gate_share.py`, `feature_flip_gap.py`, `grad_cos_check.py`: analyses.
 
 Citations: `eval_dice.py:159`, `seed_summary.py:80`, `indomain_pick.py:62`.
 
 ## Connected to
 
-- **owns:** `result_map/`, `flip_gap.tsv`, `feature_*.tsv`, summary text in `evidence/runs/`.
+- **owns:** `result_map/`, `evidence/tables/flip_gap.tsv`, `feature_*.tsv`, summary text in `evidence/runs/`.
 - **owned-by:** [execution](execution.md).
 - **joins:** [training](training.md) (log format), [data](data.md).
 - **looks-like-but-is-not:** `Test.py`, `eval_util.py` (upstream evaluation, kept for provenance).
@@ -40,4 +40,4 @@ Citations: `eval_dice.py:159`, `seed_summary.py:80`, `indomain_pick.py:62`.
 | Surface | Role |
 |---|---|
 | `run_*.sh summary` | print the tables in `research/reports/` |
-| `FCT_tracker.xlsx` | recomputes intervals from per-seed rows |
+| `research/artifacts/FCT_tracker.xlsx` | recomputes intervals from per-seed rows |

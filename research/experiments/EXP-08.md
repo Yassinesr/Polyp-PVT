@@ -19,7 +19,7 @@ result_commit: "not recorded"
 launcher: "run_1288.sh, run_seeds.sh"
 result_report: research/reports/ASGNET_1288.md
 report_sha: c981aeb88d263ce21f9e74a3ded886578ca505d5
-raw_evidence: [logs_ASGNET_*_s*.txt, evidence/runs/seeds_hosts.out]
+raw_evidence: [evidence/logs/logs_ASGNET_*_s*.txt, evidence/runs/seeds_hosts.out]
 verdict: "Report table: five-set \"mean 0.8584+-0.0042 0.8615+-0.0033 +0.0031 [ +0.0000, +0.0061] 0.049 0.203 5/6 yes\"; ETIS \"+0.0169 [ +0.0008, +0.0330]\". ASGNet already flips in its own recipe."
 supersedes: "none"
 related_experiments: [EXP-01]
@@ -37,6 +37,6 @@ related_experiments: [EXP-01]
 - **Compute:** same recipe both arms
 - **Report:** [ASGNET_1288.md](../../research/reports/ASGNET_1288.md)
 - **Launcher:** run_1288.sh, run_seeds.sh
-- **Raw evidence:** `logs_ASGNET_*_s*.txt`, `evidence/runs/seeds_hosts.out` (per-run rows: [runs.tsv](../artifacts/runs.tsv))
+- **Raw evidence:** `evidence/logs/logs_ASGNET_*_s*.txt`, `evidence/runs/seeds_hosts.out` (per-run rows: [runs.tsv](../artifacts/runs.tsv))
 - **Commits:** implementation not recorded; results not recorded
 - **Related:** [EXP-01](EXP-01.md)

@@ -19,7 +19,7 @@ result_commit: "76a5357cc"
 launcher: "per_image_compare.py"
 result_report: research/reports/POLYPGEN_PER_IMAGE.md
 report_sha: 2dd0db1937467c36604dd01bbcd1421728a70d01
-raw_evidence: [evidence/tables/POLYPGEN_PER_IMAGE.csv, per_image_dice.csv]
+raw_evidence: [evidence/tables/POLYPGEN_PER_IMAGE.csv, evidence/measurements/per_image_dice.csv]
 verdict: "Analysis, no pass/fail rule; see the report."
 supersedes: "none"
 related_experiments: [EXP-06]
@@ -37,6 +37,6 @@ related_experiments: [EXP-06]
 - **Compute:** n/a (inference)
 - **Report:** [POLYPGEN_PER_IMAGE.md](../../research/reports/POLYPGEN_PER_IMAGE.md)
 - **Launcher:** per_image_compare.py
-- **Raw evidence:** `evidence/tables/POLYPGEN_PER_IMAGE.csv`, `per_image_dice.csv` (per-run rows: [runs.tsv](../artifacts/runs.tsv))
+- **Raw evidence:** `evidence/tables/POLYPGEN_PER_IMAGE.csv`, `evidence/measurements/per_image_dice.csv` (per-run rows: [runs.tsv](../artifacts/runs.tsv))
 - **Commits:** implementation not recorded; results 76a5357cc
 - **Related:** [EXP-06](EXP-06.md)

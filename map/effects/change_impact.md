@@ -21,9 +21,9 @@ Read the row before editing. "Science" means the change alters a result: record 
 | `seed_summary.py` statistics | **yes** | every interval | recompute one report | training |
 | `indomain_pick.py` rules | **yes** | EXP-12 and the December primaries (last 10) | rerun `--compare` on a finished pair | oracle numbers |
 | a launcher `run_*.sh` | rules: **yes** | its experiment; the server copy if it is running | its `DRY_RUN=1` | other launchers |
-| `flip_gap.py` | no | `flip_gap.tsv` rows from then on | one checkpoint | Dice |
+| `flip_gap.py` | no | `evidence/tables/flip_gap.tsv` rows from then on | one checkpoint | Dice |
 | a file name or location at the root | no | the server's `git show` paths, launchers, parsers | `python -I _tools/links.py` | - |
 | a report in `research/reports/` | it is evidence | the EXP record that quotes it (`_tools/stale.py` flags it) | `python -I _tools/stale.py` | code |
-| `FCT_tracker.xlsx` | no | nothing reads it | - | - |
+| `research/artifacts/FCT_tracker.xlsx` | no | nothing reads it | - | - |
 
 Flags never used by a live arm and safe to ignore: `--decay_rate`, `--decay_epoch` (inert: constant LR), `--fct_mode`, `--fct_sub`, `--save_every_epoch`.
