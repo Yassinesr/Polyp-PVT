@@ -10,8 +10,10 @@
 #  Checkpoint: the best five-set epoch, as the reference runs.
 #
 #  Groups (the first argument):
-#    unweighted  the unweighted consistency (S3FUP, --fct_weit 0) on FCT's lambda grid:
-#                S3FUP_L025 (0.25), S3FUP_L10 (1.0), S3FUP_L20 (2.0); S3FUP itself is 0.5
+#    unweighted  the unweighted consistency (S3FUP, --fct_weit 0) above lambda 0.5:
+#                S3FUP_L10 (1.0), S3FUP_L20 (2.0); S3FUP itself is 0.5. Lambda 0.25 is not run
+#                (DEC-29): as lambda -> 0 the arm becomes the three views (S3), so 0.25 cannot
+#                tell whether the unweighted pull was too weak (group unweighted025 if ever wanted)
 #    focal       unweighted consistency with focal weighting, |p_f - p_o|^2 over its per-image mean:
 #                S3FUP_FOC2, at lambda FOCAL_LAMBDA (default 0.5; set it to the best lambda of
 #                the unweighted group, as DEC-29 says, before launching)
@@ -37,11 +39,11 @@ FCT="--orientation_aug 0 --fct 1 --fct_sup 1 --fct_all_scales 1 --fct_loss bce -
 
 arms() {   # group -> lines "RUN|flags"
   case "$1" in
-    unweighted) printf '%s\n' "S3FUP_L025|--fct_weit 0 --fct_weight 0.25" "S3FUP_L10|--fct_weit 0 --fct_weight 1.0" \
-                              "S3FUP_L20|--fct_weit 0 --fct_weight 2.0" ;;
+    unweighted) printf '%s\n' "S3FUP_L10|--fct_weit 0 --fct_weight 1.0" "S3FUP_L20|--fct_weit 0 --fct_weight 2.0" ;;
+    unweighted025) printf '%s\n' "S3FUP_L025|--fct_weit 0 --fct_weight 0.25" ;;   # dropped by DEC-29, kept for the record
     focal)      printf '%s\n' "S3FUP_FOC2|--fct_weit 0 --fct_weight ${FOCAL_LAMBDA:-0.5} --fct_focal 2" ;;
     pair)       printf '%s\n' "S3LMUP_PAIR|--fct_weit 8 --fct_weight 0.5 --fct_pair_weight 0.5" ;;
-    *) echo "unknown group: $1 (unweighted | focal | pair)" >&2; exit 1 ;;
+    *) echo "unknown group: $1 (unweighted | focal | pair | unweighted025)" >&2; exit 1 ;;
   esac
 }
 
