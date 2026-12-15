@@ -11,6 +11,7 @@ One job: describe the code that exists, so a change can be planned without loadi
 Do NOT load: the logs, `research/reports/`, or `result_map/`. The map describes code, not results.
 
 ## Process
+For a known filename run `python -I _tools/locate.py NAME`. For an unfamiliar entry point use the [catalog](source_catalog.md).
 1. Find the object card for the file you will change, then its row in `effects/change_impact.md`.
 2. Read only the line range `train_noaug_symbols.md` gives, not the whole file.
 3. A change to a default, a loss, a metric or a selection rule is a scientific change: stop and record a decision in `../research/decisions/` first.

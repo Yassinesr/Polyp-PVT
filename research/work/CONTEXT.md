@@ -5,7 +5,7 @@
 - Working (this run): the selected study, record or proposed change.
 
 ## Process
-Create a unique uppercase study ID directory with a CONTEXT.md naming the question and owner. Start from [CODP-S2](CODP-S2/CONTEXT.md) as a layout example only. Use one ID per protocol. Run these commands from the root with the actual ID and stage.
+Create a unique uppercase study ID directory with a CONTEXT.md naming the question and owner. Copy [the blank study contract](../../_templates/study.md). See [CODP-S2](CODP-S2/CONTEXT.md) for a live example. Use one ID per protocol. Run these commands from the root with the actual ID and stage.
 
 - `python -I _tools/icm.py status ID` identifies the first incomplete stage and output hash.
 - `python -I _tools/icm.py open ID 01_design` creates only a fresh draft. Resume existing drafts in place.

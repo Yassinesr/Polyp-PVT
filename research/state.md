@@ -8,6 +8,8 @@ updated: 2026-12-14
 
 ## ELOC worktree
 
+Run `python -I _tools/icm.py status CODP-S2` for the current gate.
+
 See the [design draft](work/CODP-S2/01_design/output.md) and [diagnostic synthesis](reports/ELOC_DIAGNOSTICS_2026-12-14.md). The [frozen orientation diagnostic](../map/objects/eloc.md) completed on the original ERF base. Stage 2 is a candidate for a controlled comparison. No CODP training result exists. Next step is [design](../workflows/01_design/CONTEXT.md), with FLIP1, matched supervision and single-view selection controls. Use validation for new checkpoint selection. Historical rules below describe earlier comparisons. Patient grouping remains unverified.
 
 **Question.** Does FCT (flip-consistency training: three supervised flipped views, label-directed consistency, lag-or-margin) improve polyp segmentation, and what in it does the work?
@@ -23,7 +25,7 @@ Use the finished column in [runs.tsv](artifacts/runs.tsv). Distinguish explicit 
 1. **Paper framing** ([DEC-25](decisions/DEC-25.md)). "FCT beats flip augmentation" is not supported. The option the evidence supports: an FCT paper on what makes flip-consistency training work (the flips), with the dissection, the orientation fragility ([CLM-08](claims/CLM-08.md), [CLM-09](claims/CLM-09.md)) and the epoch-picking lesson ([CLM-10](claims/CLM-10.md)). Options in [HANDOVER section 7](history/HANDOVER.md).
 2. **Optional third network**, vanilla against plain flips: 6-15 GPU-hours per network. Depends on 1. (Not HGM: dropped, [DEC-26](decisions/DEC-26.md).)
 
-## Next actions
+## Historical paper tasks
 
 - Correct the wins page (artifact of 2 Dec) once the framing is decided.
 - Draft the outline and abstract for the chosen framing.

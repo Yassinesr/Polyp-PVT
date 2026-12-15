@@ -13,6 +13,7 @@ One job: hold what was asked, what was run, what it showed and what was decided,
 Do NOT load: `history/` unless asked about the old framing; `notes/` unless doing a novelty check; the raw logs.
 
 ## Process
+Use [save locations](../DESTINATIONS.md) to choose a single shelf. Keep active drafts in [work](work/CONTEXT.md).
 1. Numbers live only in `reports/`. A record quotes its report's verdict word for word and links it.
 2. Where two sources disagree, the record lists the discrepancy and does not pick a winner.
 3. A new experiment gets a report, then a row in `_tools/records_data.py`, then `python -I _tools/make_records.py`.
@@ -21,4 +22,4 @@ Do NOT load: `history/` unless asked about the old framing; `notes/` unless doin
 - `experiments/EXP-*.md` (generated), `claims/CLM-*.md`, `decisions/DEC-*.md`, `state.md`, `_index.md` files (generated).
 
 ## Check
-`python -I _tools/check_records.py` and `python -I _tools/stale.py`; they write `check.md` here, first line `pass` or `fail: <why>`.
+`python -I _tools/check_records.py` and `python -I _tools/stale.py`; only the record checker writes `check.md` here, first line `pass` or `fail: <why>`.

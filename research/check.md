@@ -3,12 +3,12 @@ pass
 Written by `python -I _tools/check_records.py`. Experiments 20, claims 12, decisions 27.
 
 
-- 01_design: inputs about 1291 tokens
-- 02_preregister: inputs about 1350 tokens
-- 03_implement: inputs about 1004 tokens
-- 04_run: inputs about 905 tokens
-- 05_score: inputs about 694 tokens
-- 06_synthesis: inputs about 511 tokens
+- 01_design: inputs about 1315 tokens
+- 02_preregister: inputs about 1362 tokens
+- 03_implement: inputs about 1017 tokens
+- 04_run: inputs about 917 tokens
+- 05_score: inputs about 705 tokens
+- 06_synthesis: inputs about 556 tokens
 - walk: CLM-01.md -> evidence in 2 links
 - walk: CLM-02.md -> evidence in 2 links
 - walk: CLM-03.md -> evidence in 2 links

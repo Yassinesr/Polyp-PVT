@@ -1,28 +1,15 @@
-# Polyp-PVT / FCT research repository
+# Polyp-PVT research
 
-Flip-consistency training (FCT) for polyp segmentation, tested on Polyp-PVT and PraNet-V2, built on the Polyp-PVT code of Bo Dong et al. ([README.md](README.md), upstream attribution). Read [research/state.md](research/state.md) first.
+Pick one row. Open the linked file and follow only the relevant reference. Before writing, check [workspace rules](CONTEXT.md) and [save locations](DESTINATIONS.md). ELOC stays on research/eloc.
 
-[Workspace contract](CONTEXT.md) · [ELOC](research/eloc/CONTEXT.md) · [CODP](research/work/CODP-S2/CONTEXT.md) · [Source catalog](map/source_catalog.md) · [Records check](research/check.md) · [ICM Architect](.agents/skills/icm-architect/SKILL.md)
-
-## Where things live
-
-| Folder | What it holds |
+| Task | Start here |
 |---|---|
-| [research/](research/CONTEXT.md) | records: [state](research/state.md), [experiments](research/experiments/_index.md), [claims](research/claims/_index.md), [decisions](research/decisions/_index.md), [reports](research/reports/_index.md) (the canonical numbers), [raw evidence index](research/artifacts/_index.md) |
-| [map/](map/CONTEXT.md) | what the code is: [object cards](map/objects/_index.md), [Train_noaug.py symbols](map/train_noaug_symbols.md), [change impact](map/effects/change_impact.md), [live/leftover/ghost](map/universes.md) |
-| [workflows/](workflows/CONTEXT.md) | the pipeline: 01_design, 02_preregister, 03_implement, 04_run, 05_score, 06_synthesis |
-| `evidence/` | closed launcher outputs (`runs/`) and tables (`tables/`); never edited |
-| `_tools/` | index, link, record and staleness checks ([MAINTENANCE.md](MAINTENANCE.md)) |
-| repo root | the code, launchers `run_*.sh`, `logs_*.txt`; it stays flat because launchers and the server read these paths |
+| Resume | [State](research/state.md) · [ELOC](research/eloc/CONTEXT.md) · [CODP draft](research/work/CODP-S2/01_design/output.md) |
+| Verify a result | [Claims](research/claims/_index.md) · [Experiments](research/experiments/_index.md) · [Reports](research/reports/_index.md) |
+| Trace a decision or run | [Decisions](research/decisions/_index.md) · [Evidence](research/artifacts/_index.md) |
+| Start or review work | [Study register](research/work/CONTEXT.md) · [Stages](workflows/CONTEXT.md) |
+| Edit code | [Map](map/CONTEXT.md) · [Symbols](map/train_noaug_symbols.md) · [Impact](map/effects/change_impact.md) |
+| Preview a launcher | [Supported commands](map/objects/eloc.md#safe-launcher-previews) |
+| Repair records | [Checks](MAINTENANCE.md) · [Verdict](research/check.md) |
 
-## Route by what just happened
-
-| If | Go to | Then stop at |
-|---|---|---|
-| asked "where do we stand?" | [research/state.md](research/state.md) | its open decisions |
-| asked whether something is true | [claims](research/claims/_index.md) | the claim's experiments |
-| asked about a number | [experiments](research/experiments/_index.md) -> its report | the report |
-| planning a new experiment | [01_design](workflows/01_design/CONTEXT.md) | the stage's check |
-| changing code | [change impact](map/effects/change_impact.md), then [03_implement](workflows/03_implement/CONTEXT.md) | the CPU tests |
-| a run finished on the server | [04_run](workflows/04_run/CONTEXT.md), then 05 and 06 | the stage's check |
-| something looks inconsistent | [MAINTENANCE.md](MAINTENANCE.md) | `_tools` checks |
+Known name? Run `python -I _tools/locate.py NAME`. Prefer [entry points](map/source_catalog.md) for browsing. Stop at the source. Never scan data or logs for routing.

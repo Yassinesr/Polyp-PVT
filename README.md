@@ -1,6 +1,6 @@
 # Polyp-PVT
 
-[Research workspace](AGENTS.md) · [ELOC](research/eloc/CONTEXT.md). Upstream documentation follows.
+[Research workspace](AGENTS.md) · [Save locations](DESTINATIONS.md) · [ELOC](research/eloc/CONTEXT.md). Upstream documentation follows.
 
 by Bo Dong, Wenhai Wang, Jinpeng Li, Deng-Ping Fan.
 

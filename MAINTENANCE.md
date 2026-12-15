@@ -1,6 +1,6 @@
 # Maintenance contract
 
-What keeps this repository navigable. Each item names who does it and the check that proves it.
+Start with [save locations](DESTINATIONS.md). Stage new root scripts before regenerating the catalog with `python -I _tools/source_catalog.py --write`.
 
 ## After every merged result branch (04_run)
 1. Move closed `*.out` and `*_summary.txt` files from the root to `evidence/runs/` with `git mv`. Leave files a launcher appends to (`flip_gap.tsv`, `feature_*.tsv`, `per_image_dice.csv`) at the root.

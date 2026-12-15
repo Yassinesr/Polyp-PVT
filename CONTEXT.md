@@ -11,6 +11,7 @@
 4. For structural changes use the [project skill](.agents/skills/icm-architect/SKILL.md). Review external consumers and case-folded paths before moving anything.
 
 ## Outputs
+Use [save locations](DESTINATIONS.md) before creating a file.
 - One [research record](research/CONTEXT.md) for each completed experiment. The [ELOC route](map/objects/eloc.md) separates diagnostic observations from proposed interventions.
 
 ## Check
