@@ -1,0 +1,1157 @@
+AdamW (
+Parameter Group 0
+    amsgrad: False
+    betas: (0.9, 0.999)
+    capturable: False
+    differentiable: False
+    eps: 1e-08
+    foreach: None
+    fused: None
+    lr: 0.0001
+    maximize: False
+    weight_decay: 0.0001
+)
+False
+no augmentation
+#################### Start Training (no orientation augmentation) ####################
+MODEL
+  Polyp-PVT (this repo)
+AUGMENTATION IN EFFECT
+  orientation (flip/rotate) : OFF
+  photometric               : OFF  (this repo has none)
+  multi-scale [0.75,1,1.25] : ON
+  stochastic depth          : 0.100  (mask shared across views)
+DATA
+  train images on disk       : 1288
+  usable pairs after filter  : 1288
+  !! the standard Polyp-PVT / PraNet split is 1450 images
+     (900 Kvasir + 550 CVC-ClinicDB). Results are NOT comparable
+     to the released checkpoint, which was trained on the full set.
+TRAINING
+  batchsize 16  trainsize 352  amp True  epochs 100 (loop runs 1..99)
+  lr 0.0001 CONSTANT (no decay; --decay_rate/--decay_epoch are inert)
+  FCT v2: flipped views supervised True, consistency bce x 0.500 (lag-or-margin, a = 2), vflip True, warmup 300, all scales True, sub full batch, grad_diag 50
+  FCT pulls: flipped views to the upright view ON, upright view to the best flipped view (--fct_up) ON
+  FCT variants: focal consistency gamma 0, pull between the flipped views 0.5
+  upright view also pulled toward the flip closest to the label where that flip beats it (--fct_up 1)
+  weight EMA: off
+/home/yassine/projects/pvt-wdnet/lib/pvt.py:164: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  save_model = torch.load(path)
+Train_noaug.py:1416: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  'scaler': GradScaler(init_scale=1.0 if opt.smoke_steps else 65536.0) if opt.amp else None,
+2026-12-16 06:09:10.363040 Epoch [001/100], Step [0020/0081], loss: 2.3759, cons_kl: 0.02283, up: 0.6684, lead: 0.4728, wl: 0.0795, pair: 0.20933
+2026-12-16 06:09:42.194152 Epoch [001/100], Step [0040/0081], loss: 2.1008, cons_kl: 0.01082, up: 0.6871, lead: 0.4931, wl: 0.0447, pair: 0.13023
+2026-12-16 06:10:14.277671 Epoch [001/100], Step [0060/0081], loss: 1.7426, cons_kl: 0.01490, |g_cons|/|g_sup|: 0.035, cos: +0.675, up: 0.6970, lead: 0.5023, wl: 0.0303, pair: 0.10388
+2026-12-16 06:10:48.349973 Epoch [001/100], Step [0080/0081], loss: 1.5974, cons_kl: 0.01363, |g_cons|/|g_sup|: 0.035, cos: +0.675, up: 0.6902, lead: 0.4984, wl: 0.0260, pair: 0.08458
+2026-12-16 06:10:49.868199 Epoch [001/100], Step [0081/0081], loss: 1.5898, cons_kl: 0.01396, |g_cons|/|g_sup|: 0.035, cos: +0.675, up: 0.6924, lead: 0.4996, wl: 0.0254, pair: 0.08403
+CVC-300 :  0.8634816666666664
+CVC-ClinicDB :  0.8095354838709676
+Kvasir :  0.8534530000000001
+CVC-ColonDB :  0.7120697368421058
+ETIS-LaribPolypDB :  0.6514688775510202
+mean:  0.778001752986152
+############################## best 0.778001752986152 epoch 1
+Train_noaug.py:787: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  images = F.upsample(images, size=(trainsize, trainsize),
+Train_noaug.py:789: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  gts = F.upsample(gts, size=(trainsize, trainsize),
+Train_noaug.py:843: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with autocast(enabled=bool(opt.amp)):
+/home/yassine/projects/pvt-wdnet/lib/pvt.py:91: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  edge = F.upsample(edge, (x.size()[-2], x.size()[-1]))
+/home/yassine/anaconda3/envs/polyp-pvt/lib/python3.8/site-packages/torch/nn/_reduction.py:42: UserWarning: size_average and reduce args will be deprecated, please use reduction='mean' instead.
+  warnings.warn(warning.format(ret))
+Train_noaug.py:485: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with autocast(enabled=bool(opt.amp)), HOST.view(model, f):
+Train_noaug.py:388: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with autocast(enabled=bool(opt.amp)), HOST.view(model, f):
+Train_noaug.py:310: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  res = F.upsample(res, size=gt.shape, mode='bilinear', align_corners=False)
+2026-12-16 06:12:13.056979 Epoch [002/100], Step [0020/0081], loss: 1.4357, cons_kl: 0.01035, |g_cons|/|g_sup|: 0.026, cos: +0.333, up: 0.6920, lead: 0.5039, wl: 0.0184, pair: 0.06298
+2026-12-16 06:12:47.411360 Epoch [002/100], Step [0040/0081], loss: 1.3708, cons_kl: 0.01627, |g_cons|/|g_sup|: 0.026, cos: +0.333, up: 0.6677, lead: 0.4905, wl: 0.0179, pair: 0.05104
+2026-12-16 06:13:26.095199 Epoch [002/100], Step [0060/0081], loss: 1.2890, cons_kl: 0.01813, |g_cons|/|g_sup|: 0.026, cos: +0.333, up: 0.6892, lead: 0.5155, wl: 0.0164, pair: 0.04008
+2026-12-16 06:14:04.969930 Epoch [002/100], Step [0080/0081], loss: 1.2724, cons_kl: 0.02704, |g_cons|/|g_sup|: 0.149, cos: +0.743, up: 0.6701, lead: 0.4997, wl: 0.0180, pair: 0.05061
+2026-12-16 06:14:06.237909 Epoch [002/100], Step [0081/0081], loss: 1.2678, cons_kl: 0.02567, |g_cons|/|g_sup|: 0.149, cos: +0.743, up: 0.6730, lead: 0.5018, wl: 0.0174, pair: 0.04783
+CVC-300 :  0.8663149999999997
+CVC-ClinicDB :  0.8701241935483872
+Kvasir :  0.8889620000000004
+CVC-ColonDB :  0.7459163157894738
+ETIS-LaribPolypDB :  0.69704693877551
+mean:  0.8136728896226743
+############################## best 0.8136728896226743 epoch 2
+2026-12-16 06:15:35.915467 Epoch [003/100], Step [0020/0081], loss: 1.1483, cons_kl: 0.01719, |g_cons|/|g_sup|: 0.149, cos: +0.743, up: 0.6777, lead: 0.5114, wl: 0.0137, pair: 0.03533
+2026-12-16 06:16:08.134167 Epoch [003/100], Step [0040/0081], loss: 1.1446, cons_kl: 0.01707, |g_cons|/|g_sup|: 0.207, cos: +0.581, up: 0.6411, lead: 0.4796, wl: 0.0124, pair: 0.03385
+2026-12-16 06:16:43.086591 Epoch [003/100], Step [0060/0081], loss: 1.0973, cons_kl: 0.01779, |g_cons|/|g_sup|: 0.207, cos: +0.581, up: 0.6373, lead: 0.4788, wl: 0.0123, pair: 0.03361
+2026-12-16 06:17:21.647715 Epoch [003/100], Step [0080/0081], loss: 1.0524, cons_kl: 0.01341, |g_cons|/|g_sup|: 0.207, cos: +0.581, up: 0.6347, lead: 0.4859, wl: 0.0141, pair: 0.03123
+2026-12-16 06:17:22.851382 Epoch [003/100], Step [0081/0081], loss: 1.0525, cons_kl: 0.01279, |g_cons|/|g_sup|: 0.207, cos: +0.581, up: 0.6399, lead: 0.4882, wl: 0.0137, pair: 0.03100
+CVC-300 :  0.8700933333333332
+CVC-ClinicDB :  0.8770854838709679
+Kvasir :  0.9007959999999998
+CVC-ColonDB :  0.7534089473684208
+ETIS-LaribPolypDB :  0.7073091836734698
+mean:  0.8217385896492383
+############################## best 0.8217385896492383 epoch 3
+2026-12-16 06:18:55.787877 Epoch [004/100], Step [0020/0081], loss: 0.9524, cons_kl: 0.01071, |g_cons|/|g_sup|: 0.079, cos: +0.726, up: 0.6349, lead: 0.4874, wl: 0.0096, pair: 0.02298
+2026-12-16 06:19:29.003415 Epoch [004/100], Step [0040/0081], loss: 0.9262, cons_kl: 0.01072, |g_cons|/|g_sup|: 0.079, cos: +0.726, up: 0.6277, lead: 0.4733, wl: 0.0083, pair: 0.01991
+2026-12-16 06:20:05.842867 Epoch [004/100], Step [0060/0081], loss: 0.9135, cons_kl: 0.01341, |g_cons|/|g_sup|: 0.045, cos: +0.363, up: 0.6288, lead: 0.4748, wl: 0.0100, pair: 0.02894
+2026-12-16 06:20:40.665702 Epoch [004/100], Step [0080/0081], loss: 0.9467, cons_kl: 0.01634, |g_cons|/|g_sup|: 0.045, cos: +0.363, up: 0.6552, lead: 0.4955, wl: 0.0110, pair: 0.02757
+2026-12-16 06:20:41.937796 Epoch [004/100], Step [0081/0081], loss: 0.9446, cons_kl: 0.01446, |g_cons|/|g_sup|: 0.045, cos: +0.363, up: 0.6588, lead: 0.4964, wl: 0.0109, pair: 0.02732
+CVC-300 :  0.87319
+CVC-ClinicDB :  0.8934887096774194
+Kvasir :  0.8943220000000003
+CVC-ColonDB :  0.7853526315789476
+ETIS-LaribPolypDB :  0.7706346938775509
+mean:  0.8433976070267837
+############################## best 0.8433976070267837 epoch 4
+2026-12-16 06:22:09.985084 Epoch [005/100], Step [0020/0081], loss: 0.8151, cons_kl: 0.00988, |g_cons|/|g_sup|: 0.045, cos: +0.363, up: 0.6624, lead: 0.4971, wl: 0.0089, pair: 0.02106
+2026-12-16 06:22:40.427412 Epoch [005/100], Step [0040/0081], loss: 0.8205, cons_kl: 0.01206, |g_cons|/|g_sup|: 0.125, cos: +0.163, up: 0.6391, lead: 0.4868, wl: 0.0086, pair: 0.02067
+2026-12-16 06:23:14.965886 Epoch [005/100], Step [0060/0081], loss: 0.8187, cons_kl: 0.01880, |g_cons|/|g_sup|: 0.125, cos: +0.163, up: 0.6234, lead: 0.4791, wl: 0.0093, pair: 0.02917
+2026-12-16 06:23:55.087244 Epoch [005/100], Step [0080/0081], loss: 0.7868, cons_kl: 0.01381, |g_cons|/|g_sup|: 0.533, cos: +0.541, up: 0.6191, lead: 0.4679, wl: 0.0087, pair: 0.02302
+2026-12-16 06:23:56.282311 Epoch [005/100], Step [0081/0081], loss: 0.7937, cons_kl: 0.01321, |g_cons|/|g_sup|: 0.533, cos: +0.541, up: 0.6265, lead: 0.4730, wl: 0.0089, pair: 0.02266
+CVC-300 :  0.8173883333333334
+CVC-ClinicDB :  0.8836580645161293
+Kvasir :  0.8942520000000002
+CVC-ColonDB :  0.7628581578947357
+ETIS-LaribPolypDB :  0.7043295918367344
+mean:  0.8124972295161866
+2026-12-16 06:25:29.510926 Epoch [006/100], Step [0020/0081], loss: 0.6868, cons_kl: 0.00867, |g_cons|/|g_sup|: 0.533, cos: +0.541, up: 0.6248, lead: 0.4676, wl: 0.0074, pair: 0.01684
+2026-12-16 06:26:03.000766 Epoch [006/100], Step [0040/0081], loss: 0.6674, cons_kl: 0.00689, |g_cons|/|g_sup|: 0.533, cos: +0.541, up: 0.6242, lead: 0.4768, wl: 0.0067, pair: 0.01425
+2026-12-16 06:26:40.455502 Epoch [006/100], Step [0060/0081], loss: 0.6706, cons_kl: 0.01073, |g_cons|/|g_sup|: 0.215, cos: +0.682, up: 0.5736, lead: 0.4338, wl: 0.0070, pair: 0.01669
+2026-12-16 06:27:16.826473 Epoch [006/100], Step [0080/0081], loss: 0.6743, cons_kl: 0.01223, |g_cons|/|g_sup|: 0.215, cos: +0.682, up: 0.6253, lead: 0.4854, wl: 0.0072, pair: 0.01986
+2026-12-16 06:27:18.110440 Epoch [006/100], Step [0081/0081], loss: 0.6747, cons_kl: 0.01232, |g_cons|/|g_sup|: 0.215, cos: +0.682, up: 0.6328, lead: 0.4925, wl: 0.0071, pair: 0.01931
+CVC-300 :  0.8570416666666671
+CVC-ClinicDB :  0.9175935483870967
+Kvasir :  0.9018639999999998
+CVC-ColonDB :  0.7763428947368428
+ETIS-LaribPolypDB :  0.7628780612244902
+mean:  0.8431440342030194
+2026-12-16 06:28:50.384627 Epoch [007/100], Step [0020/0081], loss: 0.6088, cons_kl: 0.01719, |g_cons|/|g_sup|: 0.202, cos: +0.266, up: 0.6133, lead: 0.4681, wl: 0.0070, pair: 0.02813
+2026-12-16 06:29:23.313895 Epoch [007/100], Step [0040/0081], loss: 0.6117, cons_kl: 0.01164, |g_cons|/|g_sup|: 0.202, cos: +0.266, up: 0.6201, lead: 0.4745, wl: 0.0071, pair: 0.01863
+2026-12-16 06:29:59.787638 Epoch [007/100], Step [0060/0081], loss: 0.5769, cons_kl: 0.00948, |g_cons|/|g_sup|: 0.202, cos: +0.266, up: 0.6206, lead: 0.4735, wl: 0.0063, pair: 0.01545
+2026-12-16 06:30:34.076584 Epoch [007/100], Step [0080/0081], loss: 0.5607, cons_kl: 0.02202, |g_cons|/|g_sup|: 0.301, cos: +0.616, up: 0.6032, lead: 0.4563, wl: 0.0071, pair: 0.02100
+2026-12-16 06:30:35.236195 Epoch [007/100], Step [0081/0081], loss: 0.5577, cons_kl: 0.02207, |g_cons|/|g_sup|: 0.301, cos: +0.616, up: 0.6084, lead: 0.4586, wl: 0.0071, pair: 0.02079
+CVC-300 :  0.8760849999999997
+CVC-ClinicDB :  0.9137241935483872
+Kvasir :  0.9230290000000003
+CVC-ColonDB :  0.7849615789473696
+ETIS-LaribPolypDB :  0.7605147959183677
+mean:  0.8516629136828249
+############################## best 0.8516629136828249 epoch 7
+2026-12-16 06:32:07.647596 Epoch [008/100], Step [0020/0081], loss: 0.5032, cons_kl: 0.00913, |g_cons|/|g_sup|: 0.301, cos: +0.616, up: 0.5990, lead: 0.4578, wl: 0.0066, pair: 0.01599
+2026-12-16 06:32:39.844909 Epoch [008/100], Step [0040/0081], loss: 0.5026, cons_kl: 0.00988, |g_cons|/|g_sup|: 0.124, cos: +0.413, up: 0.6011, lead: 0.4631, wl: 0.0066, pair: 0.01525
+2026-12-16 06:33:18.427951 Epoch [008/100], Step [0060/0081], loss: 0.5045, cons_kl: 0.01009, |g_cons|/|g_sup|: 0.124, cos: +0.413, up: 0.5972, lead: 0.4508, wl: 0.0064, pair: 0.01573
+2026-12-16 06:33:56.265925 Epoch [008/100], Step [0080/0081], loss: 0.5102, cons_kl: 0.00939, |g_cons|/|g_sup|: 0.124, cos: +0.413, up: 0.6098, lead: 0.4561, wl: 0.0067, pair: 0.01487
+2026-12-16 06:33:57.524134 Epoch [008/100], Step [0081/0081], loss: 0.5123, cons_kl: 0.00880, |g_cons|/|g_sup|: 0.124, cos: +0.413, up: 0.6142, lead: 0.4592, wl: 0.0066, pair: 0.01421
+CVC-300 :  0.8929583333333333
+CVC-ClinicDB :  0.9249887096774192
+Kvasir :  0.9195299999999997
+CVC-ColonDB :  0.8123278947368426
+ETIS-LaribPolypDB :  0.7686346938775506
+mean:  0.8636879263250291
+############################## best 0.8636879263250291 epoch 8
+2026-12-16 06:35:32.029214 Epoch [009/100], Step [0020/0081], loss: 0.4598, cons_kl: 0.00628, |g_cons|/|g_sup|: 0.133, cos: +0.401, up: 0.6079, lead: 0.4593, wl: 0.0054, pair: 0.01077
+2026-12-16 06:36:04.339474 Epoch [009/100], Step [0040/0081], loss: 0.4507, cons_kl: 0.00753, |g_cons|/|g_sup|: 0.133, cos: +0.401, up: 0.6105, lead: 0.4581, wl: 0.0054, pair: 0.01234
+2026-12-16 06:36:42.574778 Epoch [009/100], Step [0060/0081], loss: 0.4344, cons_kl: 0.00775, |g_cons|/|g_sup|: 0.108, cos: +0.783, up: 0.5947, lead: 0.4483, wl: 0.0056, pair: 0.01280
+2026-12-16 06:37:18.215350 Epoch [009/100], Step [0080/0081], loss: 0.4223, cons_kl: 0.00534, |g_cons|/|g_sup|: 0.108, cos: +0.783, up: 0.5884, lead: 0.4531, wl: 0.0054, pair: 0.01069
+2026-12-16 06:37:19.608754 Epoch [009/100], Step [0081/0081], loss: 0.4219, cons_kl: 0.00521, |g_cons|/|g_sup|: 0.108, cos: +0.783, up: 0.5906, lead: 0.4586, wl: 0.0053, pair: 0.01026
+CVC-300 :  0.8809716666666664
+CVC-ClinicDB :  0.9118564516129035
+Kvasir :  0.9115190000000001
+CVC-ColonDB :  0.8193410526315781
+ETIS-LaribPolypDB :  0.7896270408163261
+mean:  0.8626630423454948
+2026-12-16 06:38:46.083504 Epoch [010/100], Step [0020/0081], loss: 0.3931, cons_kl: 0.00581, |g_cons|/|g_sup|: 0.108, cos: +0.783, up: 0.5937, lead: 0.4576, wl: 0.0049, pair: 0.00962
+2026-12-16 06:39:18.262952 Epoch [010/100], Step [0040/0081], loss: 0.3914, cons_kl: 0.00824, |g_cons|/|g_sup|: 0.052, cos: +0.752, up: 0.5679, lead: 0.4398, wl: 0.0053, pair: 0.01425
+2026-12-16 06:39:54.153094 Epoch [010/100], Step [0060/0081], loss: 0.3966, cons_kl: 0.00705, |g_cons|/|g_sup|: 0.052, cos: +0.752, up: 0.6232, lead: 0.4815, wl: 0.0054, pair: 0.01089
+2026-12-16 06:40:37.538647 Epoch [010/100], Step [0080/0081], loss: 0.3915, cons_kl: 0.00595, |g_cons|/|g_sup|: 0.060, cos: +0.654, up: 0.5935, lead: 0.4553, wl: 0.0056, pair: 0.01067
+2026-12-16 06:40:38.776709 Epoch [010/100], Step [0081/0081], loss: 0.3906, cons_kl: 0.00577, |g_cons|/|g_sup|: 0.060, cos: +0.654, up: 0.5848, lead: 0.4462, wl: 0.0064, pair: 0.01145
+CVC-300 :  0.84813
+CVC-ClinicDB :  0.8865064516129033
+Kvasir :  0.9108059999999996
+CVC-ColonDB :  0.7739476315789476
+ETIS-LaribPolypDB :  0.780844897959184
+mean:  0.8400469962302068
+2026-12-16 06:42:10.001737 Epoch [011/100], Step [0020/0081], loss: 0.3986, cons_kl: 0.01030, |g_cons|/|g_sup|: 0.060, cos: +0.654, up: 0.6069, lead: 0.4679, wl: 0.0064, pair: 0.01534
+2026-12-16 06:42:42.637229 Epoch [011/100], Step [0040/0081], loss: 0.4011, cons_kl: 0.00957, |g_cons|/|g_sup|: 0.151, cos: +0.509, up: 0.5870, lead: 0.4513, wl: 0.0069, pair: 0.01603
+2026-12-16 06:43:19.570467 Epoch [011/100], Step [0060/0081], loss: 0.3889, cons_kl: 0.00741, |g_cons|/|g_sup|: 0.151, cos: +0.509, up: 0.5886, lead: 0.4573, wl: 0.0058, pair: 0.01292
+2026-12-16 06:43:55.505610 Epoch [011/100], Step [0080/0081], loss: 0.3699, cons_kl: 0.00664, |g_cons|/|g_sup|: 0.151, cos: +0.509, up: 0.5820, lead: 0.4467, wl: 0.0052, pair: 0.01217
+2026-12-16 06:43:56.669274 Epoch [011/100], Step [0081/0081], loss: 0.3666, cons_kl: 0.00691, |g_cons|/|g_sup|: 0.151, cos: +0.509, up: 0.5679, lead: 0.4355, wl: 0.0053, pair: 0.01277
+CVC-300 :  0.8470533333333333
+CVC-ClinicDB :  0.9040838709677417
+Kvasir :  0.9087480000000001
+CVC-ColonDB :  0.777485526315789
+ETIS-LaribPolypDB :  0.7448193877551017
+mean:  0.8364380236743931
+2026-12-16 06:45:26.248220 Epoch [012/100], Step [0020/0081], loss: 0.3526, cons_kl: 0.00738, |g_cons|/|g_sup|: 0.318, cos: +0.716, up: 0.5911, lead: 0.4485, wl: 0.0050, pair: 0.01260
+2026-12-16 06:45:58.385821 Epoch [012/100], Step [0040/0081], loss: 0.3474, cons_kl: 0.00527, |g_cons|/|g_sup|: 0.318, cos: +0.716, up: 0.6224, lead: 0.4765, wl: 0.0047, pair: 0.01000
+2026-12-16 06:46:33.829444 Epoch [012/100], Step [0060/0081], loss: 0.3330, cons_kl: 0.00562, |g_cons|/|g_sup|: 0.139, cos: +0.649, up: 0.5686, lead: 0.4358, wl: 0.0047, pair: 0.00985
+2026-12-16 06:47:16.660060 Epoch [012/100], Step [0080/0081], loss: 0.3226, cons_kl: 0.00508, |g_cons|/|g_sup|: 0.139, cos: +0.649, up: 0.5828, lead: 0.4442, wl: 0.0046, pair: 0.00887
+2026-12-16 06:47:17.923406 Epoch [012/100], Step [0081/0081], loss: 0.3214, cons_kl: 0.00512, |g_cons|/|g_sup|: 0.139, cos: +0.649, up: 0.5703, lead: 0.4340, wl: 0.0046, pair: 0.00904
+CVC-300 :  0.8520316666666665
+CVC-ClinicDB :  0.9143612903225807
+Kvasir :  0.9111129999999997
+CVC-ColonDB :  0.793891052631579
+ETIS-LaribPolypDB :  0.7854005102040815
+mean:  0.8513595039649815
+2026-12-16 06:48:43.814763 Epoch [013/100], Step [0020/0081], loss: 0.3034, cons_kl: 0.00501, |g_cons|/|g_sup|: 0.139, cos: +0.649, up: 0.5818, lead: 0.4483, wl: 0.0044, pair: 0.00892
+2026-12-16 06:49:16.483046 Epoch [013/100], Step [0040/0081], loss: 0.3045, cons_kl: 0.00514, |g_cons|/|g_sup|: 0.106, cos: +0.253, up: 0.5955, lead: 0.4568, wl: 0.0041, pair: 0.00793
+2026-12-16 06:49:51.577296 Epoch [013/100], Step [0060/0081], loss: 0.3045, cons_kl: 0.00456, |g_cons|/|g_sup|: 0.106, cos: +0.253, up: 0.5810, lead: 0.4429, wl: 0.0043, pair: 0.00840
+2026-12-16 06:50:33.985814 Epoch [013/100], Step [0080/0081], loss: 0.3062, cons_kl: 0.00477, |g_cons|/|g_sup|: 0.085, cos: +0.043, up: 0.5732, lead: 0.4393, wl: 0.0041, pair: 0.00834
+2026-12-16 06:50:35.257856 Epoch [013/100], Step [0081/0081], loss: 0.3054, cons_kl: 0.00484, |g_cons|/|g_sup|: 0.085, cos: +0.043, up: 0.5787, lead: 0.4459, wl: 0.0041, pair: 0.00846
+CVC-300 :  0.8741533333333334
+CVC-ClinicDB :  0.9207758064516129
+Kvasir :  0.916879
+CVC-ColonDB :  0.8012242105263162
+ETIS-LaribPolypDB :  0.7884954081632657
+mean:  0.8603055516949057
+2026-12-16 06:51:56.150723 Epoch [014/100], Step [0020/0081], loss: 0.2757, cons_kl: 0.00442, |g_cons|/|g_sup|: 0.085, cos: +0.043, up: 0.5654, lead: 0.4334, wl: 0.0039, pair: 0.00766
+2026-12-16 06:52:29.039829 Epoch [014/100], Step [0040/0081], loss: 0.2823, cons_kl: 0.00469, |g_cons|/|g_sup|: 0.085, cos: +0.043, up: 0.5913, lead: 0.4582, wl: 0.0037, pair: 0.00736
+2026-12-16 06:53:08.272467 Epoch [014/100], Step [0060/0081], loss: 0.2899, cons_kl: 0.00452, |g_cons|/|g_sup|: 0.063, cos: +0.308, up: 0.5696, lead: 0.4444, wl: 0.0041, pair: 0.00833
+2026-12-16 06:53:46.424263 Epoch [014/100], Step [0080/0081], loss: 0.2890, cons_kl: 0.00435, |g_cons|/|g_sup|: 0.063, cos: +0.308, up: 0.5913, lead: 0.4554, wl: 0.0041, pair: 0.00770
+2026-12-16 06:53:47.813015 Epoch [014/100], Step [0081/0081], loss: 0.2878, cons_kl: 0.00426, |g_cons|/|g_sup|: 0.063, cos: +0.308, up: 0.5891, lead: 0.4561, wl: 0.0041, pair: 0.00750
+CVC-300 :  0.8724833333333334
+CVC-ClinicDB :  0.9137774193548387
+Kvasir :  0.9167989999999996
+CVC-ColonDB :  0.8003931578947361
+ETIS-LaribPolypDB :  0.7991091836734691
+mean:  0.8605124188512754
+2026-12-16 06:55:27.461013 Epoch [015/100], Step [0020/0081], loss: 0.2770, cons_kl: 0.00417, |g_cons|/|g_sup|: 0.070, cos: +0.696, up: 0.5869, lead: 0.4477, wl: 0.0038, pair: 0.00732
+2026-12-16 06:56:02.759545 Epoch [015/100], Step [0040/0081], loss: 0.2751, cons_kl: 0.00552, |g_cons|/|g_sup|: 0.070, cos: +0.696, up: 0.5779, lead: 0.4442, wl: 0.0040, pair: 0.00931
+2026-12-16 06:56:37.974890 Epoch [015/100], Step [0060/0081], loss: 0.2745, cons_kl: 0.00467, |g_cons|/|g_sup|: 0.070, cos: +0.696, up: 0.5944, lead: 0.4623, wl: 0.0039, pair: 0.00798
+2026-12-16 06:57:17.156380 Epoch [015/100], Step [0080/0081], loss: 0.2758, cons_kl: 0.00536, |g_cons|/|g_sup|: 0.452, cos: +0.843, up: 0.5974, lead: 0.4577, wl: 0.0040, pair: 0.00927
+2026-12-16 06:57:18.542261 Epoch [015/100], Step [0081/0081], loss: 0.2729, cons_kl: 0.00506, |g_cons|/|g_sup|: 0.452, cos: +0.843, up: 0.5902, lead: 0.4521, wl: 0.0039, pair: 0.00894
+CVC-300 :  0.8751549999999999
+CVC-ClinicDB :  0.9292000000000002
+Kvasir :  0.916368
+CVC-ColonDB :  0.7998634210526319
+ETIS-LaribPolypDB :  0.792429591836735
+mean:  0.8626032025778734
+2026-12-16 06:58:45.343955 Epoch [016/100], Step [0020/0081], loss: 0.2609, cons_kl: 0.00509, |g_cons|/|g_sup|: 0.452, cos: +0.843, up: 0.5767, lead: 0.4460, wl: 0.0037, pair: 0.00809
+2026-12-16 06:59:21.546023 Epoch [016/100], Step [0040/0081], loss: 0.2585, cons_kl: 0.00524, |g_cons|/|g_sup|: 0.168, cos: +0.749, up: 0.5749, lead: 0.4443, wl: 0.0037, pair: 0.00822
+2026-12-16 06:59:56.282767 Epoch [016/100], Step [0060/0081], loss: 0.2569, cons_kl: 0.00413, |g_cons|/|g_sup|: 0.168, cos: +0.749, up: 0.5834, lead: 0.4406, wl: 0.0035, pair: 0.00744
+2026-12-16 07:00:35.201471 Epoch [016/100], Step [0080/0081], loss: 0.2556, cons_kl: 0.00471, |g_cons|/|g_sup|: 0.168, cos: +0.749, up: 0.5774, lead: 0.4419, wl: 0.0038, pair: 0.00820
+2026-12-16 07:00:36.502168 Epoch [016/100], Step [0081/0081], loss: 0.2563, cons_kl: 0.00477, |g_cons|/|g_sup|: 0.168, cos: +0.749, up: 0.5703, lead: 0.4350, wl: 0.0038, pair: 0.00839
+CVC-300 :  0.8682616666666668
+CVC-ClinicDB :  0.9199790322580645
+Kvasir :  0.9249839999999998
+CVC-ColonDB :  0.792913421052632
+ETIS-LaribPolypDB :  0.7874219387755104
+mean:  0.8587120117505748
+2026-12-16 07:02:01.501310 Epoch [017/100], Step [0020/0081], loss: 0.2595, cons_kl: 0.00680, |g_cons|/|g_sup|: 0.085, cos: +0.630, up: 0.5687, lead: 0.4313, wl: 0.0039, pair: 0.01026
+2026-12-16 07:02:37.779048 Epoch [017/100], Step [0040/0081], loss: 0.2618, cons_kl: 0.00624, |g_cons|/|g_sup|: 0.085, cos: +0.630, up: 0.5721, lead: 0.4362, wl: 0.0039, pair: 0.00949
+2026-12-16 07:03:15.688292 Epoch [017/100], Step [0060/0081], loss: 0.2616, cons_kl: 0.01125, |g_cons|/|g_sup|: 0.080, cos: +0.749, up: 0.5768, lead: 0.4335, wl: 0.0044, pair: 0.01554
+2026-12-16 07:03:53.015055 Epoch [017/100], Step [0080/0081], loss: 0.2939, cons_kl: 0.01356, |g_cons|/|g_sup|: 0.080, cos: +0.749, up: 0.6024, lead: 0.4572, wl: 0.0068, pair: 0.02123
+2026-12-16 07:03:54.249268 Epoch [017/100], Step [0081/0081], loss: 0.2958, cons_kl: 0.01413, |g_cons|/|g_sup|: 0.080, cos: +0.749, up: 0.5921, lead: 0.4481, wl: 0.0068, pair: 0.02141
+CVC-300 :  0.863518333333333
+CVC-ClinicDB :  0.9168129032258062
+Kvasir :  0.908536
+CVC-ColonDB :  0.7893797368421047
+ETIS-LaribPolypDB :  0.754088775510204
+mean:  0.8464671497822897
+2026-12-16 07:05:25.909703 Epoch [018/100], Step [0020/0081], loss: 0.2938, cons_kl: 0.01028, |g_cons|/|g_sup|: 0.080, cos: +0.749, up: 0.5778, lead: 0.4378, wl: 0.0058, pair: 0.01571
+2026-12-16 07:05:57.794022 Epoch [018/100], Step [0040/0081], loss: 0.3019, cons_kl: 0.01101, |g_cons|/|g_sup|: 0.197, cos: +0.312, up: 0.5751, lead: 0.4368, wl: 0.0057, pair: 0.01586
+2026-12-16 07:06:34.248969 Epoch [018/100], Step [0060/0081], loss: 0.3183, cons_kl: 0.01569, |g_cons|/|g_sup|: 0.197, cos: +0.312, up: 0.5871, lead: 0.4418, wl: 0.0065, pair: 0.01979
+2026-12-16 07:07:10.710052 Epoch [018/100], Step [0080/0081], loss: 0.3141, cons_kl: 0.01050, |g_cons|/|g_sup|: 0.069, cos: +0.574, up: 0.6014, lead: 0.4491, wl: 0.0056, pair: 0.01581
+2026-12-16 07:07:11.889520 Epoch [018/100], Step [0081/0081], loss: 0.3147, cons_kl: 0.01093, |g_cons|/|g_sup|: 0.069, cos: +0.574, up: 0.6004, lead: 0.4501, wl: 0.0057, pair: 0.01598
+CVC-300 :  0.8687966666666663
+CVC-ClinicDB :  0.9117612903225806
+Kvasir :  0.9048350000000001
+CVC-ColonDB :  0.7677060526315793
+ETIS-LaribPolypDB :  0.7769224489795923
+mean:  0.8460042917200837
+2026-12-16 07:08:47.330334 Epoch [019/100], Step [0020/0081], loss: 0.2814, cons_kl: 0.00837, |g_cons|/|g_sup|: 0.069, cos: +0.574, up: 0.5933, lead: 0.4518, wl: 0.0053, pair: 0.01142
+2026-12-16 07:09:20.979292 Epoch [019/100], Step [0040/0081], loss: 0.2756, cons_kl: 0.00762, |g_cons|/|g_sup|: 0.069, cos: +0.574, up: 0.5854, lead: 0.4512, wl: 0.0045, pair: 0.01122
+2026-12-16 07:09:56.586180 Epoch [019/100], Step [0060/0081], loss: 0.2923, cons_kl: 0.01633, |g_cons|/|g_sup|: 0.072, cos: +0.442, up: 0.5936, lead: 0.4488, wl: 0.0054, pair: 0.02193
+2026-12-16 07:10:34.332612 Epoch [019/100], Step [0080/0081], loss: 0.2896, cons_kl: 0.00716, |g_cons|/|g_sup|: 0.072, cos: +0.442, up: 0.5817, lead: 0.4384, wl: 0.0049, pair: 0.01259
+2026-12-16 07:10:35.545009 Epoch [019/100], Step [0081/0081], loss: 0.2888, cons_kl: 0.00717, |g_cons|/|g_sup|: 0.072, cos: +0.442, up: 0.5925, lead: 0.4507, wl: 0.0048, pair: 0.01194
+CVC-300 :  0.8489633333333333
+CVC-ClinicDB :  0.8957709677419357
+Kvasir :  0.902344
+CVC-ColonDB :  0.7734060526315792
+ETIS-LaribPolypDB :  0.7093540816326533
+mean:  0.8259676870679004
+2026-12-16 07:11:59.724653 Epoch [020/100], Step [0020/0081], loss: 0.2616, cons_kl: 0.00506, |g_cons|/|g_sup|: 0.145, cos: +0.674, up: 0.5871, lead: 0.4412, wl: 0.0042, pair: 0.00892
+2026-12-16 07:12:32.326409 Epoch [020/100], Step [0040/0081], loss: 0.2552, cons_kl: 0.00573, |g_cons|/|g_sup|: 0.145, cos: +0.674, up: 0.6179, lead: 0.4752, wl: 0.0040, pair: 0.00862
+2026-12-16 07:13:12.988336 Epoch [020/100], Step [0060/0081], loss: 0.2494, cons_kl: 0.00571, |g_cons|/|g_sup|: 0.145, cos: +0.674, up: 0.6069, lead: 0.4701, wl: 0.0038, pair: 0.00859
+2026-12-16 07:13:52.496307 Epoch [020/100], Step [0080/0081], loss: 0.2441, cons_kl: 0.00621, |g_cons|/|g_sup|: 0.205, cos: +0.223, up: 0.5716, lead: 0.4434, wl: 0.0038, pair: 0.00862
+2026-12-16 07:13:53.762784 Epoch [020/100], Step [0081/0081], loss: 0.2431, cons_kl: 0.00613, |g_cons|/|g_sup|: 0.205, cos: +0.223, up: 0.5661, lead: 0.4393, wl: 0.0037, pair: 0.00825
+CVC-300 :  0.8618066666666666
+CVC-ClinicDB :  0.9297854838709678
+Kvasir :  0.9281279999999998
+CVC-ColonDB :  0.8070210526315784
+ETIS-LaribPolypDB :  0.7804760204081632
+mean:  0.8614434447154752
+2026-12-16 07:15:15.568965 Epoch [021/100], Step [0020/0081], loss: 0.2273, cons_kl: 0.00476, |g_cons|/|g_sup|: 0.205, cos: +0.223, up: 0.5904, lead: 0.4547, wl: 0.0035, pair: 0.00773
+2026-12-16 07:15:48.651791 Epoch [021/100], Step [0040/0081], loss: 0.2252, cons_kl: 0.00489, |g_cons|/|g_sup|: 0.069, cos: +0.541, up: 0.5822, lead: 0.4459, wl: 0.0032, pair: 0.00692
+2026-12-16 07:16:24.624481 Epoch [021/100], Step [0060/0081], loss: 0.2257, cons_kl: 0.00453, |g_cons|/|g_sup|: 0.069, cos: +0.541, up: 0.5697, lead: 0.4330, wl: 0.0033, pair: 0.00739
+2026-12-16 07:17:02.372797 Epoch [021/100], Step [0080/0081], loss: 0.2283, cons_kl: 0.00431, |g_cons|/|g_sup|: 0.174, cos: +0.542, up: 0.5769, lead: 0.4439, wl: 0.0035, pair: 0.00738
+2026-12-16 07:17:03.545516 Epoch [021/100], Step [0081/0081], loss: 0.2286, cons_kl: 0.00437, |g_cons|/|g_sup|: 0.174, cos: +0.542, up: 0.5866, lead: 0.4521, wl: 0.0035, pair: 0.00730
+CVC-300 :  0.8755900000000002
+CVC-ClinicDB :  0.9341048387096775
+Kvasir :  0.9271050000000004
+CVC-ColonDB :  0.8117397368421057
+ETIS-LaribPolypDB :  0.7998551020408167
+mean:  0.8696789355185202
+############################## best 0.8696789355185202 epoch 21
+2026-12-16 07:18:29.510489 Epoch [022/100], Step [0020/0081], loss: 0.2159, cons_kl: 0.00404, |g_cons|/|g_sup|: 0.174, cos: +0.542, up: 0.5828, lead: 0.4454, wl: 0.0033, pair: 0.00695
+2026-12-16 07:19:04.341592 Epoch [022/100], Step [0040/0081], loss: 0.2164, cons_kl: 0.00457, |g_cons|/|g_sup|: 0.174, cos: +0.542, up: 0.5680, lead: 0.4274, wl: 0.0034, pair: 0.00729
+2026-12-16 07:19:39.961466 Epoch [022/100], Step [0060/0081], loss: 0.2247, cons_kl: 0.00788, |g_cons|/|g_sup|: 0.125, cos: +0.657, up: 0.5840, lead: 0.4388, wl: 0.0042, pair: 0.01135
+2026-12-16 07:20:16.434115 Epoch [022/100], Step [0080/0081], loss: 0.2392, cons_kl: 0.00591, |g_cons|/|g_sup|: 0.125, cos: +0.657, up: 0.6137, lead: 0.4634, wl: 0.0039, pair: 0.00858
+2026-12-16 07:20:17.727696 Epoch [022/100], Step [0081/0081], loss: 0.2409, cons_kl: 0.00573, |g_cons|/|g_sup|: 0.125, cos: +0.657, up: 0.6101, lead: 0.4574, wl: 0.0039, pair: 0.00839
+CVC-300 :  0.8786716666666666
+CVC-ClinicDB :  0.9346032258064515
+Kvasir :  0.9178550000000003
+CVC-ColonDB :  0.7914623684210526
+ETIS-LaribPolypDB :  0.8133091836734696
+mean:  0.8671802889135283
+2026-12-16 07:21:39.830504 Epoch [023/100], Step [0020/0081], loss: 0.2233, cons_kl: 0.00466, |g_cons|/|g_sup|: 0.273, cos: +0.405, up: 0.5970, lead: 0.4553, wl: 0.0036, pair: 0.00778
+2026-12-16 07:22:17.614379 Epoch [023/100], Step [0040/0081], loss: 0.2215, cons_kl: 0.00434, |g_cons|/|g_sup|: 0.273, cos: +0.405, up: 0.5927, lead: 0.4568, wl: 0.0036, pair: 0.00757
+2026-12-16 07:22:55.777544 Epoch [023/100], Step [0060/0081], loss: 0.2171, cons_kl: 0.00416, |g_cons|/|g_sup|: 0.273, cos: +0.405, up: 0.5751, lead: 0.4331, wl: 0.0034, pair: 0.00680
+2026-12-16 07:23:34.064241 Epoch [023/100], Step [0080/0081], loss: 0.2149, cons_kl: 0.00464, |g_cons|/|g_sup|: 0.111, cos: +0.517, up: 0.5764, lead: 0.4312, wl: 0.0033, pair: 0.00746
+2026-12-16 07:23:35.359465 Epoch [023/100], Step [0081/0081], loss: 0.2163, cons_kl: 0.00490, |g_cons|/|g_sup|: 0.111, cos: +0.517, up: 0.5887, lead: 0.4447, wl: 0.0034, pair: 0.00834
+CVC-300 :  0.8695300000000005
+CVC-ClinicDB :  0.9303435483870967
+Kvasir :  0.9058000000000003
+CVC-ColonDB :  0.7781010526315796
+ETIS-LaribPolypDB :  0.8218612244897965
+mean:  0.8611271651016947
+2026-12-16 07:24:57.330994 Epoch [024/100], Step [0020/0081], loss: 0.2292, cons_kl: 0.00451, |g_cons|/|g_sup|: 0.111, cos: +0.517, up: 0.5727, lead: 0.4265, wl: 0.0035, pair: 0.00765
+2026-12-16 07:25:33.091599 Epoch [024/100], Step [0040/0081], loss: 0.2189, cons_kl: 0.00447, |g_cons|/|g_sup|: 0.091, cos: +0.623, up: 0.5707, lead: 0.4346, wl: 0.0033, pair: 0.00705
+2026-12-16 07:26:12.805240 Epoch [024/100], Step [0060/0081], loss: 0.2107, cons_kl: 0.00414, |g_cons|/|g_sup|: 0.091, cos: +0.623, up: 0.5690, lead: 0.4372, wl: 0.0032, pair: 0.00667
+2026-12-16 07:26:50.608334 Epoch [024/100], Step [0080/0081], loss: 0.2101, cons_kl: 0.00459, |g_cons|/|g_sup|: 0.091, cos: +0.623, up: 0.5824, lead: 0.4401, wl: 0.0034, pair: 0.00737
+2026-12-16 07:26:51.879585 Epoch [024/100], Step [0081/0081], loss: 0.2103, cons_kl: 0.00485, |g_cons|/|g_sup|: 0.091, cos: +0.623, up: 0.5786, lead: 0.4391, wl: 0.0034, pair: 0.00753
+CVC-300 :  0.8666833333333331
+CVC-ClinicDB :  0.9341903225806449
+Kvasir :  0.9253989999999997
+CVC-ColonDB :  0.8007707894736837
+ETIS-LaribPolypDB :  0.7967637755102038
+mean:  0.864761444179573
+2026-12-16 07:28:17.345110 Epoch [025/100], Step [0020/0081], loss: 0.2181, cons_kl: 0.00639, |g_cons|/|g_sup|: 0.120, cos: +0.786, up: 0.5869, lead: 0.4477, wl: 0.0036, pair: 0.00961
+2026-12-16 07:28:48.040249 Epoch [025/100], Step [0040/0081], loss: 0.2179, cons_kl: 0.00467, |g_cons|/|g_sup|: 0.120, cos: +0.786, up: 0.5860, lead: 0.4442, wl: 0.0033, pair: 0.00748
+2026-12-16 07:29:27.101984 Epoch [025/100], Step [0060/0081], loss: 0.2120, cons_kl: 0.00474, |g_cons|/|g_sup|: 0.143, cos: +0.468, up: 0.5659, lead: 0.4344, wl: 0.0035, pair: 0.00820
+2026-12-16 07:30:04.198605 Epoch [025/100], Step [0080/0081], loss: 0.2085, cons_kl: 0.00495, |g_cons|/|g_sup|: 0.143, cos: +0.468, up: 0.5658, lead: 0.4225, wl: 0.0034, pair: 0.00779
+2026-12-16 07:30:05.480970 Epoch [025/100], Step [0081/0081], loss: 0.2086, cons_kl: 0.00487, |g_cons|/|g_sup|: 0.143, cos: +0.468, up: 0.5655, lead: 0.4261, wl: 0.0034, pair: 0.00766
+CVC-300 :  0.8474683333333335
+CVC-ClinicDB :  0.9259451612903224
+Kvasir :  0.9161600000000001
+CVC-ColonDB :  0.7927328947368433
+ETIS-LaribPolypDB :  0.8070709183673466
+mean:  0.8578754615455692
+2026-12-16 07:31:37.537883 Epoch [026/100], Step [0020/0081], loss: 0.1986, cons_kl: 0.00375, |g_cons|/|g_sup|: 0.143, cos: +0.468, up: 0.5764, lead: 0.4354, wl: 0.0030, pair: 0.00648
+2026-12-16 07:32:09.477662 Epoch [026/100], Step [0040/0081], loss: 0.1985, cons_kl: 0.00410, |g_cons|/|g_sup|: 0.068, cos: +0.563, up: 0.5629, lead: 0.4229, wl: 0.0031, pair: 0.00653
+2026-12-16 07:32:48.798925 Epoch [026/100], Step [0060/0081], loss: 0.1984, cons_kl: 0.00356, |g_cons|/|g_sup|: 0.068, cos: +0.563, up: 0.5615, lead: 0.4240, wl: 0.0029, pair: 0.00600
+2026-12-16 07:33:25.513218 Epoch [026/100], Step [0080/0081], loss: 0.1992, cons_kl: 0.00439, |g_cons|/|g_sup|: 0.114, cos: +0.483, up: 0.5796, lead: 0.4422, wl: 0.0032, pair: 0.00730
+2026-12-16 07:33:26.671323 Epoch [026/100], Step [0081/0081], loss: 0.1982, cons_kl: 0.00463, |g_cons|/|g_sup|: 0.114, cos: +0.483, up: 0.5702, lead: 0.4334, wl: 0.0038, pair: 0.00722
+CVC-300 :  0.8681300000000002
+CVC-ClinicDB :  0.9279806451612903
+Kvasir :  0.8872569999999999
+CVC-ColonDB :  0.7845134210526308
+ETIS-LaribPolypDB :  0.8137663265306118
+mean:  0.8563294785489065
+2026-12-16 07:34:56.041684 Epoch [027/100], Step [0020/0081], loss: 0.2507, cons_kl: 0.01116, |g_cons|/|g_sup|: 0.114, cos: +0.483, up: 0.5742, lead: 0.4270, wl: 0.0045, pair: 0.01527
+2026-12-16 07:35:28.068873 Epoch [027/100], Step [0040/0081], loss: 0.2415, cons_kl: 0.00670, |g_cons|/|g_sup|: 0.114, cos: +0.483, up: 0.5837, lead: 0.4397, wl: 0.0039, pair: 0.01055
+2026-12-16 07:36:06.328626 Epoch [027/100], Step [0060/0081], loss: 0.2352, cons_kl: 0.01592, |g_cons|/|g_sup|: 0.130, cos: +0.518, up: 0.5901, lead: 0.4409, wl: 0.0042, pair: 0.01963
+2026-12-16 07:36:45.305699 Epoch [027/100], Step [0080/0081], loss: 0.2444, cons_kl: 0.00839, |g_cons|/|g_sup|: 0.130, cos: +0.518, up: 0.5752, lead: 0.4277, wl: 0.0044, pair: 0.01390
+2026-12-16 07:36:46.636130 Epoch [027/100], Step [0081/0081], loss: 0.2455, cons_kl: 0.00812, |g_cons|/|g_sup|: 0.130, cos: +0.518, up: 0.5863, lead: 0.4392, wl: 0.0043, pair: 0.01311
+CVC-300 :  0.8648583333333334
+CVC-ClinicDB :  0.9289274193548386
+Kvasir :  0.9279869999999995
+CVC-ColonDB :  0.7782255263157893
+ETIS-LaribPolypDB :  0.7637734693877547
+mean:  0.8527543496783432
+2026-12-16 07:38:16.212582 Epoch [028/100], Step [0020/0081], loss: 0.2137, cons_kl: 0.00534, |g_cons|/|g_sup|: 0.103, cos: +0.643, up: 0.5767, lead: 0.4306, wl: 0.0039, pair: 0.00928
+2026-12-16 07:38:48.632727 Epoch [028/100], Step [0040/0081], loss: 0.2099, cons_kl: 0.00529, |g_cons|/|g_sup|: 0.103, cos: +0.643, up: 0.5753, lead: 0.4343, wl: 0.0036, pair: 0.00870
+2026-12-16 07:39:27.537391 Epoch [028/100], Step [0060/0081], loss: 0.2087, cons_kl: 0.00479, |g_cons|/|g_sup|: 0.103, cos: +0.643, up: 0.5666, lead: 0.4251, wl: 0.0034, pair: 0.00780
+2026-12-16 07:40:04.156057 Epoch [028/100], Step [0080/0081], loss: 0.2091, cons_kl: 0.00446, |g_cons|/|g_sup|: 0.054, cos: +0.089, up: 0.5786, lead: 0.4405, wl: 0.0032, pair: 0.00688
+2026-12-16 07:40:05.575377 Epoch [028/100], Step [0081/0081], loss: 0.2081, cons_kl: 0.00431, |g_cons|/|g_sup|: 0.054, cos: +0.089, up: 0.5782, lead: 0.4389, wl: 0.0032, pair: 0.00703
+CVC-300 :  0.8864416666666667
+CVC-ClinicDB :  0.933458064516129
+Kvasir :  0.921408
+CVC-ColonDB :  0.7922200000000008
+ETIS-LaribPolypDB :  0.7886658163265304
+mean:  0.8644387095018654
+2026-12-16 07:41:30.974190 Epoch [029/100], Step [0020/0081], loss: 0.1911, cons_kl: 0.00415, |g_cons|/|g_sup|: 0.054, cos: +0.089, up: 0.5713, lead: 0.4243, wl: 0.0032, pair: 0.00698
+2026-12-16 07:42:03.042093 Epoch [029/100], Step [0040/0081], loss: 0.1899, cons_kl: 0.00413, |g_cons|/|g_sup|: 0.103, cos: +0.488, up: 0.5740, lead: 0.4336, wl: 0.0030, pair: 0.00660
+2026-12-16 07:42:41.674064 Epoch [029/100], Step [0060/0081], loss: 0.1948, cons_kl: 0.00559, |g_cons|/|g_sup|: 0.103, cos: +0.488, up: 0.5655, lead: 0.4268, wl: 0.0034, pair: 0.00809
+2026-12-16 07:43:22.630799 Epoch [029/100], Step [0080/0081], loss: 0.2014, cons_kl: 0.00782, |g_cons|/|g_sup|: 0.103, cos: +0.488, up: 0.5882, lead: 0.4468, wl: 0.0034, pair: 0.00916
+2026-12-16 07:43:23.758566 Epoch [029/100], Step [0081/0081], loss: 0.2012, cons_kl: 0.00707, |g_cons|/|g_sup|: 0.103, cos: +0.488, up: 0.6028, lead: 0.4532, wl: 0.0033, pair: 0.00863
+CVC-300 :  0.8600666666666668
+CVC-ClinicDB :  0.9186951612903229
+Kvasir :  0.9113770000000001
+CVC-ColonDB :  0.7876423684210531
+ETIS-LaribPolypDB :  0.7838367346938776
+mean:  0.8523235862143841
+2026-12-16 07:44:54.255923 Epoch [030/100], Step [0020/0081], loss: 0.1942, cons_kl: 0.00454, |g_cons|/|g_sup|: 0.095, cos: +0.327, up: 0.5882, lead: 0.4422, wl: 0.0032, pair: 0.00742
+2026-12-16 07:45:25.702414 Epoch [030/100], Step [0040/0081], loss: 0.1908, cons_kl: 0.00447, |g_cons|/|g_sup|: 0.095, cos: +0.327, up: 0.5895, lead: 0.4384, wl: 0.0030, pair: 0.00656
+2026-12-16 07:46:04.900059 Epoch [030/100], Step [0060/0081], loss: 0.1892, cons_kl: 0.00446, |g_cons|/|g_sup|: 0.077, cos: +0.614, up: 0.5908, lead: 0.4510, wl: 0.0030, pair: 0.00684
+2026-12-16 07:46:42.503192 Epoch [030/100], Step [0080/0081], loss: 0.1906, cons_kl: 0.00384, |g_cons|/|g_sup|: 0.077, cos: +0.614, up: 0.5694, lead: 0.4301, wl: 0.0029, pair: 0.00598
+2026-12-16 07:46:43.647216 Epoch [030/100], Step [0081/0081], loss: 0.1904, cons_kl: 0.00383, |g_cons|/|g_sup|: 0.077, cos: +0.614, up: 0.5706, lead: 0.4319, wl: 0.0029, pair: 0.00608
+CVC-300 :  0.8841783333333333
+CVC-ClinicDB :  0.926109677419355
+Kvasir :  0.9116109999999996
+CVC-ColonDB :  0.798131052631579
+ETIS-LaribPolypDB :  0.7963918367346939
+mean:  0.8632843800237922
+2026-12-16 07:48:02.442877 Epoch [031/100], Step [0020/0081], loss: 0.1831, cons_kl: 0.00383, |g_cons|/|g_sup|: 0.071, cos: +0.571, up: 0.5601, lead: 0.4258, wl: 0.0027, pair: 0.00578
+2026-12-16 07:48:34.493463 Epoch [031/100], Step [0040/0081], loss: 0.1846, cons_kl: 0.00741, |g_cons|/|g_sup|: 0.071, cos: +0.571, up: 0.5711, lead: 0.4339, wl: 0.0032, pair: 0.00986
+2026-12-16 07:49:15.574657 Epoch [031/100], Step [0060/0081], loss: 0.1997, cons_kl: 0.01565, |g_cons|/|g_sup|: 0.071, cos: +0.571, up: 0.5873, lead: 0.4385, wl: 0.0038, pair: 0.02075
+2026-12-16 07:49:53.710179 Epoch [031/100], Step [0080/0081], loss: 0.2470, cons_kl: 0.01604, |g_cons|/|g_sup|: 0.287, cos: +0.736, up: 0.6016, lead: 0.4571, wl: 0.0057, pair: 0.01966
+2026-12-16 07:49:54.965436 Epoch [031/100], Step [0081/0081], loss: 0.2474, cons_kl: 0.01572, |g_cons|/|g_sup|: 0.287, cos: +0.736, up: 0.5983, lead: 0.4574, wl: 0.0056, pair: 0.01897
+CVC-300 :  0.880675
+CVC-ClinicDB :  0.9207209677419356
+Kvasir :  0.9183970000000001
+CVC-ColonDB :  0.775703684210526
+ETIS-LaribPolypDB :  0.803455612244898
+mean:  0.859790452839472
+2026-12-16 07:51:22.369177 Epoch [032/100], Step [0020/0081], loss: 0.2219, cons_kl: 0.00655, |g_cons|/|g_sup|: 0.287, cos: +0.736, up: 0.6129, lead: 0.4667, wl: 0.0044, pair: 0.01098
+2026-12-16 07:51:57.224496 Epoch [032/100], Step [0040/0081], loss: 0.2139, cons_kl: 0.00637, |g_cons|/|g_sup|: 0.102, cos: +0.303, up: 0.5867, lead: 0.4433, wl: 0.0039, pair: 0.00921
+2026-12-16 07:52:32.977158 Epoch [032/100], Step [0060/0081], loss: 0.2046, cons_kl: 0.00613, |g_cons|/|g_sup|: 0.102, cos: +0.303, up: 0.5757, lead: 0.4355, wl: 0.0037, pair: 0.00909
+2026-12-16 07:53:08.942948 Epoch [032/100], Step [0080/0081], loss: 0.1962, cons_kl: 0.00439, |g_cons|/|g_sup|: 0.102, cos: +0.303, up: 0.5995, lead: 0.4546, wl: 0.0031, pair: 0.00664
+2026-12-16 07:53:10.214780 Epoch [032/100], Step [0081/0081], loss: 0.1963, cons_kl: 0.00427, |g_cons|/|g_sup|: 0.102, cos: +0.303, up: 0.5933, lead: 0.4476, wl: 0.0031, pair: 0.00661
+CVC-300 :  0.8797949999999998
+CVC-ClinicDB :  0.9431177419354838
+Kvasir :  0.9300040000000004
+CVC-ColonDB :  0.8022815789473681
+ETIS-LaribPolypDB :  0.7952443877551021
+mean:  0.870088541727591
+############################## best 0.870088541727591 epoch 32
+2026-12-16 07:54:41.670619 Epoch [033/100], Step [0020/0081], loss: 0.1801, cons_kl: 0.00503, |g_cons|/|g_sup|: 0.091, cos: +0.695, up: 0.5812, lead: 0.4422, wl: 0.0032, pair: 0.00701
+2026-12-16 07:55:12.193274 Epoch [033/100], Step [0040/0081], loss: 0.1826, cons_kl: 0.00450, |g_cons|/|g_sup|: 0.091, cos: +0.695, up: 0.5888, lead: 0.4404, wl: 0.0029, pair: 0.00655
+2026-12-16 07:55:48.278756 Epoch [033/100], Step [0060/0081], loss: 0.1881, cons_kl: 0.00507, |g_cons|/|g_sup|: 0.104, cos: +0.587, up: 0.5922, lead: 0.4443, wl: 0.0036, pair: 0.00716
+2026-12-16 07:56:24.329437 Epoch [033/100], Step [0080/0081], loss: 0.1935, cons_kl: 0.00617, |g_cons|/|g_sup|: 0.104, cos: +0.587, up: 0.5633, lead: 0.4193, wl: 0.0033, pair: 0.00926
+2026-12-16 07:56:25.467451 Epoch [033/100], Step [0081/0081], loss: 0.1935, cons_kl: 0.00607, |g_cons|/|g_sup|: 0.104, cos: +0.587, up: 0.5632, lead: 0.4204, wl: 0.0033, pair: 0.00905
+CVC-300 :  0.8847616666666666
+CVC-ClinicDB :  0.9418225806451609
+Kvasir :  0.9071730000000001
+CVC-ColonDB :  0.799708684210526
+ETIS-LaribPolypDB :  0.7885846938775509
+mean:  0.8644101250799808
+2026-12-16 07:57:55.962356 Epoch [034/100], Step [0020/0081], loss: 0.1798, cons_kl: 0.00443, |g_cons|/|g_sup|: 0.104, cos: +0.587, up: 0.5793, lead: 0.4306, wl: 0.0032, pair: 0.00699
+2026-12-16 07:58:29.445797 Epoch [034/100], Step [0040/0081], loss: 0.1802, cons_kl: 0.00417, |g_cons|/|g_sup|: 0.167, cos: +0.658, up: 0.5757, lead: 0.4366, wl: 0.0030, pair: 0.00668
+2026-12-16 07:59:08.247296 Epoch [034/100], Step [0060/0081], loss: 0.1770, cons_kl: 0.00369, |g_cons|/|g_sup|: 0.167, cos: +0.658, up: 0.5845, lead: 0.4360, wl: 0.0027, pair: 0.00589
+2026-12-16 07:59:45.244304 Epoch [034/100], Step [0080/0081], loss: 0.1739, cons_kl: 0.00405, |g_cons|/|g_sup|: 0.220, cos: +0.655, up: 0.5727, lead: 0.4308, wl: 0.0029, pair: 0.00619
+2026-12-16 07:59:46.680409 Epoch [034/100], Step [0081/0081], loss: 0.1732, cons_kl: 0.00399, |g_cons|/|g_sup|: 0.220, cos: +0.655, up: 0.5741, lead: 0.4316, wl: 0.0028, pair: 0.00604
+CVC-300 :  0.8760216666666666
+CVC-ClinicDB :  0.9385677419354835
+Kvasir :  0.9202169999999996
+CVC-ColonDB :  0.802507894736842
+ETIS-LaribPolypDB :  0.7731877551020404
+mean:  0.8621004116882064
+2026-12-16 08:01:08.814850 Epoch [035/100], Step [0020/0081], loss: 0.1692, cons_kl: 0.00347, |g_cons|/|g_sup|: 0.220, cos: +0.655, up: 0.5845, lead: 0.4344, wl: 0.0027, pair: 0.00552
+2026-12-16 08:01:40.896411 Epoch [035/100], Step [0040/0081], loss: 0.1688, cons_kl: 0.00350, |g_cons|/|g_sup|: 0.220, cos: +0.655, up: 0.5784, lead: 0.4302, wl: 0.0026, pair: 0.00555
+2026-12-16 08:02:21.211906 Epoch [035/100], Step [0060/0081], loss: 0.1679, cons_kl: 0.00369, |g_cons|/|g_sup|: 0.142, cos: +0.638, up: 0.5924, lead: 0.4498, wl: 0.0026, pair: 0.00592
+2026-12-16 08:02:59.634375 Epoch [035/100], Step [0080/0081], loss: 0.1670, cons_kl: 0.00373, |g_cons|/|g_sup|: 0.142, cos: +0.638, up: 0.5855, lead: 0.4442, wl: 0.0027, pair: 0.00588
+2026-12-16 08:03:01.019870 Epoch [035/100], Step [0081/0081], loss: 0.1673, cons_kl: 0.00374, |g_cons|/|g_sup|: 0.142, cos: +0.638, up: 0.5864, lead: 0.4470, wl: 0.0027, pair: 0.00601
+CVC-300 :  0.8797716666666666
+CVC-ClinicDB :  0.9400322580645162
+Kvasir :  0.9170339999999999
+CVC-ColonDB :  0.8021492105263157
+ETIS-LaribPolypDB :  0.7807408163265307
+mean:  0.8639455903168057
+2026-12-16 08:04:24.454458 Epoch [036/100], Step [0020/0081], loss: 0.1640, cons_kl: 0.00365, |g_cons|/|g_sup|: 0.112, cos: +0.487, up: 0.5796, lead: 0.4408, wl: 0.0026, pair: 0.00572
+2026-12-16 08:04:57.572457 Epoch [036/100], Step [0040/0081], loss: 0.1637, cons_kl: 0.00360, |g_cons|/|g_sup|: 0.112, cos: +0.487, up: 0.5718, lead: 0.4264, wl: 0.0027, pair: 0.00577
+2026-12-16 08:05:35.411614 Epoch [036/100], Step [0060/0081], loss: 0.1645, cons_kl: 0.00378, |g_cons|/|g_sup|: 0.112, cos: +0.487, up: 0.5740, lead: 0.4317, wl: 0.0026, pair: 0.00562
+2026-12-16 08:06:13.720870 Epoch [036/100], Step [0080/0081], loss: 0.1669, cons_kl: 0.00356, |g_cons|/|g_sup|: 0.116, cos: +0.675, up: 0.5817, lead: 0.4396, wl: 0.0025, pair: 0.00556
+2026-12-16 08:06:15.003276 Epoch [036/100], Step [0081/0081], loss: 0.1667, cons_kl: 0.00357, |g_cons|/|g_sup|: 0.116, cos: +0.675, up: 0.5846, lead: 0.4437, wl: 0.0026, pair: 0.00570
+CVC-300 :  0.885476666666667
+CVC-ClinicDB :  0.9443854838709678
+Kvasir :  0.9180980000000001
+CVC-ColonDB :  0.8056692105263159
+ETIS-LaribPolypDB :  0.7875280612244897
+mean:  0.8682314844576882
+2026-12-16 08:07:39.945609 Epoch [037/100], Step [0020/0081], loss: 0.1594, cons_kl: 0.00362, |g_cons|/|g_sup|: 0.116, cos: +0.675, up: 0.5909, lead: 0.4400, wl: 0.0025, pair: 0.00569
+2026-12-16 08:08:14.484589 Epoch [037/100], Step [0040/0081], loss: 0.1635, cons_kl: 0.00467, |g_cons|/|g_sup|: 0.569, cos: +0.614, up: 0.5664, lead: 0.4212, wl: 0.0027, pair: 0.00686
+2026-12-16 08:08:51.686959 Epoch [037/100], Step [0060/0081], loss: 0.1668, cons_kl: 0.00368, |g_cons|/|g_sup|: 0.569, cos: +0.614, up: 0.5652, lead: 0.4194, wl: 0.0026, pair: 0.00581
+2026-12-16 08:09:29.008109 Epoch [037/100], Step [0080/0081], loss: 0.1612, cons_kl: 0.00334, |g_cons|/|g_sup|: 0.569, cos: +0.614, up: 0.5934, lead: 0.4449, wl: 0.0025, pair: 0.00526
+2026-12-16 08:09:30.326609 Epoch [037/100], Step [0081/0081], loss: 0.1620, cons_kl: 0.00325, |g_cons|/|g_sup|: 0.569, cos: +0.614, up: 0.5923, lead: 0.4434, wl: 0.0025, pair: 0.00503
+CVC-300 :  0.8857583333333336
+CVC-ClinicDB :  0.9348677419354838
+Kvasir :  0.9202879999999999
+CVC-ColonDB :  0.8015810526315794
+ETIS-LaribPolypDB :  0.777106632653061
+mean:  0.8639203521106916
+2026-12-16 08:11:05.125526 Epoch [038/100], Step [0020/0081], loss: 0.1578, cons_kl: 0.00367, |g_cons|/|g_sup|: 0.123, cos: +0.508, up: 0.5824, lead: 0.4382, wl: 0.0025, pair: 0.00544
+2026-12-16 08:11:38.456127 Epoch [038/100], Step [0040/0081], loss: 0.1599, cons_kl: 0.00364, |g_cons|/|g_sup|: 0.123, cos: +0.508, up: 0.5688, lead: 0.4187, wl: 0.0026, pair: 0.00592
+2026-12-16 08:12:15.641908 Epoch [038/100], Step [0060/0081], loss: 0.1598, cons_kl: 0.00340, |g_cons|/|g_sup|: 0.171, cos: +0.457, up: 0.5702, lead: 0.4256, wl: 0.0025, pair: 0.00560
+2026-12-16 08:12:52.013756 Epoch [038/100], Step [0080/0081], loss: 0.1570, cons_kl: 0.00342, |g_cons|/|g_sup|: 0.171, cos: +0.457, up: 0.5699, lead: 0.4168, wl: 0.0025, pair: 0.00547
+2026-12-16 08:12:53.634053 Epoch [038/100], Step [0081/0081], loss: 0.1565, cons_kl: 0.00345, |g_cons|/|g_sup|: 0.171, cos: +0.457, up: 0.5834, lead: 0.4266, wl: 0.0025, pair: 0.00538
+CVC-300 :  0.8792083333333333
+CVC-ClinicDB :  0.9355870967741933
+Kvasir :  0.9202699999999997
+CVC-ColonDB :  0.8004700000000005
+ETIS-LaribPolypDB :  0.7807525510204079
+mean:  0.8632575962255868
+2026-12-16 08:14:30.189468 Epoch [039/100], Step [0020/0081], loss: 0.1688, cons_kl: 0.00751, |g_cons|/|g_sup|: 0.171, cos: +0.457, up: 0.5795, lead: 0.4282, wl: 0.0028, pair: 0.00786
+2026-12-16 08:15:03.585658 Epoch [039/100], Step [0040/0081], loss: 0.1752, cons_kl: 0.00681, |g_cons|/|g_sup|: 0.086, cos: +0.543, up: 0.5921, lead: 0.4432, wl: 0.0029, pair: 0.00903
+2026-12-16 08:15:43.031227 Epoch [039/100], Step [0060/0081], loss: 0.1747, cons_kl: 0.00482, |g_cons|/|g_sup|: 0.086, cos: +0.543, up: 0.5909, lead: 0.4428, wl: 0.0029, pair: 0.00751
+2026-12-16 08:16:19.437953 Epoch [039/100], Step [0080/0081], loss: 0.1663, cons_kl: 0.00381, |g_cons|/|g_sup|: 0.129, cos: +0.381, up: 0.5921, lead: 0.4427, wl: 0.0027, pair: 0.00654
+2026-12-16 08:16:20.647594 Epoch [039/100], Step [0081/0081], loss: 0.1658, cons_kl: 0.00395, |g_cons|/|g_sup|: 0.129, cos: +0.381, up: 0.5971, lead: 0.4457, wl: 0.0028, pair: 0.00670
+CVC-300 :  0.8787783333333333
+CVC-ClinicDB :  0.9233435483870968
+Kvasir :  0.9247789999999999
+CVC-ColonDB :  0.8073486842105254
+ETIS-LaribPolypDB :  0.7666821428571432
+mean:  0.8601863417576198
+2026-12-16 08:17:44.556695 Epoch [040/100], Step [0020/0081], loss: 0.1700, cons_kl: 0.00497, |g_cons|/|g_sup|: 0.129, cos: +0.381, up: 0.5783, lead: 0.4345, wl: 0.0030, pair: 0.00786
+2026-12-16 08:18:16.380231 Epoch [040/100], Step [0040/0081], loss: 0.1682, cons_kl: 0.00447, |g_cons|/|g_sup|: 0.129, cos: +0.381, up: 0.5793, lead: 0.4328, wl: 0.0028, pair: 0.00673
+2026-12-16 08:18:56.704329 Epoch [040/100], Step [0060/0081], loss: 0.1627, cons_kl: 0.00388, |g_cons|/|g_sup|: 0.093, cos: +0.411, up: 0.5912, lead: 0.4372, wl: 0.0026, pair: 0.00633
+2026-12-16 08:19:35.222781 Epoch [040/100], Step [0080/0081], loss: 0.1592, cons_kl: 0.00399, |g_cons|/|g_sup|: 0.093, cos: +0.411, up: 0.5700, lead: 0.4262, wl: 0.0026, pair: 0.00618
+2026-12-16 08:19:36.356297 Epoch [040/100], Step [0081/0081], loss: 0.1596, cons_kl: 0.00392, |g_cons|/|g_sup|: 0.093, cos: +0.411, up: 0.5627, lead: 0.4194, wl: 0.0026, pair: 0.00620
+CVC-300 :  0.88204
+CVC-ClinicDB :  0.9414548387096774
+Kvasir :  0.9236330000000004
+CVC-ColonDB :  0.8001257894736838
+ETIS-LaribPolypDB :  0.7818239795918365
+mean:  0.8658155215550396
+2026-12-16 08:21:01.769979 Epoch [041/100], Step [0020/0081], loss: 0.1525, cons_kl: 0.00387, |g_cons|/|g_sup|: 0.159, cos: +0.459, up: 0.5633, lead: 0.4197, wl: 0.0026, pair: 0.00601
+2026-12-16 08:21:35.046329 Epoch [041/100], Step [0040/0081], loss: 0.1533, cons_kl: 0.00370, |g_cons|/|g_sup|: 0.159, cos: +0.459, up: 0.5768, lead: 0.4283, wl: 0.0026, pair: 0.00573
+2026-12-16 08:22:11.060650 Epoch [041/100], Step [0060/0081], loss: 0.1542, cons_kl: 0.00445, |g_cons|/|g_sup|: 0.127, cos: +0.622, up: 0.5680, lead: 0.4250, wl: 0.0025, pair: 0.00656
+2026-12-16 08:22:49.558706 Epoch [041/100], Step [0080/0081], loss: 0.1540, cons_kl: 0.00376, |g_cons|/|g_sup|: 0.127, cos: +0.622, up: 0.5736, lead: 0.4272, wl: 0.0025, pair: 0.00575
+2026-12-16 08:22:50.836031 Epoch [041/100], Step [0081/0081], loss: 0.1539, cons_kl: 0.00377, |g_cons|/|g_sup|: 0.127, cos: +0.622, up: 0.5773, lead: 0.4321, wl: 0.0024, pair: 0.00565
+CVC-300 :  0.8871100000000004
+CVC-ClinicDB :  0.9392
+Kvasir :  0.9192050000000002
+CVC-ColonDB :  0.8005263157894738
+ETIS-LaribPolypDB :  0.7751173469387757
+mean:  0.8642317325456499
+2026-12-16 08:24:23.526919 Epoch [042/100], Step [0020/0081], loss: 0.1479, cons_kl: 0.00426, |g_cons|/|g_sup|: 0.127, cos: +0.622, up: 0.5991, lead: 0.4509, wl: 0.0024, pair: 0.00633
+2026-12-16 08:24:58.227518 Epoch [042/100], Step [0040/0081], loss: 0.1518, cons_kl: 0.00411, |g_cons|/|g_sup|: 0.361, cos: +0.491, up: 0.5684, lead: 0.4217, wl: 0.0026, pair: 0.00636
+2026-12-16 08:25:36.394994 Epoch [042/100], Step [0060/0081], loss: 0.1512, cons_kl: 0.00371, |g_cons|/|g_sup|: 0.361, cos: +0.491, up: 0.5686, lead: 0.4200, wl: 0.0025, pair: 0.00598
+2026-12-16 08:26:14.461487 Epoch [042/100], Step [0080/0081], loss: 0.1495, cons_kl: 0.00378, |g_cons|/|g_sup|: 0.129, cos: +0.703, up: 0.5749, lead: 0.4286, wl: 0.0025, pair: 0.00574
+2026-12-16 08:26:15.735117 Epoch [042/100], Step [0081/0081], loss: 0.1490, cons_kl: 0.00370, |g_cons|/|g_sup|: 0.129, cos: +0.703, up: 0.5598, lead: 0.4152, wl: 0.0025, pair: 0.00574
+CVC-300 :  0.8796566666666668
+CVC-ClinicDB :  0.9431838709677423
+Kvasir :  0.9240200000000002
+CVC-ColonDB :  0.799908421052633
+ETIS-LaribPolypDB :  0.7866811224489803
+mean:  0.8666900162272044
+2026-12-16 08:27:46.888819 Epoch [043/100], Step [0020/0081], loss: 0.1480, cons_kl: 0.00362, |g_cons|/|g_sup|: 0.129, cos: +0.703, up: 0.5582, lead: 0.4077, wl: 0.0024, pair: 0.00570
+2026-12-16 08:28:19.600959 Epoch [043/100], Step [0040/0081], loss: 0.1473, cons_kl: 0.00326, |g_cons|/|g_sup|: 0.129, cos: +0.703, up: 0.5655, lead: 0.4185, wl: 0.0023, pair: 0.00518
+2026-12-16 08:28:58.308554 Epoch [043/100], Step [0060/0081], loss: 0.1472, cons_kl: 0.00420, |g_cons|/|g_sup|: 0.111, cos: +0.674, up: 0.5555, lead: 0.4030, wl: 0.0025, pair: 0.00631
+2026-12-16 08:29:36.313744 Epoch [043/100], Step [0080/0081], loss: 0.1486, cons_kl: 0.00356, |g_cons|/|g_sup|: 0.111, cos: +0.674, up: 0.5687, lead: 0.4247, wl: 0.0024, pair: 0.00547
+2026-12-16 08:29:37.584928 Epoch [043/100], Step [0081/0081], loss: 0.1492, cons_kl: 0.00370, |g_cons|/|g_sup|: 0.111, cos: +0.674, up: 0.5720, lead: 0.4293, wl: 0.0024, pair: 0.00584
+CVC-300 :  0.8815916666666667
+CVC-ClinicDB :  0.9420935483870967
+Kvasir :  0.9233800000000005
+CVC-ColonDB :  0.8045723684210524
+ETIS-LaribPolypDB :  0.7865474489795921
+mean:  0.8676370064908816
+2026-12-16 08:31:03.249259 Epoch [044/100], Step [0020/0081], loss: 0.1464, cons_kl: 0.00381, |g_cons|/|g_sup|: 0.092, cos: +0.707, up: 0.5502, lead: 0.4103, wl: 0.0025, pair: 0.00594
+2026-12-16 08:31:37.084053 Epoch [044/100], Step [0040/0081], loss: 0.1452, cons_kl: 0.00420, |g_cons|/|g_sup|: 0.092, cos: +0.707, up: 0.5787, lead: 0.4271, wl: 0.0026, pair: 0.00657
+2026-12-16 08:32:15.445496 Epoch [044/100], Step [0060/0081], loss: 0.1567, cons_kl: 0.00690, |g_cons|/|g_sup|: 0.092, cos: +0.707, up: 0.5584, lead: 0.4078, wl: 0.0029, pair: 0.00911
+2026-12-16 08:32:52.138874 Epoch [044/100], Step [0080/0081], loss: 0.1630, cons_kl: 0.00430, |g_cons|/|g_sup|: 0.113, cos: +0.672, up: 0.5667, lead: 0.4181, wl: 0.0027, pair: 0.00675
+2026-12-16 08:32:53.480684 Epoch [044/100], Step [0081/0081], loss: 0.1632, cons_kl: 0.00443, |g_cons|/|g_sup|: 0.113, cos: +0.672, up: 0.5658, lead: 0.4165, wl: 0.0027, pair: 0.00685
+CVC-300 :  0.8882233333333336
+CVC-ClinicDB :  0.9447629032258065
+Kvasir :  0.9182019999999997
+CVC-ColonDB :  0.7908573684210521
+ETIS-LaribPolypDB :  0.7281632653061223
+mean:  0.8540417740572629
+2026-12-16 08:34:26.612502 Epoch [045/100], Step [0020/0081], loss: 0.1496, cons_kl: 0.00403, |g_cons|/|g_sup|: 0.113, cos: +0.672, up: 0.5651, lead: 0.4152, wl: 0.0026, pair: 0.00634
+2026-12-16 08:34:59.780670 Epoch [045/100], Step [0040/0081], loss: 0.1498, cons_kl: 0.00385, |g_cons|/|g_sup|: 0.085, cos: +0.506, up: 0.5730, lead: 0.4263, wl: 0.0024, pair: 0.00582
+2026-12-16 08:35:38.904453 Epoch [045/100], Step [0060/0081], loss: 0.1478, cons_kl: 0.00353, |g_cons|/|g_sup|: 0.085, cos: +0.506, up: 0.5615, lead: 0.4138, wl: 0.0024, pair: 0.00568
+2026-12-16 08:36:17.486210 Epoch [045/100], Step [0080/0081], loss: 0.1449, cons_kl: 0.00351, |g_cons|/|g_sup|: 0.085, cos: +0.506, up: 0.5745, lead: 0.4257, wl: 0.0024, pair: 0.00569
+2026-12-16 08:36:18.813118 Epoch [045/100], Step [0081/0081], loss: 0.1452, cons_kl: 0.00356, |g_cons|/|g_sup|: 0.085, cos: +0.506, up: 0.5717, lead: 0.4242, wl: 0.0024, pair: 0.00570
+CVC-300 :  0.8893183333333334
+CVC-ClinicDB :  0.9403983870967739
+Kvasir :  0.9236640000000004
+CVC-ColonDB :  0.793051052631579
+ETIS-LaribPolypDB :  0.7882744897959179
+mean:  0.866941252571521
+2026-12-16 08:37:46.284845 Epoch [046/100], Step [0020/0081], loss: 0.1413, cons_kl: 0.00340, |g_cons|/|g_sup|: 0.120, cos: +0.614, up: 0.5725, lead: 0.4275, wl: 0.0023, pair: 0.00546
+2026-12-16 08:38:18.249673 Epoch [046/100], Step [0040/0081], loss: 0.1409, cons_kl: 0.00327, |g_cons|/|g_sup|: 0.120, cos: +0.614, up: 0.5637, lead: 0.4165, wl: 0.0022, pair: 0.00515
+2026-12-16 08:38:57.949173 Epoch [046/100], Step [0060/0081], loss: 0.1402, cons_kl: 0.00373, |g_cons|/|g_sup|: 0.118, cos: +0.518, up: 0.5769, lead: 0.4235, wl: 0.0023, pair: 0.00563
+2026-12-16 08:39:34.175329 Epoch [046/100], Step [0080/0081], loss: 0.1386, cons_kl: 0.00420, |g_cons|/|g_sup|: 0.118, cos: +0.518, up: 0.5637, lead: 0.4147, wl: 0.0023, pair: 0.00604
+2026-12-16 08:39:35.405627 Epoch [046/100], Step [0081/0081], loss: 0.1389, cons_kl: 0.00420, |g_cons|/|g_sup|: 0.118, cos: +0.518, up: 0.5672, lead: 0.4168, wl: 0.0023, pair: 0.00606
+CVC-300 :  0.8936683333333332
+CVC-ClinicDB :  0.9397112903225806
+Kvasir :  0.9214339999999995
+CVC-ColonDB :  0.7896021052631588
+ETIS-LaribPolypDB :  0.783964795918367
+mean:  0.8656761049674879
+2026-12-16 08:41:08.159418 Epoch [047/100], Step [0020/0081], loss: 0.1436, cons_kl: 0.00379, |g_cons|/|g_sup|: 0.118, cos: +0.518, up: 0.5574, lead: 0.4074, wl: 0.0023, pair: 0.00558
+2026-12-16 08:41:40.437924 Epoch [047/100], Step [0040/0081], loss: 0.1424, cons_kl: 0.00362, |g_cons|/|g_sup|: 0.152, cos: +0.592, up: 0.5716, lead: 0.4182, wl: 0.0023, pair: 0.00558
+2026-12-16 08:42:16.888635 Epoch [047/100], Step [0060/0081], loss: 0.1390, cons_kl: 0.00352, |g_cons|/|g_sup|: 0.152, cos: +0.592, up: 0.5645, lead: 0.4126, wl: 0.0023, pair: 0.00550
+2026-12-16 08:42:55.367131 Epoch [047/100], Step [0080/0081], loss: 0.1381, cons_kl: 0.00349, |g_cons|/|g_sup|: 0.181, cos: +0.715, up: 0.5690, lead: 0.4176, wl: 0.0023, pair: 0.00565
+2026-12-16 08:42:56.687375 Epoch [047/100], Step [0081/0081], loss: 0.1385, cons_kl: 0.00366, |g_cons|/|g_sup|: 0.181, cos: +0.715, up: 0.5680, lead: 0.4162, wl: 0.0024, pair: 0.00605
+CVC-300 :  0.8945050000000001
+CVC-ClinicDB :  0.9366854838709676
+Kvasir :  0.9262959999999997
+CVC-ColonDB :  0.8032402631578947
+ETIS-LaribPolypDB :  0.7895709183673472
+mean:  0.8700595330792419
+2026-12-16 08:44:28.708935 Epoch [048/100], Step [0020/0081], loss: 0.1422, cons_kl: 0.00353, |g_cons|/|g_sup|: 0.181, cos: +0.715, up: 0.5467, lead: 0.4000, wl: 0.0024, pair: 0.00564
+2026-12-16 08:45:00.603157 Epoch [048/100], Step [0040/0081], loss: 0.1393, cons_kl: 0.00336, |g_cons|/|g_sup|: 0.181, cos: +0.715, up: 0.5763, lead: 0.4284, wl: 0.0023, pair: 0.00520
+2026-12-16 08:45:41.658406 Epoch [048/100], Step [0060/0081], loss: 0.1359, cons_kl: 0.00345, |g_cons|/|g_sup|: 0.066, cos: +0.663, up: 0.5666, lead: 0.4155, wl: 0.0022, pair: 0.00525
+2026-12-16 08:46:20.074971 Epoch [048/100], Step [0080/0081], loss: 0.1373, cons_kl: 0.00358, |g_cons|/|g_sup|: 0.066, cos: +0.663, up: 0.5636, lead: 0.4109, wl: 0.0023, pair: 0.00577
+2026-12-16 08:46:21.357600 Epoch [048/100], Step [0081/0081], loss: 0.1369, cons_kl: 0.00346, |g_cons|/|g_sup|: 0.066, cos: +0.663, up: 0.5730, lead: 0.4196, wl: 0.0023, pair: 0.00555
+CVC-300 :  0.8791566666666665
+CVC-ClinicDB :  0.9422548387096773
+Kvasir :  0.9245940000000004
+CVC-ColonDB :  0.8046205263157894
+ETIS-LaribPolypDB :  0.7935688775510202
+mean:  0.8688389818486307
+2026-12-16 08:47:52.705864 Epoch [049/100], Step [0020/0081], loss: 0.1344, cons_kl: 0.00335, |g_cons|/|g_sup|: 0.123, cos: +0.572, up: 0.5535, lead: 0.3978, wl: 0.0022, pair: 0.00532
+2026-12-16 08:48:27.450670 Epoch [049/100], Step [0040/0081], loss: 0.1336, cons_kl: 0.00339, |g_cons|/|g_sup|: 0.123, cos: +0.572, up: 0.5771, lead: 0.4225, wl: 0.0022, pair: 0.00514
+2026-12-16 08:49:03.056003 Epoch [049/100], Step [0060/0081], loss: 0.1364, cons_kl: 0.00407, |g_cons|/|g_sup|: 0.123, cos: +0.572, up: 0.5639, lead: 0.4194, wl: 0.0024, pair: 0.00645
+2026-12-16 08:49:44.288464 Epoch [049/100], Step [0080/0081], loss: 0.1377, cons_kl: 0.00348, |g_cons|/|g_sup|: 0.159, cos: +0.560, up: 0.5537, lead: 0.4022, wl: 0.0023, pair: 0.00555
+2026-12-16 08:49:45.543915 Epoch [049/100], Step [0081/0081], loss: 0.1375, cons_kl: 0.00350, |g_cons|/|g_sup|: 0.159, cos: +0.560, up: 0.5476, lead: 0.3966, wl: 0.0023, pair: 0.00540
+CVC-300 :  0.8821899999999996
+CVC-ClinicDB :  0.9363870967741937
+Kvasir :  0.9224709999999999
+CVC-ColonDB :  0.7982436842105269
+ETIS-LaribPolypDB :  0.7751714285714291
+mean:  0.8628926419112298
+2026-12-16 08:51:14.020780 Epoch [050/100], Step [0020/0081], loss: 0.1327, cons_kl: 0.00355, |g_cons|/|g_sup|: 0.159, cos: +0.560, up: 0.5611, lead: 0.4096, wl: 0.0022, pair: 0.00523
+2026-12-16 08:51:46.637543 Epoch [050/100], Step [0040/0081], loss: 0.1330, cons_kl: 0.00330, |g_cons|/|g_sup|: 0.112, cos: +0.547, up: 0.5691, lead: 0.4127, wl: 0.0022, pair: 0.00508
+2026-12-16 08:52:27.944246 Epoch [050/100], Step [0060/0081], loss: 0.1349, cons_kl: 0.00352, |g_cons|/|g_sup|: 0.112, cos: +0.547, up: 0.5701, lead: 0.4191, wl: 0.0022, pair: 0.00520
+2026-12-16 08:53:05.127209 Epoch [050/100], Step [0080/0081], loss: 0.1359, cons_kl: 0.00434, |g_cons|/|g_sup|: 0.112, cos: +0.547, up: 0.5624, lead: 0.4060, wl: 0.0023, pair: 0.00677
+2026-12-16 08:53:06.481942 Epoch [050/100], Step [0081/0081], loss: 0.1361, cons_kl: 0.00450, |g_cons|/|g_sup|: 0.108, cos: +0.446, up: 0.5600, lead: 0.4016, wl: 0.0023, pair: 0.00674
+CVC-300 :  0.8639316666666664
+CVC-ClinicDB :  0.9342209677419356
+Kvasir :  0.9063369999999997
+CVC-ColonDB :  0.7701965789473675
+ETIS-LaribPolypDB :  0.7648081632653059
+mean:  0.847898875324255
+2026-12-16 08:54:37.026619 Epoch [051/100], Step [0020/0081], loss: 0.1852, cons_kl: 0.01703, |g_cons|/|g_sup|: 0.108, cos: +0.446, up: 0.5874, lead: 0.4198, wl: 0.0041, pair: 0.02410
+2026-12-16 08:55:09.239123 Epoch [051/100], Step [0040/0081], loss: 0.1970, cons_kl: 0.01074, |g_cons|/|g_sup|: 0.108, cos: +0.446, up: 0.5872, lead: 0.4238, wl: 0.0043, pair: 0.01783
+2026-12-16 08:55:47.990905 Epoch [051/100], Step [0060/0081], loss: 0.2189, cons_kl: 0.01499, |g_cons|/|g_sup|: 0.100, cos: +0.539, up: 0.5773, lead: 0.4187, wl: 0.0054, pair: 0.02390
+2026-12-16 08:56:26.475053 Epoch [051/100], Step [0080/0081], loss: 0.2194, cons_kl: 0.01133, |g_cons|/|g_sup|: 0.100, cos: +0.539, up: 0.5770, lead: 0.4249, wl: 0.0047, pair: 0.01682
+2026-12-16 08:56:27.720947 Epoch [051/100], Step [0081/0081], loss: 0.2204, cons_kl: 0.01104, |g_cons|/|g_sup|: 0.100, cos: +0.539, up: 0.5680, lead: 0.4176, wl: 0.0046, pair: 0.01600
+CVC-300 :  0.8915983333333332
+CVC-ClinicDB :  0.8975193548387097
+Kvasir :  0.9200489999999999
+CVC-ColonDB :  0.7558552631578945
+ETIS-LaribPolypDB :  0.7368576530612243
+mean:  0.8403759208782322
+2026-12-16 08:58:00.227697 Epoch [052/100], Step [0020/0081], loss: 0.1718, cons_kl: 0.00883, |g_cons|/|g_sup|: 0.145, cos: +0.742, up: 0.5614, lead: 0.4152, wl: 0.0036, pair: 0.01091
+2026-12-16 08:58:33.212623 Epoch [052/100], Step [0040/0081], loss: 0.1667, cons_kl: 0.00649, |g_cons|/|g_sup|: 0.145, cos: +0.742, up: 0.5586, lead: 0.4076, wl: 0.0034, pair: 0.01027
+2026-12-16 08:59:11.497240 Epoch [052/100], Step [0060/0081], loss: 0.1629, cons_kl: 0.00763, |g_cons|/|g_sup|: 0.145, cos: +0.742, up: 0.5680, lead: 0.4128, wl: 0.0031, pair: 0.00972
+2026-12-16 08:59:47.135654 Epoch [052/100], Step [0080/0081], loss: 0.1598, cons_kl: 0.00517, |g_cons|/|g_sup|: 0.144, cos: +0.724, up: 0.5550, lead: 0.4022, wl: 0.0027, pair: 0.00785
+2026-12-16 08:59:48.381297 Epoch [052/100], Step [0081/0081], loss: 0.1590, cons_kl: 0.00510, |g_cons|/|g_sup|: 0.144, cos: +0.724, up: 0.5528, lead: 0.4009, wl: 0.0027, pair: 0.00769
+CVC-300 :  0.8558366666666667
+CVC-ClinicDB :  0.9080370967741933
+Kvasir :  0.9242560000000006
+CVC-ColonDB :  0.7924247368421056
+ETIS-LaribPolypDB :  0.7554357142857143
+mean:  0.847198042913736
+2026-12-16 09:01:21.472324 Epoch [053/100], Step [0020/0081], loss: 0.1485, cons_kl: 0.00628, |g_cons|/|g_sup|: 0.144, cos: +0.724, up: 0.5362, lead: 0.3909, wl: 0.0027, pair: 0.00829
+2026-12-16 09:01:53.646050 Epoch [053/100], Step [0040/0081], loss: 0.1457, cons_kl: 0.00481, |g_cons|/|g_sup|: 0.105, cos: +0.556, up: 0.5512, lead: 0.3967, wl: 0.0027, pair: 0.00681
+2026-12-16 09:02:33.703286 Epoch [053/100], Step [0060/0081], loss: 0.1407, cons_kl: 0.00421, |g_cons|/|g_sup|: 0.105, cos: +0.556, up: 0.5600, lead: 0.4117, wl: 0.0024, pair: 0.00645
+2026-12-16 09:03:10.352951 Epoch [053/100], Step [0080/0081], loss: 0.1392, cons_kl: 0.00467, |g_cons|/|g_sup|: 0.105, cos: +0.556, up: 0.5611, lead: 0.4117, wl: 0.0022, pair: 0.00638
+2026-12-16 09:03:11.801671 Epoch [053/100], Step [0081/0081], loss: 0.1396, cons_kl: 0.00468, |g_cons|/|g_sup|: 0.105, cos: +0.556, up: 0.5585, lead: 0.4098, wl: 0.0022, pair: 0.00626
+CVC-300 :  0.8899116666666664
+CVC-ClinicDB :  0.9176516129032259
+Kvasir :  0.919506
+CVC-ColonDB :  0.7921792105263161
+ETIS-LaribPolypDB :  0.795873469387755
+mean:  0.8630243918967926
+2026-12-16 09:04:39.544608 Epoch [054/100], Step [0020/0081], loss: 0.1301, cons_kl: 0.00372, |g_cons|/|g_sup|: 0.110, cos: +0.669, up: 0.5670, lead: 0.4179, wl: 0.0023, pair: 0.00566
+2026-12-16 09:05:12.188978 Epoch [054/100], Step [0040/0081], loss: 0.1302, cons_kl: 0.00398, |g_cons|/|g_sup|: 0.110, cos: +0.669, up: 0.5448, lead: 0.3945, wl: 0.0023, pair: 0.00578
+2026-12-16 09:05:53.042357 Epoch [054/100], Step [0060/0081], loss: 0.1298, cons_kl: 0.00366, |g_cons|/|g_sup|: 0.142, cos: +0.516, up: 0.5523, lead: 0.4045, wl: 0.0022, pair: 0.00532
+2026-12-16 09:06:32.463882 Epoch [054/100], Step [0080/0081], loss: 0.1291, cons_kl: 0.00357, |g_cons|/|g_sup|: 0.142, cos: +0.516, up: 0.5701, lead: 0.4147, wl: 0.0022, pair: 0.00544
+2026-12-16 09:06:33.713693 Epoch [054/100], Step [0081/0081], loss: 0.1292, cons_kl: 0.00363, |g_cons|/|g_sup|: 0.142, cos: +0.516, up: 0.5712, lead: 0.4170, wl: 0.0022, pair: 0.00538
+CVC-300 :  0.8747333333333333
+CVC-ClinicDB :  0.9294387096774194
+Kvasir :  0.9231250000000002
+CVC-ColonDB :  0.7967121052631579
+ETIS-LaribPolypDB :  0.7844321428571425
+mean:  0.8616882582262108
+2026-12-16 09:07:55.642568 Epoch [055/100], Step [0020/0081], loss: 0.1277, cons_kl: 0.00379, |g_cons|/|g_sup|: 0.142, cos: +0.516, up: 0.5746, lead: 0.4219, wl: 0.0022, pair: 0.00537
+2026-12-16 09:08:28.614049 Epoch [055/100], Step [0040/0081], loss: 0.1250, cons_kl: 0.00350, |g_cons|/|g_sup|: 0.086, cos: +0.668, up: 0.5467, lead: 0.3992, wl: 0.0022, pair: 0.00535
+2026-12-16 09:09:08.412700 Epoch [055/100], Step [0060/0081], loss: 0.1222, cons_kl: 0.00329, |g_cons|/|g_sup|: 0.086, cos: +0.668, up: 0.5711, lead: 0.4200, wl: 0.0021, pair: 0.00468
+2026-12-16 09:09:47.817557 Epoch [055/100], Step [0080/0081], loss: 0.1224, cons_kl: 0.00325, |g_cons|/|g_sup|: 0.105, cos: +0.645, up: 0.5556, lead: 0.3995, wl: 0.0021, pair: 0.00507
+2026-12-16 09:09:49.097935 Epoch [055/100], Step [0081/0081], loss: 0.1225, cons_kl: 0.00323, |g_cons|/|g_sup|: 0.105, cos: +0.645, up: 0.5608, lead: 0.4045, wl: 0.0021, pair: 0.00503
+CVC-300 :  0.8779599999999997
+CVC-ClinicDB :  0.9329870967741934
+Kvasir :  0.9228720000000006
+CVC-ColonDB :  0.7964855263157902
+ETIS-LaribPolypDB :  0.7898051020408164
+mean:  0.86402194502616
+2026-12-16 09:11:16.331918 Epoch [056/100], Step [0020/0081], loss: 0.1194, cons_kl: 0.00312, |g_cons|/|g_sup|: 0.105, cos: +0.645, up: 0.5622, lead: 0.4013, wl: 0.0020, pair: 0.00468
+2026-12-16 09:11:50.781800 Epoch [056/100], Step [0040/0081], loss: 0.1201, cons_kl: 0.00344, |g_cons|/|g_sup|: 0.105, cos: +0.645, up: 0.5578, lead: 0.4029, wl: 0.0020, pair: 0.00518
+2026-12-16 09:12:30.001385 Epoch [056/100], Step [0060/0081], loss: 0.1209, cons_kl: 0.00329, |g_cons|/|g_sup|: 0.131, cos: +0.694, up: 0.5456, lead: 0.3934, wl: 0.0021, pair: 0.00514
+2026-12-16 09:13:09.032727 Epoch [056/100], Step [0080/0081], loss: 0.1204, cons_kl: 0.00336, |g_cons|/|g_sup|: 0.131, cos: +0.694, up: 0.5584, lead: 0.4049, wl: 0.0021, pair: 0.00499
+2026-12-16 09:13:10.274393 Epoch [056/100], Step [0081/0081], loss: 0.1206, cons_kl: 0.00333, |g_cons|/|g_sup|: 0.131, cos: +0.694, up: 0.5633, lead: 0.4091, wl: 0.0020, pair: 0.00492
+CVC-300 :  0.8748266666666666
+CVC-ClinicDB :  0.9349322580645164
+Kvasir :  0.9258390000000004
+CVC-ColonDB :  0.7977863157894733
+ETIS-LaribPolypDB :  0.7888775510204086
+mean:  0.864452358308213
+2026-12-16 09:14:42.158667 Epoch [057/100], Step [0020/0081], loss: 0.1159, cons_kl: 0.00316, |g_cons|/|g_sup|: 0.131, cos: +0.604, up: 0.5751, lead: 0.4187, wl: 0.0020, pair: 0.00484
+2026-12-16 09:15:13.785941 Epoch [057/100], Step [0040/0081], loss: 0.1167, cons_kl: 0.00316, |g_cons|/|g_sup|: 0.131, cos: +0.604, up: 0.5388, lead: 0.3864, wl: 0.0020, pair: 0.00475
+2026-12-16 09:15:52.746626 Epoch [057/100], Step [0060/0081], loss: 0.1180, cons_kl: 0.00323, |g_cons|/|g_sup|: 0.131, cos: +0.604, up: 0.5411, lead: 0.3898, wl: 0.0020, pair: 0.00471
+2026-12-16 09:16:31.684250 Epoch [057/100], Step [0080/0081], loss: 0.1201, cons_kl: 0.00344, |g_cons|/|g_sup|: 0.108, cos: +0.699, up: 0.5621, lead: 0.4080, wl: 0.0020, pair: 0.00501
+2026-12-16 09:16:32.866401 Epoch [057/100], Step [0081/0081], loss: 0.1206, cons_kl: 0.00350, |g_cons|/|g_sup|: 0.108, cos: +0.699, up: 0.5576, lead: 0.4028, wl: 0.0021, pair: 0.00523
+CVC-300 :  0.8728366666666667
+CVC-ClinicDB :  0.9323112903225805
+Kvasir :  0.925227
+CVC-ColonDB :  0.79791
+ETIS-LaribPolypDB :  0.7817000000000002
+mean:  0.8619969913978494
+2026-12-16 09:18:04.538258 Epoch [058/100], Step [0020/0081], loss: 0.1215, cons_kl: 0.00329, |g_cons|/|g_sup|: 0.108, cos: +0.699, up: 0.5504, lead: 0.3989, wl: 0.0021, pair: 0.00534
+2026-12-16 09:18:37.370161 Epoch [058/100], Step [0040/0081], loss: 0.1185, cons_kl: 0.00315, |g_cons|/|g_sup|: 0.171, cos: +0.629, up: 0.5655, lead: 0.4066, wl: 0.0020, pair: 0.00474
+2026-12-16 09:19:17.026262 Epoch [058/100], Step [0060/0081], loss: 0.1161, cons_kl: 0.00322, |g_cons|/|g_sup|: 0.171, cos: +0.629, up: 0.5486, lead: 0.3932, wl: 0.0020, pair: 0.00493
+2026-12-16 09:19:54.221927 Epoch [058/100], Step [0080/0081], loss: 0.1187, cons_kl: 0.00325, |g_cons|/|g_sup|: 0.171, cos: +0.629, up: 0.5714, lead: 0.4099, wl: 0.0020, pair: 0.00486
+2026-12-16 09:19:55.754070 Epoch [058/100], Step [0081/0081], loss: 0.1189, cons_kl: 0.00316, |g_cons|/|g_sup|: 0.171, cos: +0.629, up: 0.5766, lead: 0.4140, wl: 0.0020, pair: 0.00479
+CVC-300 :  0.8898666666666669
+CVC-ClinicDB :  0.9332080645161289
+Kvasir :  0.9278899999999998
+CVC-ColonDB :  0.7916047368421048
+ETIS-LaribPolypDB :  0.7929755102040815
+mean:  0.8671089956457964
+2026-12-16 09:21:20.114478 Epoch [059/100], Step [0020/0081], loss: 0.1284, cons_kl: 0.00659, |g_cons|/|g_sup|: 0.133, cos: +0.609, up: 0.5667, lead: 0.4111, wl: 0.0024, pair: 0.00891
+2026-12-16 09:21:53.208858 Epoch [059/100], Step [0040/0081], loss: 0.1321, cons_kl: 0.00482, |g_cons|/|g_sup|: 0.133, cos: +0.609, up: 0.5638, lead: 0.4057, wl: 0.0024, pair: 0.00676
+2026-12-16 09:22:34.496271 Epoch [059/100], Step [0060/0081], loss: 0.1299, cons_kl: 0.00373, |g_cons|/|g_sup|: 0.159, cos: +0.683, up: 0.5634, lead: 0.4058, wl: 0.0022, pair: 0.00545
+2026-12-16 09:23:12.471470 Epoch [059/100], Step [0080/0081], loss: 0.1254, cons_kl: 0.00392, |g_cons|/|g_sup|: 0.159, cos: +0.683, up: 0.5520, lead: 0.4016, wl: 0.0022, pair: 0.00575
+2026-12-16 09:23:13.856872 Epoch [059/100], Step [0081/0081], loss: 0.1255, cons_kl: 0.00389, |g_cons|/|g_sup|: 0.159, cos: +0.683, up: 0.5577, lead: 0.4063, wl: 0.0022, pair: 0.00561
+CVC-300 :  0.8559083333333333
+CVC-ClinicDB :  0.9174419354838712
+Kvasir :  0.9304929999999998
+CVC-ColonDB :  0.7878360526315791
+ETIS-LaribPolypDB :  0.776633163265306
+mean:  0.8536624969428178
+2026-12-16 09:24:46.151913 Epoch [060/100], Step [0020/0081], loss: 0.1251, cons_kl: 0.00356, |g_cons|/|g_sup|: 0.159, cos: +0.683, up: 0.5608, lead: 0.4034, wl: 0.0022, pair: 0.00534
+2026-12-16 09:25:21.030000 Epoch [060/100], Step [0040/0081], loss: 0.1229, cons_kl: 0.00348, |g_cons|/|g_sup|: 0.136, cos: +0.646, up: 0.5719, lead: 0.4133, wl: 0.0021, pair: 0.00490
+2026-12-16 09:25:56.858286 Epoch [060/100], Step [0060/0081], loss: 0.1183, cons_kl: 0.00330, |g_cons|/|g_sup|: 0.136, cos: +0.646, up: 0.5514, lead: 0.4021, wl: 0.0021, pair: 0.00517
+2026-12-16 09:26:32.967042 Epoch [060/100], Step [0080/0081], loss: 0.1167, cons_kl: 0.00345, |g_cons|/|g_sup|: 0.152, cos: +0.573, up: 0.5562, lead: 0.4080, wl: 0.0020, pair: 0.00502
+2026-12-16 09:26:34.099736 Epoch [060/100], Step [0081/0081], loss: 0.1172, cons_kl: 0.00361, |g_cons|/|g_sup|: 0.152, cos: +0.573, up: 0.5475, lead: 0.3982, wl: 0.0020, pair: 0.00525
+CVC-300 :  0.8796483333333336
+CVC-ClinicDB :  0.9209629032258063
+Kvasir :  0.9313010000000002
+CVC-ColonDB :  0.7965528947368423
+ETIS-LaribPolypDB :  0.8003867346938774
+mean:  0.8657703731979719
+2026-12-16 09:28:01.724854 Epoch [061/100], Step [0020/0081], loss: 0.1151, cons_kl: 0.00334, |g_cons|/|g_sup|: 0.152, cos: +0.573, up: 0.5525, lead: 0.4064, wl: 0.0021, pair: 0.00518
+2026-12-16 09:28:37.166937 Epoch [061/100], Step [0040/0081], loss: 0.1166, cons_kl: 0.00316, |g_cons|/|g_sup|: 0.119, cos: +0.541, up: 0.5545, lead: 0.4004, wl: 0.0020, pair: 0.00496
+2026-12-16 09:29:13.765755 Epoch [061/100], Step [0060/0081], loss: 0.1174, cons_kl: 0.00340, |g_cons|/|g_sup|: 0.119, cos: +0.541, up: 0.5551, lead: 0.4001, wl: 0.0020, pair: 0.00519
+2026-12-16 09:29:50.514763 Epoch [061/100], Step [0080/0081], loss: 0.1162, cons_kl: 0.00344, |g_cons|/|g_sup|: 0.119, cos: +0.541, up: 0.5613, lead: 0.4033, wl: 0.0020, pair: 0.00523
+2026-12-16 09:29:51.770524 Epoch [061/100], Step [0081/0081], loss: 0.1162, cons_kl: 0.00336, |g_cons|/|g_sup|: 0.119, cos: +0.541, up: 0.5658, lead: 0.4088, wl: 0.0020, pair: 0.00502
+CVC-300 :  0.859675
+CVC-ClinicDB :  0.9231016129032257
+Kvasir :  0.9268649999999999
+CVC-ColonDB :  0.7792768421052639
+ETIS-LaribPolypDB :  0.7930306122448977
+mean:  0.8563898134506773
+2026-12-16 09:31:18.174450 Epoch [062/100], Step [0020/0081], loss: 0.1149, cons_kl: 0.00315, |g_cons|/|g_sup|: 0.184, cos: +0.626, up: 0.5628, lead: 0.4044, wl: 0.0020, pair: 0.00486
+2026-12-16 09:31:50.143648 Epoch [062/100], Step [0040/0081], loss: 0.1146, cons_kl: 0.00314, |g_cons|/|g_sup|: 0.184, cos: +0.626, up: 0.5737, lead: 0.4176, wl: 0.0020, pair: 0.00480
+2026-12-16 09:32:33.151285 Epoch [062/100], Step [0060/0081], loss: 0.1130, cons_kl: 0.00301, |g_cons|/|g_sup|: 0.120, cos: +0.550, up: 0.5400, lead: 0.3906, wl: 0.0019, pair: 0.00461
+2026-12-16 09:33:10.941467 Epoch [062/100], Step [0080/0081], loss: 0.1137, cons_kl: 0.00371, |g_cons|/|g_sup|: 0.120, cos: +0.550, up: 0.5437, lead: 0.3872, wl: 0.0019, pair: 0.00523
+2026-12-16 09:33:12.194820 Epoch [062/100], Step [0081/0081], loss: 0.1142, cons_kl: 0.00378, |g_cons|/|g_sup|: 0.120, cos: +0.550, up: 0.5485, lead: 0.3899, wl: 0.0019, pair: 0.00530
+CVC-300 :  0.8763616666666668
+CVC-ClinicDB :  0.9291774193548386
+Kvasir :  0.9224250000000004
+CVC-ColonDB :  0.7834297368421055
+ETIS-LaribPolypDB :  0.8012102040816325
+mean:  0.8625208053890487
+2026-12-16 09:34:44.072747 Epoch [063/100], Step [0020/0081], loss: 0.1179, cons_kl: 0.00329, |g_cons|/|g_sup|: 0.120, cos: +0.550, up: 0.5455, lead: 0.3903, wl: 0.0020, pair: 0.00512
+2026-12-16 09:35:17.446299 Epoch [063/100], Step [0040/0081], loss: 0.1156, cons_kl: 0.00351, |g_cons|/|g_sup|: 0.149, cos: +0.697, up: 0.5424, lead: 0.3889, wl: 0.0021, pair: 0.00539
+2026-12-16 09:35:55.915425 Epoch [063/100], Step [0060/0081], loss: 0.1147, cons_kl: 0.00329, |g_cons|/|g_sup|: 0.149, cos: +0.697, up: 0.5375, lead: 0.3816, wl: 0.0020, pair: 0.00515
+2026-12-16 09:36:34.898718 Epoch [063/100], Step [0080/0081], loss: 0.1157, cons_kl: 0.00307, |g_cons|/|g_sup|: 0.160, cos: +0.768, up: 0.5528, lead: 0.3956, wl: 0.0019, pair: 0.00459
+2026-12-16 09:36:36.199029 Epoch [063/100], Step [0081/0081], loss: 0.1156, cons_kl: 0.00307, |g_cons|/|g_sup|: 0.160, cos: +0.768, up: 0.5610, lead: 0.4005, wl: 0.0019, pair: 0.00463
+CVC-300 :  0.8854283333333335
+CVC-ClinicDB :  0.9425048387096775
+Kvasir :  0.9314739999999998
+CVC-ColonDB :  0.7784344736842106
+ETIS-LaribPolypDB :  0.7960290816326531
+mean:  0.866774145471975
+2026-12-16 09:38:05.517912 Epoch [064/100], Step [0020/0081], loss: 0.1112, cons_kl: 0.00316, |g_cons|/|g_sup|: 0.160, cos: +0.768, up: 0.5628, lead: 0.4047, wl: 0.0019, pair: 0.00494
+2026-12-16 09:38:39.768855 Epoch [064/100], Step [0040/0081], loss: 0.1133, cons_kl: 0.00324, |g_cons|/|g_sup|: 0.160, cos: +0.768, up: 0.5542, lead: 0.3972, wl: 0.0020, pair: 0.00495
+2026-12-16 09:39:16.538511 Epoch [064/100], Step [0060/0081], loss: 0.1144, cons_kl: 0.00344, |g_cons|/|g_sup|: 0.167, cos: +0.538, up: 0.5545, lead: 0.3980, wl: 0.0020, pair: 0.00509
+2026-12-16 09:39:53.187548 Epoch [064/100], Step [0080/0081], loss: 0.1139, cons_kl: 0.00310, |g_cons|/|g_sup|: 0.167, cos: +0.538, up: 0.5653, lead: 0.4039, wl: 0.0019, pair: 0.00480
+2026-12-16 09:39:54.566764 Epoch [064/100], Step [0081/0081], loss: 0.1140, cons_kl: 0.00307, |g_cons|/|g_sup|: 0.167, cos: +0.538, up: 0.5598, lead: 0.3981, wl: 0.0019, pair: 0.00470
+CVC-300 :  0.8836366666666667
+CVC-ClinicDB :  0.9427854838709677
+Kvasir :  0.9214739999999995
+CVC-ColonDB :  0.7768578947368417
+ETIS-LaribPolypDB :  0.7966163265306125
+mean:  0.8642740743610176
+2026-12-16 09:41:20.977649 Epoch [065/100], Step [0020/0081], loss: 0.1219, cons_kl: 0.00730, |g_cons|/|g_sup|: 0.122, cos: +0.656, up: 0.5476, lead: 0.3939, wl: 0.0024, pair: 0.01176
+2026-12-16 09:41:55.135868 Epoch [065/100], Step [0040/0081], loss: 0.1436, cons_kl: 0.00783, |g_cons|/|g_sup|: 0.122, cos: +0.656, up: 0.5586, lead: 0.4053, wl: 0.0030, pair: 0.01301
+2026-12-16 09:42:32.130581 Epoch [065/100], Step [0060/0081], loss: 0.1540, cons_kl: 0.00591, |g_cons|/|g_sup|: 0.122, cos: +0.656, up: 0.5728, lead: 0.4185, wl: 0.0026, pair: 0.00926
+2026-12-16 09:43:07.051354 Epoch [065/100], Step [0080/0081], loss: 0.1508, cons_kl: 0.01084, |g_cons|/|g_sup|: 0.132, cos: +0.629, up: 0.5811, lead: 0.4176, wl: 0.0031, pair: 0.01271
+2026-12-16 09:43:08.178292 Epoch [065/100], Step [0081/0081], loss: 0.1521, cons_kl: 0.01083, |g_cons|/|g_sup|: 0.132, cos: +0.629, up: 0.5817, lead: 0.4192, wl: 0.0030, pair: 0.01209
+CVC-300 :  0.8507033333333333
+CVC-ClinicDB :  0.9012887096774194
+Kvasir :  0.9143570000000003
+CVC-ColonDB :  0.7789263157894737
+ETIS-LaribPolypDB :  0.7278403061224494
+mean:  0.8346231329845353
+2026-12-16 09:44:27.572196 Epoch [066/100], Step [0020/0081], loss: 0.1632, cons_kl: 0.00951, |g_cons|/|g_sup|: 0.132, cos: +0.629, up: 0.5837, lead: 0.4197, wl: 0.0034, pair: 0.01316
+2026-12-16 09:45:03.246753 Epoch [066/100], Step [0040/0081], loss: 0.1534, cons_kl: 0.00976, |g_cons|/|g_sup|: 1.118, cos: +0.927, up: 0.5728, lead: 0.4100, wl: 0.0031, pair: 0.01441
+2026-12-16 09:45:41.940172 Epoch [066/100], Step [0060/0081], loss: 0.1452, cons_kl: 0.00575, |g_cons|/|g_sup|: 1.118, cos: +0.927, up: 0.5652, lead: 0.4034, wl: 0.0027, pair: 0.00872
+2026-12-16 09:46:18.698754 Epoch [066/100], Step [0080/0081], loss: 0.1389, cons_kl: 0.00475, |g_cons|/|g_sup|: 1.118, cos: +0.927, up: 0.5451, lead: 0.3868, wl: 0.0024, pair: 0.00722
+2026-12-16 09:46:19.987189 Epoch [066/100], Step [0081/0081], loss: 0.1385, cons_kl: 0.00471, |g_cons|/|g_sup|: 1.118, cos: +0.927, up: 0.5476, lead: 0.3897, wl: 0.0024, pair: 0.00703
+CVC-300 :  0.8785716666666666
+CVC-ClinicDB :  0.9412145161290322
+Kvasir :  0.9288789999999999
+CVC-ColonDB :  0.7943052631578943
+ETIS-LaribPolypDB :  0.8040178571428568
+mean:  0.8693976606192899
+2026-12-16 09:47:40.876065 Epoch [067/100], Step [0020/0081], loss: 0.1261, cons_kl: 0.00463, |g_cons|/|g_sup|: 0.121, cos: +0.777, up: 0.5458, lead: 0.3948, wl: 0.0023, pair: 0.00665
+2026-12-16 09:48:15.807886 Epoch [067/100], Step [0040/0081], loss: 0.1267, cons_kl: 0.00507, |g_cons|/|g_sup|: 0.121, cos: +0.777, up: 0.5606, lead: 0.4056, wl: 0.0023, pair: 0.00727
+2026-12-16 09:48:55.277850 Epoch [067/100], Step [0060/0081], loss: 0.1236, cons_kl: 0.00382, |g_cons|/|g_sup|: 0.128, cos: +0.465, up: 0.5506, lead: 0.3930, wl: 0.0022, pair: 0.00582
+2026-12-16 09:49:32.707837 Epoch [067/100], Step [0080/0081], loss: 0.1194, cons_kl: 0.00385, |g_cons|/|g_sup|: 0.128, cos: +0.465, up: 0.5423, lead: 0.3889, wl: 0.0022, pair: 0.00583
+2026-12-16 09:49:34.004119 Epoch [067/100], Step [0081/0081], loss: 0.1203, cons_kl: 0.00386, |g_cons|/|g_sup|: 0.128, cos: +0.465, up: 0.5529, lead: 0.3973, wl: 0.0022, pair: 0.00578
+CVC-300 :  0.8739799999999998
+CVC-ClinicDB :  0.9215048387096774
+Kvasir :  0.9277200000000001
+CVC-ColonDB :  0.7980963157894739
+ETIS-LaribPolypDB :  0.779843877551021
+mean:  0.8602290064100344
+2026-12-16 09:50:55.244187 Epoch [068/100], Step [0020/0081], loss: 0.1132, cons_kl: 0.00368, |g_cons|/|g_sup|: 0.128, cos: +0.465, up: 0.5470, lead: 0.3944, wl: 0.0020, pair: 0.00514
+2026-12-16 09:51:27.557342 Epoch [068/100], Step [0040/0081], loss: 0.1120, cons_kl: 0.00334, |g_cons|/|g_sup|: 0.177, cos: +0.638, up: 0.5442, lead: 0.3872, wl: 0.0019, pair: 0.00491
+2026-12-16 09:52:05.327620 Epoch [068/100], Step [0060/0081], loss: 0.1111, cons_kl: 0.00337, |g_cons|/|g_sup|: 0.177, cos: +0.638, up: 0.5530, lead: 0.4000, wl: 0.0020, pair: 0.00513
+2026-12-16 09:52:46.202900 Epoch [068/100], Step [0080/0081], loss: 0.1135, cons_kl: 0.00365, |g_cons|/|g_sup|: 0.129, cos: +0.526, up: 0.5326, lead: 0.3796, wl: 0.0020, pair: 0.00529
+2026-12-16 09:52:47.588777 Epoch [068/100], Step [0081/0081], loss: 0.1136, cons_kl: 0.00359, |g_cons|/|g_sup|: 0.129, cos: +0.526, up: 0.5276, lead: 0.3756, wl: 0.0020, pair: 0.00517
+CVC-300 :  0.8849416666666667
+CVC-ClinicDB :  0.934085483870968
+Kvasir :  0.9272600000000001
+CVC-ColonDB :  0.7952913157894737
+ETIS-LaribPolypDB :  0.7946484693877555
+mean:  0.867245387142973
+2026-12-16 09:54:14.498213 Epoch [069/100], Step [0020/0081], loss: 0.1065, cons_kl: 0.00299, |g_cons|/|g_sup|: 0.129, cos: +0.526, up: 0.5519, lead: 0.3980, wl: 0.0019, pair: 0.00459
+2026-12-16 09:54:47.871755 Epoch [069/100], Step [0040/0081], loss: 0.1077, cons_kl: 0.00308, |g_cons|/|g_sup|: 0.129, cos: +0.526, up: 0.5565, lead: 0.4038, wl: 0.0019, pair: 0.00470
+2026-12-16 09:55:28.234829 Epoch [069/100], Step [0060/0081], loss: 0.1083, cons_kl: 0.00305, |g_cons|/|g_sup|: 0.124, cos: +0.543, up: 0.5561, lead: 0.4046, wl: 0.0018, pair: 0.00456
+2026-12-16 09:56:05.249123 Epoch [069/100], Step [0080/0081], loss: 0.1080, cons_kl: 0.00339, |g_cons|/|g_sup|: 0.124, cos: +0.543, up: 0.5342, lead: 0.3833, wl: 0.0019, pair: 0.00482
+2026-12-16 09:56:06.519310 Epoch [069/100], Step [0081/0081], loss: 0.1076, cons_kl: 0.00334, |g_cons|/|g_sup|: 0.124, cos: +0.543, up: 0.5332, lead: 0.3810, wl: 0.0019, pair: 0.00471
+CVC-300 :  0.8842499999999998
+CVC-ClinicDB :  0.9348564516129032
+Kvasir :  0.9279110000000003
+CVC-ColonDB :  0.7955102631578942
+ETIS-LaribPolypDB :  0.7949112244897962
+mean:  0.8674877878521187
+2026-12-16 09:57:33.867877 Epoch [070/100], Step [0020/0081], loss: 0.1087, cons_kl: 0.00301, |g_cons|/|g_sup|: 0.123, cos: +0.662, up: 0.5294, lead: 0.3770, wl: 0.0018, pair: 0.00453
+2026-12-16 09:58:10.626009 Epoch [070/100], Step [0040/0081], loss: 0.1067, cons_kl: 0.00309, |g_cons|/|g_sup|: 0.123, cos: +0.662, up: 0.5393, lead: 0.3895, wl: 0.0018, pair: 0.00455
+2026-12-16 09:58:46.624484 Epoch [070/100], Step [0060/0081], loss: 0.1045, cons_kl: 0.00310, |g_cons|/|g_sup|: 0.123, cos: +0.662, up: 0.5431, lead: 0.3872, wl: 0.0019, pair: 0.00479
+2026-12-16 09:59:22.797611 Epoch [070/100], Step [0080/0081], loss: 0.1045, cons_kl: 0.00286, |g_cons|/|g_sup|: 0.168, cos: +0.680, up: 0.5566, lead: 0.4037, wl: 0.0018, pair: 0.00433
+2026-12-16 09:59:24.170387 Epoch [070/100], Step [0081/0081], loss: 0.1044, cons_kl: 0.00292, |g_cons|/|g_sup|: 0.168, cos: +0.680, up: 0.5526, lead: 0.4013, wl: 0.0018, pair: 0.00449
+CVC-300 :  0.8912950000000002
+CVC-ClinicDB :  0.9414467741935483
+Kvasir :  0.926591
+CVC-ColonDB :  0.8019376315789475
+ETIS-LaribPolypDB :  0.802620918367347
+mean:  0.8727782648279685
+############################## best 0.8727782648279685 epoch 70
+2026-12-16 10:00:57.281755 Epoch [071/100], Step [0020/0081], loss: 0.1035, cons_kl: 0.00302, |g_cons|/|g_sup|: 0.168, cos: +0.680, up: 0.5362, lead: 0.3840, wl: 0.0018, pair: 0.00461
+2026-12-16 10:01:30.038479 Epoch [071/100], Step [0040/0081], loss: 0.1042, cons_kl: 0.00275, |g_cons|/|g_sup|: 0.145, cos: +0.741, up: 0.5519, lead: 0.3920, wl: 0.0018, pair: 0.00417
+2026-12-16 10:02:07.898714 Epoch [071/100], Step [0060/0081], loss: 0.1043, cons_kl: 0.00300, |g_cons|/|g_sup|: 0.145, cos: +0.741, up: 0.5472, lead: 0.3956, wl: 0.0018, pair: 0.00458
+2026-12-16 10:02:44.409011 Epoch [071/100], Step [0080/0081], loss: 0.1034, cons_kl: 0.00285, |g_cons|/|g_sup|: 0.161, cos: +0.646, up: 0.5350, lead: 0.3895, wl: 0.0018, pair: 0.00429
+2026-12-16 10:02:45.843470 Epoch [071/100], Step [0081/0081], loss: 0.1032, cons_kl: 0.00293, |g_cons|/|g_sup|: 0.161, cos: +0.646, up: 0.5426, lead: 0.3930, wl: 0.0018, pair: 0.00441
+CVC-300 :  0.8870066666666665
+CVC-ClinicDB :  0.9420516129032257
+Kvasir :  0.9280629999999997
+CVC-ColonDB :  0.798721052631579
+ETIS-LaribPolypDB :  0.8050596938775512
+mean:  0.8721804052158044
+2026-12-16 10:04:17.525247 Epoch [072/100], Step [0020/0081], loss: 0.1023, cons_kl: 0.00303, |g_cons|/|g_sup|: 0.161, cos: +0.646, up: 0.5416, lead: 0.3839, wl: 0.0018, pair: 0.00458
+2026-12-16 10:04:50.670031 Epoch [072/100], Step [0040/0081], loss: 0.1034, cons_kl: 0.00282, |g_cons|/|g_sup|: 0.161, cos: +0.646, up: 0.5618, lead: 0.4051, wl: 0.0017, pair: 0.00433
+2026-12-16 10:05:29.832008 Epoch [072/100], Step [0060/0081], loss: 0.1041, cons_kl: 0.00295, |g_cons|/|g_sup|: 0.099, cos: +0.570, up: 0.5459, lead: 0.3888, wl: 0.0018, pair: 0.00453
+2026-12-16 10:06:10.005595 Epoch [072/100], Step [0080/0081], loss: 0.1047, cons_kl: 0.00310, |g_cons|/|g_sup|: 0.099, cos: +0.570, up: 0.5373, lead: 0.3816, wl: 0.0018, pair: 0.00448
+2026-12-16 10:06:11.459546 Epoch [072/100], Step [0081/0081], loss: 0.1042, cons_kl: 0.00305, |g_cons|/|g_sup|: 0.099, cos: +0.570, up: 0.5386, lead: 0.3827, wl: 0.0018, pair: 0.00438
+CVC-300 :  0.8878516666666668
+CVC-ClinicDB :  0.9321774193548389
+Kvasir :  0.9264220000000002
+CVC-ColonDB :  0.7987807894736847
+ETIS-LaribPolypDB :  0.7944923469387755
+mean:  0.8679448444867932
+2026-12-16 10:07:44.280528 Epoch [073/100], Step [0020/0081], loss: 0.1044, cons_kl: 0.00293, |g_cons|/|g_sup|: 0.066, cos: +0.592, up: 0.5597, lead: 0.4015, wl: 0.0018, pair: 0.00459
+2026-12-16 10:08:17.920218 Epoch [073/100], Step [0040/0081], loss: 0.1050, cons_kl: 0.00295, |g_cons|/|g_sup|: 0.066, cos: +0.592, up: 0.5388, lead: 0.3851, wl: 0.0018, pair: 0.00432
+2026-12-16 10:08:58.576579 Epoch [073/100], Step [0060/0081], loss: 0.1049, cons_kl: 0.00299, |g_cons|/|g_sup|: 0.066, cos: +0.592, up: 0.5482, lead: 0.3905, wl: 0.0018, pair: 0.00455
+2026-12-16 10:09:42.574469 Epoch [073/100], Step [0080/0081], loss: 0.1040, cons_kl: 0.00290, |g_cons|/|g_sup|: 0.173, cos: +0.530, up: 0.5599, lead: 0.4007, wl: 0.0017, pair: 0.00436
+2026-12-16 10:09:44.015788 Epoch [073/100], Step [0081/0081], loss: 0.1041, cons_kl: 0.00289, |g_cons|/|g_sup|: 0.173, cos: +0.530, up: 0.5650, lead: 0.4059, wl: 0.0017, pair: 0.00433
+CVC-300 :  0.8815066666666668
+CVC-ClinicDB :  0.9415596774193551
+Kvasir :  0.9283890000000004
+CVC-ColonDB :  0.7941281578947373
+ETIS-LaribPolypDB :  0.80412806122449
+mean:  0.8699423126410499
+2026-12-16 10:11:08.201103 Epoch [074/100], Step [0020/0081], loss: 0.1068, cons_kl: 0.00302, |g_cons|/|g_sup|: 0.173, cos: +0.530, up: 0.5625, lead: 0.4046, wl: 0.0018, pair: 0.00471
+2026-12-16 10:11:47.940719 Epoch [074/100], Step [0040/0081], loss: 0.1058, cons_kl: 0.00279, |g_cons|/|g_sup|: 0.112, cos: +0.764, up: 0.5483, lead: 0.3949, wl: 0.0017, pair: 0.00418
+2026-12-16 10:12:29.447465 Epoch [074/100], Step [0060/0081], loss: 0.1040, cons_kl: 0.00292, |g_cons|/|g_sup|: 0.112, cos: +0.764, up: 0.5510, lead: 0.3990, wl: 0.0018, pair: 0.00437
+2026-12-16 10:13:11.951031 Epoch [074/100], Step [0080/0081], loss: 0.1018, cons_kl: 0.00281, |g_cons|/|g_sup|: 0.112, cos: +0.764, up: 0.5491, lead: 0.3959, wl: 0.0018, pair: 0.00434
+2026-12-16 10:13:13.248024 Epoch [074/100], Step [0081/0081], loss: 0.1017, cons_kl: 0.00277, |g_cons|/|g_sup|: 0.112, cos: +0.764, up: 0.5427, lead: 0.3915, wl: 0.0018, pair: 0.00423
+CVC-300 :  0.8863716666666668
+CVC-ClinicDB :  0.9309790322580648
+Kvasir :  0.9272250000000001
+CVC-ColonDB :  0.7983647368421057
+ETIS-LaribPolypDB :  0.7914204081632651
+mean:  0.8668721687860206
+2026-12-16 10:14:36.899940 Epoch [075/100], Step [0020/0081], loss: 0.1042, cons_kl: 0.00294, |g_cons|/|g_sup|: 0.122, cos: +0.607, up: 0.5445, lead: 0.3891, wl: 0.0017, pair: 0.00455
+2026-12-16 10:15:16.510845 Epoch [075/100], Step [0040/0081], loss: 0.1030, cons_kl: 0.00300, |g_cons|/|g_sup|: 0.122, cos: +0.607, up: 0.5431, lead: 0.3909, wl: 0.0018, pair: 0.00476
+2026-12-16 10:15:55.481472 Epoch [075/100], Step [0060/0081], loss: 0.1041, cons_kl: 0.00321, |g_cons|/|g_sup|: 0.199, cos: +0.712, up: 0.5585, lead: 0.3963, wl: 0.0018, pair: 0.00479
+2026-12-16 10:16:34.530025 Epoch [075/100], Step [0080/0081], loss: 0.1039, cons_kl: 0.00298, |g_cons|/|g_sup|: 0.199, cos: +0.712, up: 0.5415, lead: 0.3872, wl: 0.0018, pair: 0.00458
+2026-12-16 10:16:35.837403 Epoch [075/100], Step [0081/0081], loss: 0.1039, cons_kl: 0.00289, |g_cons|/|g_sup|: 0.199, cos: +0.712, up: 0.5502, lead: 0.3979, wl: 0.0018, pair: 0.00446
+CVC-300 :  0.88604
+CVC-ClinicDB :  0.939617741935484
+Kvasir :  0.9280840000000002
+CVC-ColonDB :  0.7899152631578944
+ETIS-LaribPolypDB :  0.7891903061224489
+mean:  0.8665694622431654
+2026-12-16 10:18:10.041749 Epoch [076/100], Step [0020/0081], loss: 0.1037, cons_kl: 0.00294, |g_cons|/|g_sup|: 0.199, cos: +0.712, up: 0.5452, lead: 0.3912, wl: 0.0018, pair: 0.00450
+2026-12-16 10:18:45.697045 Epoch [076/100], Step [0040/0081], loss: 0.1028, cons_kl: 0.00312, |g_cons|/|g_sup|: 0.130, cos: +0.554, up: 0.5604, lead: 0.4041, wl: 0.0018, pair: 0.00462
+2026-12-16 10:19:26.884092 Epoch [076/100], Step [0060/0081], loss: 0.1023, cons_kl: 0.00278, |g_cons|/|g_sup|: 0.130, cos: +0.554, up: 0.5619, lead: 0.4035, wl: 0.0017, pair: 0.00441
+2026-12-16 10:20:11.430281 Epoch [076/100], Step [0080/0081], loss: 0.1049, cons_kl: 0.00361, |g_cons|/|g_sup|: 0.106, cos: +0.661, up: 0.5397, lead: 0.3847, wl: 0.0018, pair: 0.00535
+2026-12-16 10:20:12.679633 Epoch [076/100], Step [0081/0081], loss: 0.1047, cons_kl: 0.00362, |g_cons|/|g_sup|: 0.106, cos: +0.661, up: 0.5363, lead: 0.3818, wl: 0.0018, pair: 0.00532
+CVC-300 :  0.8861733333333335
+CVC-ClinicDB :  0.9249306451612905
+Kvasir :  0.9277400000000001
+CVC-ColonDB :  0.8017239473684217
+ETIS-LaribPolypDB :  0.7781000000000001
+mean:  0.8637335851726092
+2026-12-16 10:21:39.257186 Epoch [077/100], Step [0020/0081], loss: 0.1072, cons_kl: 0.00337, |g_cons|/|g_sup|: 0.106, cos: +0.661, up: 0.5344, lead: 0.3806, wl: 0.0019, pair: 0.00499
+2026-12-16 10:22:19.730211 Epoch [077/100], Step [0040/0081], loss: 0.1059, cons_kl: 0.00330, |g_cons|/|g_sup|: 0.106, cos: +0.661, up: 0.5626, lead: 0.4049, wl: 0.0018, pair: 0.00499
+2026-12-16 10:22:59.811793 Epoch [077/100], Step [0060/0081], loss: 0.1039, cons_kl: 0.00325, |g_cons|/|g_sup|: 0.134, cos: +0.760, up: 0.5424, lead: 0.3872, wl: 0.0018, pair: 0.00470
+2026-12-16 10:23:39.928647 Epoch [077/100], Step [0080/0081], loss: 0.1035, cons_kl: 0.00304, |g_cons|/|g_sup|: 0.134, cos: +0.760, up: 0.5574, lead: 0.3981, wl: 0.0018, pair: 0.00469
+2026-12-16 10:23:41.248968 Epoch [077/100], Step [0081/0081], loss: 0.1036, cons_kl: 0.00306, |g_cons|/|g_sup|: 0.134, cos: +0.760, up: 0.5608, lead: 0.4006, wl: 0.0018, pair: 0.00468
+CVC-300 :  0.8889283333333334
+CVC-ClinicDB :  0.933367741935484
+Kvasir :  0.9271079999999995
+CVC-ColonDB :  0.7971926315789482
+ETIS-LaribPolypDB :  0.7944530612244899
+mean:  0.8682099536144511
+2026-12-16 10:25:03.294067 Epoch [078/100], Step [0020/0081], loss: 0.1059, cons_kl: 0.00300, |g_cons|/|g_sup|: 0.126, cos: +0.691, up: 0.5700, lead: 0.4107, wl: 0.0018, pair: 0.00466
+2026-12-16 10:25:39.477945 Epoch [078/100], Step [0040/0081], loss: 0.1054, cons_kl: 0.00299, |g_cons|/|g_sup|: 0.126, cos: +0.691, up: 0.5400, lead: 0.3856, wl: 0.0018, pair: 0.00446
+2026-12-16 10:26:21.305493 Epoch [078/100], Step [0060/0081], loss: 0.1041, cons_kl: 0.00286, |g_cons|/|g_sup|: 0.126, cos: +0.691, up: 0.5444, lead: 0.3893, wl: 0.0018, pair: 0.00453
+2026-12-16 10:27:06.402289 Epoch [078/100], Step [0080/0081], loss: 0.1015, cons_kl: 0.00284, |g_cons|/|g_sup|: 0.190, cos: +0.589, up: 0.5554, lead: 0.4010, wl: 0.0017, pair: 0.00443
+2026-12-16 10:27:07.737527 Epoch [078/100], Step [0081/0081], loss: 0.1011, cons_kl: 0.00285, |g_cons|/|g_sup|: 0.190, cos: +0.589, up: 0.5585, lead: 0.4033, wl: 0.0017, pair: 0.00439
+CVC-300 :  0.87142
+CVC-ClinicDB :  0.9279338709677419
+Kvasir :  0.9258000000000002
+CVC-ColonDB :  0.7918094736842102
+ETIS-LaribPolypDB :  0.7942586734693882
+mean:  0.8622444036242681
+2026-12-16 10:28:29.844009 Epoch [079/100], Step [0020/0081], loss: 0.1050, cons_kl: 0.00322, |g_cons|/|g_sup|: 0.190, cos: +0.589, up: 0.5593, lead: 0.4010, wl: 0.0017, pair: 0.00489
+2026-12-16 10:29:11.400488 Epoch [079/100], Step [0040/0081], loss: 0.1091, cons_kl: 0.00374, |g_cons|/|g_sup|: 0.131, cos: +0.659, up: 0.5503, lead: 0.3938, wl: 0.0020, pair: 0.00539
+2026-12-16 10:29:54.624582 Epoch [079/100], Step [0060/0081], loss: 0.1102, cons_kl: 0.00321, |g_cons|/|g_sup|: 0.131, cos: +0.659, up: 0.5677, lead: 0.4128, wl: 0.0019, pair: 0.00504
+2026-12-16 10:30:41.321142 Epoch [079/100], Step [0080/0081], loss: 0.1067, cons_kl: 0.00326, |g_cons|/|g_sup|: 0.131, cos: +0.659, up: 0.5623, lead: 0.4103, wl: 0.0019, pair: 0.00501
+2026-12-16 10:30:42.487625 Epoch [079/100], Step [0081/0081], loss: 0.1060, cons_kl: 0.00321, |g_cons|/|g_sup|: 0.131, cos: +0.659, up: 0.5536, lead: 0.4016, wl: 0.0019, pair: 0.00488
+CVC-300 :  0.8828699999999999
+CVC-ClinicDB :  0.9264774193548386
+Kvasir :  0.9294130000000002
+CVC-ColonDB :  0.7971550000000005
+ETIS-LaribPolypDB :  0.7874479591836735
+mean:  0.8646726757077026
+2026-12-16 10:32:08.053176 Epoch [080/100], Step [0020/0081], loss: 0.1016, cons_kl: 0.00285, |g_cons|/|g_sup|: 0.183, cos: +0.641, up: 0.5616, lead: 0.4060, wl: 0.0018, pair: 0.00461
+2026-12-16 10:32:49.146477 Epoch [080/100], Step [0040/0081], loss: 0.1028, cons_kl: 0.00303, |g_cons|/|g_sup|: 0.183, cos: +0.641, up: 0.5666, lead: 0.4071, wl: 0.0017, pair: 0.00443
+2026-12-16 10:33:28.827599 Epoch [080/100], Step [0060/0081], loss: 0.1048, cons_kl: 0.00324, |g_cons|/|g_sup|: 0.141, cos: +0.689, up: 0.5752, lead: 0.4122, wl: 0.0018, pair: 0.00470
+2026-12-16 10:34:10.054239 Epoch [080/100], Step [0080/0081], loss: 0.1025, cons_kl: 0.00342, |g_cons|/|g_sup|: 0.141, cos: +0.689, up: 0.5510, lead: 0.3944, wl: 0.0017, pair: 0.00501
+2026-12-16 10:34:11.304099 Epoch [080/100], Step [0081/0081], loss: 0.1033, cons_kl: 0.00353, |g_cons|/|g_sup|: 0.141, cos: +0.689, up: 0.5490, lead: 0.3927, wl: 0.0018, pair: 0.00521
+CVC-300 :  0.8808933333333333
+CVC-ClinicDB :  0.9286951612903226
+Kvasir :  0.9257100000000001
+CVC-ColonDB :  0.796336315789473
+ETIS-LaribPolypDB :  0.7902984693877556
+mean:  0.8643866559601768
+2026-12-16 10:35:44.136592 Epoch [081/100], Step [0020/0081], loss: 0.1015, cons_kl: 0.00305, |g_cons|/|g_sup|: 0.121, cos: +0.659, up: 0.5622, lead: 0.4039, wl: 0.0018, pair: 0.00463
+2026-12-16 10:36:20.408087 Epoch [081/100], Step [0040/0081], loss: 0.1016, cons_kl: 0.00319, |g_cons|/|g_sup|: 0.121, cos: +0.659, up: 0.5615, lead: 0.4041, wl: 0.0018, pair: 0.00487
+2026-12-16 10:37:04.510795 Epoch [081/100], Step [0060/0081], loss: 0.1020, cons_kl: 0.00307, |g_cons|/|g_sup|: 0.121, cos: +0.659, up: 0.5446, lead: 0.3866, wl: 0.0017, pair: 0.00455
+2026-12-16 10:37:49.536777 Epoch [081/100], Step [0080/0081], loss: 0.1025, cons_kl: 0.00307, |g_cons|/|g_sup|: 0.105, cos: +0.623, up: 0.5374, lead: 0.3852, wl: 0.0018, pair: 0.00478
+2026-12-16 10:37:50.983584 Epoch [081/100], Step [0081/0081], loss: 0.1026, cons_kl: 0.00305, |g_cons|/|g_sup|: 0.105, cos: +0.623, up: 0.5420, lead: 0.3881, wl: 0.0018, pair: 0.00475
+CVC-300 :  0.8702983333333332
+CVC-ClinicDB :  0.9252241935483874
+Kvasir :  0.9262360000000001
+CVC-ColonDB :  0.8000494736842109
+ETIS-LaribPolypDB :  0.7807545918367347
+mean:  0.8605125184805333
+2026-12-16 10:39:19.569752 Epoch [082/100], Step [0020/0081], loss: 0.0999, cons_kl: 0.00284, |g_cons|/|g_sup|: 0.105, cos: +0.623, up: 0.5430, lead: 0.3857, wl: 0.0017, pair: 0.00454
+2026-12-16 10:39:56.674018 Epoch [082/100], Step [0040/0081], loss: 0.1027, cons_kl: 0.00329, |g_cons|/|g_sup|: 0.163, cos: +0.725, up: 0.5571, lead: 0.4009, wl: 0.0018, pair: 0.00491
+2026-12-16 10:40:37.335028 Epoch [082/100], Step [0060/0081], loss: 0.1038, cons_kl: 0.00337, |g_cons|/|g_sup|: 0.163, cos: +0.725, up: 0.5531, lead: 0.3956, wl: 0.0018, pair: 0.00512
+2026-12-16 10:41:18.025002 Epoch [082/100], Step [0080/0081], loss: 0.1037, cons_kl: 0.00309, |g_cons|/|g_sup|: 0.163, cos: +0.725, up: 0.5494, lead: 0.3921, wl: 0.0018, pair: 0.00479
+2026-12-16 10:41:19.376950 Epoch [082/100], Step [0081/0081], loss: 0.1034, cons_kl: 0.00314, |g_cons|/|g_sup|: 0.163, cos: +0.725, up: 0.5523, lead: 0.3947, wl: 0.0018, pair: 0.00483
+CVC-300 :  0.8812099999999998
+CVC-ClinicDB :  0.9336709677419355
+Kvasir :  0.9264300000000005
+CVC-ColonDB :  0.795982105263157
+ETIS-LaribPolypDB :  0.7971168367346937
+mean:  0.8668819819479573
+2026-12-16 10:42:52.731374 Epoch [083/100], Step [0020/0081], loss: 0.1012, cons_kl: 0.00306, |g_cons|/|g_sup|: 0.176, cos: +0.826, up: 0.5300, lead: 0.3748, wl: 0.0018, pair: 0.00472
+2026-12-16 10:43:27.919819 Epoch [083/100], Step [0040/0081], loss: 0.1013, cons_kl: 0.00284, |g_cons|/|g_sup|: 0.176, cos: +0.826, up: 0.5441, lead: 0.3840, wl: 0.0017, pair: 0.00447
+2026-12-16 10:44:08.422711 Epoch [083/100], Step [0060/0081], loss: 0.1014, cons_kl: 0.00302, |g_cons|/|g_sup|: 0.141, cos: +0.713, up: 0.5485, lead: 0.3910, wl: 0.0018, pair: 0.00475
+2026-12-16 10:44:51.925302 Epoch [083/100], Step [0080/0081], loss: 0.1022, cons_kl: 0.00272, |g_cons|/|g_sup|: 0.141, cos: +0.713, up: 0.5610, lead: 0.4023, wl: 0.0017, pair: 0.00431
+2026-12-16 10:44:53.334230 Epoch [083/100], Step [0081/0081], loss: 0.1018, cons_kl: 0.00271, |g_cons|/|g_sup|: 0.141, cos: +0.713, up: 0.5576, lead: 0.3993, wl: 0.0017, pair: 0.00436
+CVC-300 :  0.8742349999999998
+CVC-ClinicDB :  0.9289451612903227
+Kvasir :  0.927227
+CVC-ColonDB :  0.7871373684210525
+ETIS-LaribPolypDB :  0.8016035714285716
+mean:  0.8638296202279893
+2026-12-16 10:46:20.840111 Epoch [084/100], Step [0020/0081], loss: 0.0988, cons_kl: 0.00294, |g_cons|/|g_sup|: 0.141, cos: +0.713, up: 0.5508, lead: 0.3952, wl: 0.0017, pair: 0.00461
+2026-12-16 10:46:59.270123 Epoch [084/100], Step [0040/0081], loss: 0.0997, cons_kl: 0.00307, |g_cons|/|g_sup|: 0.203, cos: +0.558, up: 0.5651, lead: 0.4052, wl: 0.0018, pair: 0.00486
+2026-12-16 10:47:42.861495 Epoch [084/100], Step [0060/0081], loss: 0.1000, cons_kl: 0.00290, |g_cons|/|g_sup|: 0.203, cos: +0.558, up: 0.5566, lead: 0.3927, wl: 0.0017, pair: 0.00444
+2026-12-16 10:48:27.175104 Epoch [084/100], Step [0080/0081], loss: 0.0992, cons_kl: 0.00299, |g_cons|/|g_sup|: 0.143, cos: +0.667, up: 0.5463, lead: 0.3888, wl: 0.0018, pair: 0.00456
+2026-12-16 10:48:28.490343 Epoch [084/100], Step [0081/0081], loss: 0.0993, cons_kl: 0.00294, |g_cons|/|g_sup|: 0.143, cos: +0.667, up: 0.5424, lead: 0.3850, wl: 0.0018, pair: 0.00452
+CVC-300 :  0.8801816666666668
+CVC-ClinicDB :  0.929135483870968
+Kvasir :  0.9277239999999998
+CVC-ColonDB :  0.7939565789473682
+ETIS-LaribPolypDB :  0.7981530612244899
+mean:  0.8658301581418983
+2026-12-16 10:49:58.491531 Epoch [085/100], Step [0020/0081], loss: 0.1017, cons_kl: 0.00333, |g_cons|/|g_sup|: 0.143, cos: +0.667, up: 0.5550, lead: 0.3948, wl: 0.0018, pair: 0.00487
+2026-12-16 10:50:38.831023 Epoch [085/100], Step [0040/0081], loss: 0.1011, cons_kl: 0.00296, |g_cons|/|g_sup|: 0.143, cos: +0.667, up: 0.5615, lead: 0.4002, wl: 0.0018, pair: 0.00461
+2026-12-16 10:51:18.118461 Epoch [085/100], Step [0060/0081], loss: 0.0991, cons_kl: 0.00284, |g_cons|/|g_sup|: 0.120, cos: +0.726, up: 0.5466, lead: 0.3896, wl: 0.0017, pair: 0.00442
+2026-12-16 10:51:56.893022 Epoch [085/100], Step [0080/0081], loss: 0.0978, cons_kl: 0.00280, |g_cons|/|g_sup|: 0.120, cos: +0.726, up: 0.5450, lead: 0.3883, wl: 0.0017, pair: 0.00437
+2026-12-16 10:51:58.237577 Epoch [085/100], Step [0081/0081], loss: 0.0977, cons_kl: 0.00281, |g_cons|/|g_sup|: 0.120, cos: +0.726, up: 0.5436, lead: 0.3872, wl: 0.0017, pair: 0.00429
+CVC-300 :  0.8779666666666668
+CVC-ClinicDB :  0.9275403225806452
+Kvasir :  0.9242159999999994
+CVC-ColonDB :  0.7857152631578945
+ETIS-LaribPolypDB :  0.8006285714285718
+mean:  0.8632133647667555
+2026-12-16 10:53:23.149784 Epoch [086/100], Step [0020/0081], loss: 0.0986, cons_kl: 0.00298, |g_cons|/|g_sup|: 0.112, cos: +0.581, up: 0.5546, lead: 0.3954, wl: 0.0017, pair: 0.00443
+2026-12-16 10:54:04.985232 Epoch [086/100], Step [0040/0081], loss: 0.0977, cons_kl: 0.00264, |g_cons|/|g_sup|: 0.112, cos: +0.581, up: 0.5536, lead: 0.3977, wl: 0.0016, pair: 0.00416
+2026-12-16 10:54:49.948246 Epoch [086/100], Step [0060/0081], loss: 0.0971, cons_kl: 0.00300, |g_cons|/|g_sup|: 0.112, cos: +0.581, up: 0.5292, lead: 0.3765, wl: 0.0017, pair: 0.00449
+2026-12-16 10:55:33.244742 Epoch [086/100], Step [0080/0081], loss: 0.0987, cons_kl: 0.00313, |g_cons|/|g_sup|: 0.132, cos: +0.545, up: 0.5479, lead: 0.3942, wl: 0.0017, pair: 0.00477
+2026-12-16 10:55:34.673429 Epoch [086/100], Step [0081/0081], loss: 0.0987, cons_kl: 0.00313, |g_cons|/|g_sup|: 0.132, cos: +0.545, up: 0.5527, lead: 0.3968, wl: 0.0017, pair: 0.00474
+CVC-300 :  0.8791550000000004
+CVC-ClinicDB :  0.9320903225806452
+Kvasir :  0.9307500000000001
+CVC-ColonDB :  0.799035789473684
+ETIS-LaribPolypDB :  0.7982086734693876
+mean:  0.8678479571047435
+2026-12-16 10:56:58.048396 Epoch [087/100], Step [0020/0081], loss: 0.1013, cons_kl: 0.00344, |g_cons|/|g_sup|: 0.132, cos: +0.545, up: 0.5439, lead: 0.3866, wl: 0.0018, pair: 0.00554
+2026-12-16 10:57:36.970038 Epoch [087/100], Step [0040/0081], loss: 0.1048, cons_kl: 0.00422, |g_cons|/|g_sup|: 0.155, cos: +0.569, up: 0.5618, lead: 0.3970, wl: 0.0020, pair: 0.00580
+2026-12-16 10:58:20.007241 Epoch [087/100], Step [0060/0081], loss: 0.1052, cons_kl: 0.00358, |g_cons|/|g_sup|: 0.155, cos: +0.569, up: 0.5585, lead: 0.4025, wl: 0.0019, pair: 0.00563
+2026-12-16 10:59:01.947314 Epoch [087/100], Step [0080/0081], loss: 0.1456, cons_kl: 0.02375, |g_cons|/|g_sup|: 0.155, cos: +0.569, up: 0.5795, lead: 0.4221, wl: 0.0038, pair: 0.02444
+2026-12-16 10:59:03.223420 Epoch [087/100], Step [0081/0081], loss: 0.1474, cons_kl: 0.02372, |g_cons|/|g_sup|: 0.155, cos: +0.569, up: 0.5736, lead: 0.4169, wl: 0.0038, pair: 0.02500
+CVC-300 :  0.8570333333333333
+CVC-ClinicDB :  0.8856387096774193
+Kvasir :  0.8731469999999998
+CVC-ColonDB :  0.7029673684210531
+ETIS-LaribPolypDB :  0.6823785714285718
+mean:  0.8002329965720755
+2026-12-16 11:00:26.885983 Epoch [088/100], Step [0020/0081], loss: 0.2263, cons_kl: 0.02273, |g_cons|/|g_sup|: 0.501, cos: +0.660, up: 0.5876, lead: 0.4266, wl: 0.0053, pair: 0.03283
+2026-12-16 11:01:05.534076 Epoch [088/100], Step [0040/0081], loss: 0.2121, cons_kl: 0.01308, |g_cons|/|g_sup|: 0.501, cos: +0.660, up: 0.5854, lead: 0.4224, wl: 0.0047, pair: 0.02064
+2026-12-16 11:01:41.989311 Epoch [088/100], Step [0060/0081], loss: 0.1738, cons_kl: 0.00724, |g_cons|/|g_sup|: 0.225, cos: +0.655, up: 0.5697, lead: 0.4074, wl: 0.0034, pair: 0.01026
+2026-12-16 11:02:21.767482 Epoch [088/100], Step [0080/0081], loss: 0.1506, cons_kl: 0.01089, |g_cons|/|g_sup|: 0.225, cos: +0.655, up: 0.5750, lead: 0.4115, wl: 0.0033, pair: 0.01300
+2026-12-16 11:02:23.077380 Epoch [088/100], Step [0081/0081], loss: 0.1512, cons_kl: 0.01173, |g_cons|/|g_sup|: 0.225, cos: +0.655, up: 0.5811, lead: 0.4197, wl: 0.0036, pair: 0.01375
+CVC-300 :  0.8441383333333331
+CVC-ClinicDB :  0.9123274193548385
+Kvasir :  0.9131549999999998
+CVC-ColonDB :  0.7770834210526313
+ETIS-LaribPolypDB :  0.7455719387755104
+mean:  0.8384552225032627
+2026-12-16 11:03:53.333498 Epoch [089/100], Step [0020/0081], loss: 0.1292, cons_kl: 0.00568, |g_cons|/|g_sup|: 0.225, cos: +0.655, up: 0.5721, lead: 0.4171, wl: 0.0028, pair: 0.00805
+2026-12-16 11:04:29.583944 Epoch [089/100], Step [0040/0081], loss: 0.1246, cons_kl: 0.00457, |g_cons|/|g_sup|: 0.162, cos: +0.650, up: 0.5669, lead: 0.4098, wl: 0.0024, pair: 0.00671
+2026-12-16 11:05:11.331427 Epoch [089/100], Step [0060/0081], loss: 0.1186, cons_kl: 0.00456, |g_cons|/|g_sup|: 0.162, cos: +0.650, up: 0.5621, lead: 0.4079, wl: 0.0023, pair: 0.00640
+2026-12-16 11:05:55.729758 Epoch [089/100], Step [0080/0081], loss: 0.1152, cons_kl: 0.00423, |g_cons|/|g_sup|: 0.160, cos: +0.723, up: 0.5457, lead: 0.3932, wl: 0.0021, pair: 0.00590
+2026-12-16 11:05:57.138036 Epoch [089/100], Step [0081/0081], loss: 0.1150, cons_kl: 0.00418, |g_cons|/|g_sup|: 0.160, cos: +0.723, up: 0.5460, lead: 0.3923, wl: 0.0021, pair: 0.00582
+CVC-300 :  0.8683066666666667
+CVC-ClinicDB :  0.9212548387096778
+Kvasir :  0.9222390000000001
+CVC-ColonDB :  0.7882250000000008
+ETIS-LaribPolypDB :  0.7741632653061225
+mean:  0.8548377541364935
+2026-12-16 11:07:26.647344 Epoch [090/100], Step [0020/0081], loss: 0.1044, cons_kl: 0.00359, |g_cons|/|g_sup|: 0.160, cos: +0.723, up: 0.5460, lead: 0.3900, wl: 0.0020, pair: 0.00511
+2026-12-16 11:08:03.796817 Epoch [090/100], Step [0040/0081], loss: 0.1039, cons_kl: 0.00346, |g_cons|/|g_sup|: 0.160, cos: +0.723, up: 0.5472, lead: 0.3923, wl: 0.0019, pair: 0.00509
+2026-12-16 11:08:44.465846 Epoch [090/100], Step [0060/0081], loss: 0.1036, cons_kl: 0.00327, |g_cons|/|g_sup|: 0.154, cos: +0.558, up: 0.5616, lead: 0.4040, wl: 0.0018, pair: 0.00476
+2026-12-16 11:09:24.779311 Epoch [090/100], Step [0080/0081], loss: 0.1031, cons_kl: 0.00343, |g_cons|/|g_sup|: 0.154, cos: +0.558, up: 0.5465, lead: 0.3950, wl: 0.0019, pair: 0.00498
+2026-12-16 11:09:25.927327 Epoch [090/100], Step [0081/0081], loss: 0.1027, cons_kl: 0.00343, |g_cons|/|g_sup|: 0.154, cos: +0.558, up: 0.5506, lead: 0.3975, wl: 0.0018, pair: 0.00490
+CVC-300 :  0.870885
+CVC-ClinicDB :  0.9216451612903227
+Kvasir :  0.9172710000000005
+CVC-ColonDB :  0.7797265789473691
+ETIS-LaribPolypDB :  0.7953561224489794
+mean:  0.8569767725373343
+2026-12-16 11:10:54.679043 Epoch [091/100], Step [0020/0081], loss: 0.0975, cons_kl: 0.00321, |g_cons|/|g_sup|: 0.142, cos: +0.589, up: 0.5594, lead: 0.4072, wl: 0.0018, pair: 0.00479
+2026-12-16 11:11:34.243739 Epoch [091/100], Step [0040/0081], loss: 0.0970, cons_kl: 0.00316, |g_cons|/|g_sup|: 0.142, cos: +0.589, up: 0.5433, lead: 0.3906, wl: 0.0018, pair: 0.00461
+2026-12-16 11:12:15.322473 Epoch [091/100], Step [0060/0081], loss: 0.0970, cons_kl: 0.00311, |g_cons|/|g_sup|: 0.174, cos: +0.702, up: 0.5468, lead: 0.3943, wl: 0.0016, pair: 0.00446
+2026-12-16 11:12:56.234541 Epoch [091/100], Step [0080/0081], loss: 0.0975, cons_kl: 0.00337, |g_cons|/|g_sup|: 0.174, cos: +0.702, up: 0.5479, lead: 0.3959, wl: 0.0018, pair: 0.00480
+2026-12-16 11:12:57.568995 Epoch [091/100], Step [0081/0081], loss: 0.0975, cons_kl: 0.00333, |g_cons|/|g_sup|: 0.174, cos: +0.702, up: 0.5509, lead: 0.3972, wl: 0.0017, pair: 0.00461
+CVC-300 :  0.8678950000000001
+CVC-ClinicDB :  0.9229822580645163
+Kvasir :  0.9197150000000001
+CVC-ColonDB :  0.7895784210526322
+ETIS-LaribPolypDB :  0.7906500000000002
+mean:  0.8581641358234299
+2026-12-16 11:14:20.049949 Epoch [092/100], Step [0020/0081], loss: 0.0908, cons_kl: 0.00289, |g_cons|/|g_sup|: 0.174, cos: +0.702, up: 0.5429, lead: 0.3909, wl: 0.0017, pair: 0.00427
+2026-12-16 11:15:02.156496 Epoch [092/100], Step [0040/0081], loss: 0.0917, cons_kl: 0.00279, |g_cons|/|g_sup|: 0.133, cos: +0.605, up: 0.5491, lead: 0.3931, wl: 0.0016, pair: 0.00405
+2026-12-16 11:15:45.976449 Epoch [092/100], Step [0060/0081], loss: 0.0997, cons_kl: 0.00879, |g_cons|/|g_sup|: 0.133, cos: +0.605, up: 0.5375, lead: 0.3843, wl: 0.0019, pair: 0.00708
+2026-12-16 11:16:30.078758 Epoch [092/100], Step [0080/0081], loss: 0.1040, cons_kl: 0.00341, |g_cons|/|g_sup|: 0.149, cos: +0.619, up: 0.5519, lead: 0.3974, wl: 0.0018, pair: 0.00502
+2026-12-16 11:16:31.380570 Epoch [092/100], Step [0081/0081], loss: 0.1038, cons_kl: 0.00326, |g_cons|/|g_sup|: 0.149, cos: +0.619, up: 0.5544, lead: 0.3973, wl: 0.0018, pair: 0.00486
+CVC-300 :  0.8592749999999998
+CVC-ClinicDB :  0.9139790322580643
+Kvasir :  0.9221200000000005
+CVC-ColonDB :  0.7915036842105257
+ETIS-LaribPolypDB :  0.7824602040816329
+mean:  0.8538675841100446
+2026-12-16 11:17:57.466088 Epoch [093/100], Step [0020/0081], loss: 0.1043, cons_kl: 0.00442, |g_cons|/|g_sup|: 0.149, cos: +0.619, up: 0.5715, lead: 0.4087, wl: 0.0019, pair: 0.00734
+2026-12-16 11:18:32.156251 Epoch [093/100], Step [0040/0081], loss: 0.1180, cons_kl: 0.01918, |g_cons|/|g_sup|: 0.149, cos: +0.619, up: 0.5649, lead: 0.4064, wl: 0.0032, pair: 0.01966
+2026-12-16 11:19:13.794080 Epoch [093/100], Step [0060/0081], loss: 0.1409, cons_kl: 0.00702, |g_cons|/|g_sup|: 0.607, cos: +0.871, up: 0.5673, lead: 0.4061, wl: 0.0029, pair: 0.01113
+2026-12-16 11:19:55.013685 Epoch [093/100], Step [0080/0081], loss: 0.1325, cons_kl: 0.00482, |g_cons|/|g_sup|: 0.607, cos: +0.871, up: 0.5568, lead: 0.3967, wl: 0.0024, pair: 0.00698
+2026-12-16 11:19:56.300057 Epoch [093/100], Step [0081/0081], loss: 0.1320, cons_kl: 0.00481, |g_cons|/|g_sup|: 0.607, cos: +0.871, up: 0.5624, lead: 0.4005, wl: 0.0024, pair: 0.00708
+CVC-300 :  0.8827133333333332
+CVC-ClinicDB :  0.9229387096774192
+Kvasir :  0.9314849999999995
+CVC-ColonDB :  0.7679449999999999
+ETIS-LaribPolypDB :  0.8039392857142857
+mean:  0.8618042657450076
+2026-12-16 11:21:30.683575 Epoch [094/100], Step [0020/0081], loss: 0.1060, cons_kl: 0.00384, |g_cons|/|g_sup|: 0.437, cos: +0.901, up: 0.5558, lead: 0.3967, wl: 0.0021, pair: 0.00542
+2026-12-16 11:22:07.169173 Epoch [094/100], Step [0040/0081], loss: 0.1042, cons_kl: 0.00378, |g_cons|/|g_sup|: 0.437, cos: +0.901, up: 0.5479, lead: 0.3913, wl: 0.0019, pair: 0.00510
+2026-12-16 11:22:48.674437 Epoch [094/100], Step [0060/0081], loss: 0.1004, cons_kl: 0.00343, |g_cons|/|g_sup|: 0.437, cos: +0.901, up: 0.5473, lead: 0.3872, wl: 0.0018, pair: 0.00489
+2026-12-16 11:23:32.672467 Epoch [094/100], Step [0080/0081], loss: 0.0985, cons_kl: 0.00336, |g_cons|/|g_sup|: 0.120, cos: +0.677, up: 0.5533, lead: 0.3959, wl: 0.0018, pair: 0.00476
+2026-12-16 11:23:33.976939 Epoch [094/100], Step [0081/0081], loss: 0.0986, cons_kl: 0.00332, |g_cons|/|g_sup|: 0.120, cos: +0.677, up: 0.5526, lead: 0.3946, wl: 0.0018, pair: 0.00483
+CVC-300 :  0.8851149999999998
+CVC-ClinicDB :  0.9154435483870965
+Kvasir :  0.9250099999999999
+CVC-ColonDB :  0.7695439473684209
+ETIS-LaribPolypDB :  0.7911219387755102
+mean:  0.8572468869062055
+2026-12-16 11:25:01.964295 Epoch [095/100], Step [0020/0081], loss: 0.0929, cons_kl: 0.00309, |g_cons|/|g_sup|: 0.120, cos: +0.677, up: 0.5468, lead: 0.3899, wl: 0.0018, pair: 0.00461
+2026-12-16 11:25:39.038775 Epoch [095/100], Step [0040/0081], loss: 0.0940, cons_kl: 0.00305, |g_cons|/|g_sup|: 0.241, cos: +0.741, up: 0.5379, lead: 0.3846, wl: 0.0017, pair: 0.00446
+2026-12-16 11:26:20.604394 Epoch [095/100], Step [0060/0081], loss: 0.0941, cons_kl: 0.00297, |g_cons|/|g_sup|: 0.241, cos: +0.741, up: 0.5462, lead: 0.3925, wl: 0.0016, pair: 0.00431
+2026-12-16 11:27:03.003265 Epoch [095/100], Step [0080/0081], loss: 0.0928, cons_kl: 0.00272, |g_cons|/|g_sup|: 0.241, cos: +0.741, up: 0.5676, lead: 0.4090, wl: 0.0016, pair: 0.00402
+2026-12-16 11:27:04.230036 Epoch [095/100], Step [0081/0081], loss: 0.0929, cons_kl: 0.00280, |g_cons|/|g_sup|: 0.241, cos: +0.741, up: 0.5669, lead: 0.4087, wl: 0.0016, pair: 0.00405
+CVC-300 :  0.8852083333333334
+CVC-ClinicDB :  0.9214338709677415
+Kvasir :  0.9279159999999997
+CVC-ColonDB :  0.7746892105263166
+ETIS-LaribPolypDB :  0.7933862244897957
+mean:  0.8605267278634374
+2026-12-16 11:28:25.587972 Epoch [096/100], Step [0020/0081], loss: 0.0900, cons_kl: 0.00259, |g_cons|/|g_sup|: 0.126, cos: +0.510, up: 0.5627, lead: 0.4046, wl: 0.0015, pair: 0.00379
+2026-12-16 11:29:00.641205 Epoch [096/100], Step [0040/0081], loss: 0.0904, cons_kl: 0.00279, |g_cons|/|g_sup|: 0.126, cos: +0.510, up: 0.5511, lead: 0.3919, wl: 0.0016, pair: 0.00409
+2026-12-16 11:29:40.001034 Epoch [096/100], Step [0060/0081], loss: 0.0901, cons_kl: 0.00293, |g_cons|/|g_sup|: 0.144, cos: +0.602, up: 0.5521, lead: 0.3945, wl: 0.0016, pair: 0.00424
+2026-12-16 11:30:23.430119 Epoch [096/100], Step [0080/0081], loss: 0.0890, cons_kl: 0.00270, |g_cons|/|g_sup|: 0.144, cos: +0.602, up: 0.5430, lead: 0.3876, wl: 0.0016, pair: 0.00399
+2026-12-16 11:30:24.722209 Epoch [096/100], Step [0081/0081], loss: 0.0893, cons_kl: 0.00291, |g_cons|/|g_sup|: 0.144, cos: +0.602, up: 0.5431, lead: 0.3876, wl: 0.0016, pair: 0.00431
+CVC-300 :  0.8836550000000002
+CVC-ClinicDB :  0.9197758064516129
+Kvasir :  0.9283569999999998
+CVC-ColonDB :  0.7707065789473679
+ETIS-LaribPolypDB :  0.7974346938775516
+mean:  0.8599858158553065
+2026-12-16 11:31:52.629303 Epoch [097/100], Step [0020/0081], loss: 0.0871, cons_kl: 0.00244, |g_cons|/|g_sup|: 0.144, cos: +0.602, up: 0.5589, lead: 0.4021, wl: 0.0016, pair: 0.00392
+2026-12-16 11:32:35.109874 Epoch [097/100], Step [0040/0081], loss: 0.0869, cons_kl: 0.00270, |g_cons|/|g_sup|: 0.135, cos: +0.697, up: 0.5397, lead: 0.3837, wl: 0.0016, pair: 0.00403
+2026-12-16 11:33:18.627296 Epoch [097/100], Step [0060/0081], loss: 0.0879, cons_kl: 0.00260, |g_cons|/|g_sup|: 0.135, cos: +0.697, up: 0.5460, lead: 0.3906, wl: 0.0016, pair: 0.00379
+2026-12-16 11:34:02.631446 Epoch [097/100], Step [0080/0081], loss: 0.0880, cons_kl: 0.00268, |g_cons|/|g_sup|: 0.190, cos: +0.613, up: 0.5555, lead: 0.3976, wl: 0.0015, pair: 0.00376
+2026-12-16 11:34:04.013701 Epoch [097/100], Step [0081/0081], loss: 0.0883, cons_kl: 0.00260, |g_cons|/|g_sup|: 0.190, cos: +0.613, up: 0.5613, lead: 0.4040, wl: 0.0015, pair: 0.00376
+CVC-300 :  0.8825783333333335
+CVC-ClinicDB :  0.9162580645161293
+Kvasir :  0.925529
+CVC-ColonDB :  0.7772281578947374
+ETIS-LaribPolypDB :  0.8000219387755103
+mean:  0.8603230989039421
+2026-12-16 11:35:34.839237 Epoch [098/100], Step [0020/0081], loss: 0.0893, cons_kl: 0.00275, |g_cons|/|g_sup|: 0.190, cos: +0.613, up: 0.5651, lead: 0.4025, wl: 0.0015, pair: 0.00418
+2026-12-16 11:36:08.046673 Epoch [098/100], Step [0040/0081], loss: 0.0888, cons_kl: 0.00316, |g_cons|/|g_sup|: 0.190, cos: +0.613, up: 0.5694, lead: 0.4064, wl: 0.0016, pair: 0.00431
+2026-12-16 11:36:47.852135 Epoch [098/100], Step [0060/0081], loss: 0.0878, cons_kl: 0.00262, |g_cons|/|g_sup|: 0.140, cos: +0.586, up: 0.5434, lead: 0.3848, wl: 0.0015, pair: 0.00403
+2026-12-16 11:37:27.780043 Epoch [098/100], Step [0080/0081], loss: 0.0873, cons_kl: 0.00252, |g_cons|/|g_sup|: 0.140, cos: +0.586, up: 0.5440, lead: 0.3878, wl: 0.0015, pair: 0.00379
+2026-12-16 11:37:29.090017 Epoch [098/100], Step [0081/0081], loss: 0.0869, cons_kl: 0.00245, |g_cons|/|g_sup|: 0.140, cos: +0.586, up: 0.5465, lead: 0.3902, wl: 0.0015, pair: 0.00366
+CVC-300 :  0.8843766666666664
+CVC-ClinicDB :  0.9252387096774191
+Kvasir :  0.9235460000000002
+CVC-ColonDB :  0.7754292105263156
+ETIS-LaribPolypDB :  0.7912979591836738
+mean:  0.859977709210815
+2026-12-16 11:39:00.825918 Epoch [099/100], Step [0020/0081], loss: 0.0872, cons_kl: 0.00279, |g_cons|/|g_sup|: 0.193, cos: +0.616, up: 0.5554, lead: 0.3963, wl: 0.0015, pair: 0.00400
+2026-12-16 11:39:37.077774 Epoch [099/100], Step [0040/0081], loss: 0.0889, cons_kl: 0.00248, |g_cons|/|g_sup|: 0.193, cos: +0.616, up: 0.5499, lead: 0.3913, wl: 0.0015, pair: 0.00380
+2026-12-16 11:40:20.065214 Epoch [099/100], Step [0060/0081], loss: 0.0875, cons_kl: 0.00242, |g_cons|/|g_sup|: 0.193, cos: +0.616, up: 0.5473, lead: 0.3875, wl: 0.0014, pair: 0.00362
+2026-12-16 11:41:05.370412 Epoch [099/100], Step [0080/0081], loss: 0.0849, cons_kl: 0.00253, |g_cons|/|g_sup|: 0.145, cos: +0.644, up: 0.5585, lead: 0.3997, wl: 0.0015, pair: 0.00371
+2026-12-16 11:41:06.675255 Epoch [099/100], Step [0081/0081], loss: 0.0851, cons_kl: 0.00249, |g_cons|/|g_sup|: 0.145, cos: +0.644, up: 0.5548, lead: 0.3959, wl: 0.0015, pair: 0.00370
+CVC-300 :  0.8843266666666667
+CVC-ClinicDB :  0.9223838709677422
+Kvasir :  0.9231989999999999
+CVC-ColonDB :  0.7754234210526321
+ETIS-LaribPolypDB :  0.8033576530612242
+mean:  0.861738122349653
+Peak allocated GPU memory MiB: 8499.35
+=== training finished: 99 epochs, best five-set mean 0.8728
