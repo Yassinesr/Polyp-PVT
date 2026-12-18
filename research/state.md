@@ -12,24 +12,22 @@ updated: 2026-12-15
 
 **Sources disagree (recorded, not resolved).** [CLM-03](claims/CLM-03.md) reads the consistency's gain over the three views (+0.0016 five-set Dice, six seeds) as not measurable, because its interval includes 0. The MICCAI story the supervisor endorses reads the same six-seed mean as the label-aware weight's contribution and presents FCT as flipping first and label-aware weighted consistency second. Both read the same runs.
 
-## Running now (server; logs not yet in the repo)
+## Running now
 
-- GPU 1, `~/projects/pvt-wdnet` (a worktree of main): the [DEC-29](decisions/DEC-29.md) queue, `S3LMUP_PAIR_s1-6`, then the unweighted sweep `S3FUP_L10` / `S3FUP_L20` for seeds 1-3 (seeds 4-6 are skipped once GPU 0 has them).
-- GPU 0, same worktree: `S3FUP_L10` / `S3FUP_L20` for seeds 4-6.
-- Done 15 Dec: `PVT_VANILLA_3X_FLIP16_s1-6` ([EXP-21](experiments/EXP-21.md)): rotation + flips at FCT's batch does not beat vanilla (-0.0008, 2/6); FCT beats it by +0.0060 [+0.0017, +0.0104], 6/6, though the augmentation is ahead on ETIS.
-- Finished, not pushed: `WDNET_VANILLA_s1` ([DEC-28](decisions/DEC-28.md)): official five-set Dice 0.553 (Kvasir 0.706, ClinicDB 0.704, ColonDB 0.444, CVC-300 0.589, ETIS 0.324), mask change under a flip 41.6%.
+Nothing; both GPUs idle since 18 Dec.
 
-Everything in [the raw evidence index](artifacts/_index.md) is complete except `S3_r2` (a pilot). HGM is dropped ([DEC-26](decisions/DEC-26.md)).
+- Done 18 Dec ([DEC-29](decisions/DEC-29.md)): the pull between flipped views does not join FCT ([EXP-23](experiments/EXP-23.md)); unweighted consistency at λ = 2 nearly matches FCT, 0.8706 against 0.8708, FCT ahead on 5/6 seeds ([EXP-22](experiments/EXP-22.md)). The focal step is not run.
+- Done 15 Dec: `PVT_VANILLA_3X_FLIP16_s1-6` ([EXP-21](experiments/EXP-21.md)): FCT beats rotation + flips at its batch by +0.0060 [+0.0017, +0.0104], 6/6.
+- Finished, not pushed: `WDNET_VANILLA_s1` ([DEC-28](decisions/DEC-28.md)): official five-set Dice 0.553, mask change 41.6%.
 
 ## Open decisions (yours and the supervisor's)
 
 1. **Paper framing** ([DEC-25](decisions/DEC-25.md)). Being written as the MICCAI story: flipping is the main topic, label-aware weighted consistency the second component; Polyp-PVT is the only network dissected. "FCT beats flip augmentation" stays unsupported as a pre-registered claim ([CLM-06](claims/CLM-06.md)).
 2. **Third network** ([DEC-28](decisions/DEC-28.md), to confirm): WDNet's vanilla baseline is 30 points under the other two networks. Keep it as a stated low-capacity case, or drop it before its FCT seeds.
-3. **Consistency follow-ups** ([DEC-29](decisions/DEC-29.md), to confirm): whether the pull between flipped views joins FCT depends on its six seeds; if it does, the PraNet-V2 (and WDNet) FCT runs are redone with it.
+3. **The label-aware weight's claim** after [EXP-22](experiments/EXP-22.md): against unweighted consistency at its best λ the weight adds +0.0002 on the mean (FCT ahead on 5/6). What it still shows: the same gain at λ = 0.5, flat over λ 0.25-2, where the unweighted pull needs λ = 2. The story's second contribution needs rewording.
 
 ## Next actions
 
-- When the DEC-29 queue finishes: `bash run_consistency.sh summary pair` and `summary unweighted`; record EXP entries and update Table 3.
 - Push `WDNET_VANILLA_s1` and the `PVT_VANILLA_3X_FLIP16_s*` logs; give each a home in `../evidence/logs/` (see [maintenance](../_meta/MAINTENANCE.md)).
 - The recipe audit (which official polyp recipes flip) is done: 14 of 20 repos flip by default; the PraNet family does not.
 

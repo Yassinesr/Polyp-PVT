@@ -4,7 +4,7 @@ id: DEC-29
 tracker_id: D29
 date: 2026-12-15
 description: "Consistency-loss follow-ups on Polyp-PVT: unweighted λ sweep, then focal consistency if needed; the pull between flipped views."
-status: "To confirm (you)"
+status: "Decided; applied 18 Dec"
 ---
 
 # DEC-29 (tracker D29) Unweighted λ sweep, focal consistency, pull between flipped views
@@ -16,5 +16,6 @@ status: "To confirm (you)"
 - **Order (one GPU):** WDNet vanilla s1 (DEC-28; independent of this decision), then S3LMUP_PAIR seeds 1-6 (it can change the method, so it comes first), then the unweighted sweep seeds 1-6.
 - **Step 2, focal consistency, only if step 1's best λ is still at or below three views (S3) on the six-seed mean:** S3FUP_FOC2, unweighted consistency at that λ, with each pixel's pull scaled by |p_f − p_o|² over its per-image mean. It uses no label. Reported as its own row, whatever it gives.
 - **Pull between flipped views:** S3LMUP_PAIR, FCT plus a pull of each flipped view toward the other flipped view, with the lag-or-margin weight and the same weight as the pull toward the upright view (0.5). Paired against S3LMUP on six seeds. It becomes part of FCT only if its six-seed mean five-set Dice is above S3LMUP's. If it does, the PraNet-V2 and WDNet FCT runs are redone with it before the paper reports them. Otherwise it is reported as tried.
-- **Status:** To confirm (you)
+- **Outcome (18 Dec, [EXP-22](../experiments/EXP-22.md), [EXP-23](../experiments/EXP-23.md)):** the pull between flipped views does not join FCT (-0.0020, 2/6). The best unweighted λ is 2 (0.8706, above the three views), so Table 3's unweighted row reports λ = 2 and the focal step is not run.
+- **Status:** Decided; applied 18 Dec
 - **Source:** run_consistency.sh, Train_noaug.py, test_fct_step.py
