@@ -17,6 +17,8 @@
 #    focal       unweighted consistency with focal weighting, |p_f - p_o|^2 over its per-image mean:
 #                S3FUP_FOC2, at lambda FOCAL_LAMBDA (default 0.5; set it to the best lambda of
 #                the unweighted group, as DEC-29 says, before launching)
+#    unweighted_high  DEC-30: the unweighted arm at lambda 4 and 8 (S3FUP_L40, S3FUP_L80)
+#    fct_high    DEC-30: FCT at lambda 4 (S3LMUP_L40), so both grids reach 4
 #    pair        FCT plus the pull between the two flipped views, lag-or-margin weighted:
 #                S3LMUP_PAIR (--fct_pair_weight 0.5, the same weight as the pull to the upright)
 #
@@ -41,15 +43,17 @@ arms() {   # group -> lines "RUN|flags"
   case "$1" in
     unweighted) printf '%s\n' "S3FUP_L10|--fct_weit 0 --fct_weight 1.0" "S3FUP_L20|--fct_weit 0 --fct_weight 2.0" ;;
     unweighted025) printf '%s\n' "S3FUP_L025|--fct_weit 0 --fct_weight 0.25" ;;   # dropped by DEC-29, kept for the record
+    unweighted_high) printf '%s\n' "S3FUP_L40|--fct_weit 0 --fct_weight 4.0" "S3FUP_L80|--fct_weit 0 --fct_weight 8.0" ;;   # DEC-30
+    fct_high)   printf '%s\n' "S3LMUP_L40|--fct_weit 8 --fct_weight 4.0" ;;   # DEC-30: FCT's grid extended to 4
     focal)      printf '%s\n' "S3FUP_FOC2|--fct_weit 0 --fct_weight ${FOCAL_LAMBDA:-0.5} --fct_focal 2" ;;
     pair)       printf '%s\n' "S3LMUP_PAIR|--fct_weit 8 --fct_weight 0.5 --fct_pair_weight 0.5" ;;
-    *) echo "unknown group: $1 (unweighted | focal | pair | unweighted025)" >&2; exit 1 ;;
+    *) echo "unknown group: $1 (unweighted | focal | pair | unweighted025 | unweighted_high | fct_high)" >&2; exit 1 ;;
   esac
 }
 
 if [ "${1:-}" = summary ]; then
   for line in $(arms "${2:?summary needs a group}" | cut -d'|' -f1); do
-    for ref in S3 S3FUP S3LMUP; do
+    for ref in S3 S3FUP S3FUP_L20 S3LMUP; do
       echo "=== $ref -> $line"
       python seed_summary.py --seeds 1 2 3 4 5 6 --arms "$ref" "$line"
     done
