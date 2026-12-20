@@ -89,7 +89,7 @@
 #
 #  Usage: bash run_1288.sh vanilla | vanilla_aug | vanilla_3x | s3 | s3f | s3fup | s3relup | s3up | s3err | s3gate | s3bgate | s3rel | s3sig
 #                          | s3sigy | s3lm | s3lmup | s3lmup_a05 | s3lmup_a10 | s3lmup_a15
-#                          | s3lmup_a30 | pranetv2_vanilla | pranetv2_s3lmup | asgnet_vanilla
+#                          | s3lmup_a30 | pranetv2_vanilla | pranetv2_s3lmup | pranetv2_s3fup | asgnet_vanilla
 #                          | asgnet_s3lmup | sam2unet_vanilla | sam2unet_s3lmup | sam2unet_tune
 #                          | wdnet_vanilla | wdnet_s3lmup | hgm_vanilla | hgm_s3lmup | gate
 #         SEED=1 bash run_1288.sh s3err
@@ -166,6 +166,13 @@ pranetv2_vanilla() { HOSTARGS="$PRANETV2"; train_arm PRANETV2_VANILLA$SFX $HOSTA
                        && infer_arm PRANETV2_VANILLA$SFX PolypPVT; }
 pranetv2_s3lmup()  { HOSTARGS="$PRANETV2"; train_arm PRANETV2_S3LMUP$SFX $HOSTARGS $PRANETV2_RECIPE $FCT --fct_weit 8 --fct_up 1 \
                        && infer_arm PRANETV2_S3LMUP$SFX PolypPVT; }
+# pranetv2_s3fup: PraNet-V2 with the unweighted consistency (as S3FUP on Polyp-PVT: --fct_weit 0
+# --fct_up 1) at the lambda DEC-31 fixes from Polyp-PVT's sweep (DEC-30). UNW_LAMBDA is required;
+# the run is PRANETV2_S3FUP_L<lambda x 10> (2.0 -> L20).
+pranetv2_s3fup()   { [ -n "${UNW_LAMBDA:-}" ] || { echo "!! pranetv2_s3fup needs UNW_LAMBDA (DEC-31)"; exit 1; }
+                     local tag; tag=$(python -c "print('L%d' % round(float('$UNW_LAMBDA') * 10))")
+                     HOSTARGS="$PRANETV2"; train_arm PRANETV2_S3FUP_${tag}$SFX $HOSTARGS $PRANETV2_RECIPE $FCT --fct_weit 0 --fct_up 1 \
+                       --fct_weight "$UNW_LAMBDA" && infer_arm PRANETV2_S3FUP_${tag}$SFX PolypPVT; }
 ASGNET="--host asgnet --host_root ${ASGNET_ROOT:-../ASGNet/ASGNet_26_TCSVT}"
 ASGNET_RECIPE="--optimizer Adam --batchsize 40 --epoch 80 --multiscale 0 --amp 0 --drop_path 0 --accum ${ASGNET_ACCUM:-8}"
 asgnet_vanilla()   { HOSTARGS="$ASGNET"; train_arm ASGNET_VANILLA$SFX $HOSTARGS $ASGNET_RECIPE \
@@ -241,6 +248,7 @@ case "$STAGE" in
   s3lmup_a30)  s3lmup_a30 ;;
   pranetv2_vanilla) pranetv2_vanilla ;;
   pranetv2_s3lmup)  pranetv2_s3lmup ;;
+  pranetv2_s3fup)   pranetv2_s3fup ;;
   asgnet_vanilla)   asgnet_vanilla ;;
   asgnet_s3lmup)    asgnet_s3lmup ;;
   sam2unet_vanilla) sam2unet_vanilla ;;
