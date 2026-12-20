@@ -18,7 +18,7 @@ implementation_commit: "709740a6f"
 result_commit: "c6356bb66"
 launcher: "run_consistency.sh unweighted"
 result_report: research/reports/CONSISTENCY_FOLLOWUPS_1288.md
-report_sha: 2932fbf7e86c3ac706d07d8b25f11c89e9e3131e
+report_sha: ae1dc51d8e12d0ee38fe4f88417166272e884a50
 raw_evidence: [evidence/logs/logs_S3FUP_L10_s*.txt, evidence/logs/logs_S3FUP_L20_s*.txt]
 verdict: "\"Unweighted consistency improves with λ: at λ = 2 it reaches 0.8706, +0.0014 over the three views (4/6) and -0.0002 against FCT (FCT ahead on 5/6 seeds); Table 3's unweighted row reports λ = 2. Because the best unweighted λ is above the three views, the focal-consistency step is not run.\""
 supersedes: "none"

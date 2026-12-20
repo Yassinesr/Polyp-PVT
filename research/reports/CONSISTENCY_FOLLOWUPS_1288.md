@@ -32,3 +32,28 @@ Per set, S3FUP_L20 (seed means): Kvasir 0.9246, ClinicDB 0.9312, ColonDB 0.8027,
 ## Verdict (DEC-29's rules applied)
 
 "The pull between flipped views does not join FCT: its six-seed five-set mean is below FCT's (-0.0020 [-0.0045, +0.0006], 2/6), and it loses ColonDB on every seed. Unweighted consistency improves with λ: at λ = 2 it reaches 0.8706, +0.0014 over the three views (4/6) and -0.0002 against FCT (FCT ahead on 5/6 seeds); Table 3's unweighted row reports λ = 2. Because the best unweighted λ is above the three views, the focal-consistency step is not run. FCT reaches its mean at λ = 0.5 and is flat from λ 0.25 to 2 (EXP-04); unweighted consistency needs λ = 2."
+
+## Update, 20 Dec 2026: higher λ ([DEC-30](../decisions/DEC-30.md))
+
+Unweighted consistency at λ 4 and 8 (S3FUP_L40, S3FUP_L80) and FCT at λ 4 (S3LMUP_L40), six seeds each, pasted 2026-12-20 (`bash run_consistency.sh summary unweighted_high | fct_high`):
+
+```
+arm            five-set mean+-SD
+S3FUP_L40      0.8692+-0.0010
+S3FUP_L80      0.8713+-0.0030
+S3LMUP_L40     0.8714+-0.0014
+
+difference (row - column), five-set mean, 95% t interval, seeds won
+S3FUP_L40   - S3       -0.0000 [-0.0033, +0.0033]  2/6
+S3FUP_L40   - S3LMUP   -0.0016 [-0.0049, +0.0017]  1/6
+S3FUP_L80   - S3       +0.0021 [-0.0034, +0.0076]  5/6
+S3FUP_L80   - S3FUP_L20 +0.0007 [-0.0032, +0.0046] 4/6
+S3FUP_L80   - S3LMUP   +0.0005 [-0.0045, +0.0055]  4/6
+S3LMUP_L40  - S3       +0.0022 [-0.0019, +0.0062]  5/6
+S3LMUP_L40  - S3LMUP   +0.0006 [-0.0027, +0.0039]  3/6
+
+S3FUP_L80 per set (vs S3): Kvasir 0.9233+-0.0030, ClinicDB 0.9343+-0.0019 (+0.0074 [+0.0018, +0.0130], 6/6),
+ColonDB 0.8079+-0.0116, CVC-300 0.8889+-0.0058, ETIS 0.8020+-0.0090
+```
+
+Verdict (DEC-30's rules applied): "The best unweighted λ over 0.5-8 is 8 (0.8713), above FCT's 0.8708 (+0.0005, 4/6), so the paper drops 'the label-aware weight adds Dice'. The unweighted curve is not monotonic (λ 4: 0.8692), and every consistency arm with λ of 2 or more lies between 0.8692 and 0.8714, within about one seed SD: weighted or not, flip-back consistency adds about +0.0014 to +0.0022 over the three views. FCT at λ 4 (0.8714) is level with FCT at λ 0.5. DEC-31's λ for PraNet-V2 is therefore 8."

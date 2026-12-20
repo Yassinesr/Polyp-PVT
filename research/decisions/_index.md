@@ -30,5 +30,5 @@
 - [DEC-27 (tracker D27) Shading-swap direction stopped by Gate A](DEC-27.md) - Shading-swap direction stopped by Gate A; Gate B is not built. (Decided (pre-registered rule))
 - [DEC-28 (tracker D28) WDNet is the third network, pre-registered](DEC-28.md) - WDNet (MICCAI 2025) is the third network: six seeds, vanilla vs FCT, reported whatever the outcome. (To confirm (you))
 - [DEC-29 (tracker D29) Unweighted λ sweep, focal consistency, pull between flipped views](DEC-29.md) - Consistency-loss follow-ups on Polyp-PVT: unweighted λ sweep, then focal consistency if needed; the pull between flipped views. (Decided; applied 18 Dec)
-- [DEC-30 (tracker D30) Higher λ for unweighted consistency and FCT](DEC-30.md) - Unweighted consistency at λ 4 and 8, and FCT at λ 4, pre-registered: does the unweighted pull keep rising past FCT? (Decided (you), runs pending)
+- [DEC-30 (tracker D30) Higher λ for unweighted consistency and FCT](DEC-30.md) - Unweighted consistency at λ 4 and 8, and FCT at λ 4, pre-registered: does the unweighted pull keep rising past FCT? (Decided (you); applied 20 Dec)
 - [DEC-31 (tracker D31) Unweighted FCT on PraNet-V2; eight-orientation probe](DEC-31.md) - PraNet-V2 with the unweighted consistency, six seeds, at the λ DEC-30 picks on Polyp-PVT; and an eight-orientation bias probe. (Decided (you); runs pending)
