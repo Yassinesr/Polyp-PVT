@@ -24,3 +24,4 @@
 - [Rotation-and-flip baseline at FCT's batch (batch 16, AMP)](EXP-21.md) - 2026-12-15: "At FCT's batch and precision, rotation-and-flip augmentation does not beat vanilla on the five-set mean (-0.0008 [-0.0029, +0.0012], 2/6 seeds): it gains ... (complete)
 - [Unweighted consistency on FCT's λ grid](EXP-22.md) - 2026-12-18: "Unweighted consistency improves with λ: at λ = 2 it reaches 0.8706, +0.0014 over the three views (4/6) and -0.0002 against FCT (FCT ahead on 5/6 seeds); ... (complete)
 - [Pull between the flipped views](EXP-23.md) - 2026-12-18: "The pull between flipped views does not join FCT: its six-seed five-set mean is below FCT's (-0.0020 [-0.0045, +0.0006], 2/6), and it loses ColonDB on ... (complete)
+- [Orientation-bias audit across six networks](EXP-24.md) - 2026-12-20: "Every network is orientation-biased: flipping a test image changes the mask by 8.1% to 15.6% on average, across five families (CNN, transformer, Mamba, ... (complete)

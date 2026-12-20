@@ -28,6 +28,7 @@
 - [In-domain re-pick: epochs chosen without the unseen test sets (2 Dec 2026)](INDOMAIN_PICK_1288.md)
 - [Sweep of FCT's consistency weight λ on Polyp-PVT (1288 split), seeds 1-6](LAMBDA_SWEEP_1288.md)
 - [External multi-view fusion analysis — 2026-12-11](MULTIVIEW_FUSION_EXTERNAL_ANALYSIS_2026-12-11.md)
+- [Orientation-bias audit across six polyp networks](ORIENTATION_AUDIT_1288.md)
 - [Plain flips and eight orientations at the stock cost, PraNet-V2 (4 Dec 2026)](ORIENT_1288.md)
 - [Phase 1 Scientific Verification](PHASE1_VERIFICATION.md) (Complete)
 - [Phase 4-5 Evidence Synthesis and Competing Mechanistic Hypotheses](PHASE4_SYNTHESIS.md) (Complete)

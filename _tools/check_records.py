@@ -21,7 +21,8 @@ ROOT = Path(__file__).resolve().parent.parent
 REQ = ['id', 'title', 'date', 'status', 'hypothesis', 'preregistered', 'host', 'training_split', 'experiment_arms', 'seeds',
        'primary_metric', 'checkpoint_selection', 'compute_matching', 'implementation_commit', 'result_commit', 'launcher',
        'result_report', 'report_sha', 'raw_evidence', 'verdict', 'supersedes', 'related_experiments']
-NO_LOG_ARMS = {'S3UP', 'PVT_VANILLA_3X_FLIP', 'IMAGENET', 'RANDOM'}   # recorded in reports, no log in the repo
+NO_LOG_ARMS = {'S3UP', 'PVT_VANILLA_3X_FLIP', 'IMAGENET', 'RANDOM',
+               'CASCADE_VANILLA', 'HGM_VANILLA', 'SAM2UNET_VANILLA'}   # recorded in reports, no log in the repo (the last three: logs on the server only, EXP-24)
 fails, notes = [], []
 
 

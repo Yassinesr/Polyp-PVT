@@ -170,4 +170,11 @@ E = [
       report='research/reports/CONSISTENCY_FOLLOWUPS_1288.md', raw=['evidence/logs/logs_S3LMUP_PAIR_s*.txt'],
       verdict='"The pull between flipped views does not join FCT: its six-seed five-set mean is below FCT\'s (-0.0020 [-0.0045, +0.0006], 2/6), and it loses ColonDB on every seed."',
       related=['EXP-01', 'EXP-22']),
+ dict(id='EXP-24', title='Orientation-bias audit across six networks', date='2026-12-20', status='complete',
+      hypothesis='Orientation bias is not specific to the PraNet family: every polyp network trained on the same split changes its mask under a flip.', preregistered='no (existing checkpoints, measured right after each run trained)',
+      host='six networks, each with its paper\'s loss and recipe, on the 1,288 split: PraNet-V2, Polyp-PVT, PVT-CASCADE, HGM, ASGNet, SAM2-UNet', arms=['PRANETV2_VANILLA', 'PVT_VANILLA', 'CASCADE_VANILLA', 'HGM_VANILLA', 'ASGNET_VANILLA', 'SAM2UNET_VANILLA'],
+      seeds='1-6 (HGM 1-3)', metric='mask change under a flip (flip_gap.py), test-set mean', selection=ORACLE, compute='n/a (inference)', impl='flip_gap.py', result='0769a076e, earlier rows', launcher='run_1288.sh infer_arm (flip_gap.py after each run)',
+      report='research/reports/ORIENTATION_AUDIT_1288.md', raw=['evidence/tables/flip_gap.tsv'],
+      verdict='"Every network is orientation-biased: flipping a test image changes the mask by 8.1% to 15.6% on average, across five families (CNN, transformer, Mamba, frequency, foundation model). The bias is largest at the unseen hospitals (ColonDB 12-20%, ETIS 13-26%) and smallest on the training images (2-9%). The four networks whose recipes do not flip (or were not checked) sit at 11.0-15.6%; the two whose recipes flip sit at 8.1-9.1%."',
+      related=['EXP-10', 'EXP-20']),
 ]
