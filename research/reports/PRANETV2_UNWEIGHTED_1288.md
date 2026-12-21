@@ -4,7 +4,7 @@
 
 ## Training-script five-set scores (best epoch)
 
-`Train_noaug.py`'s own five-set means at the kept epoch ([runs.tsv](../artifacts/runs.tsv)), not the official `eval_dice.py` numbers; those are added when scored.
+`Train_noaug.py`'s own five-set means at the kept epoch ([runs.tsv](../artifacts/runs.tsv)), not the official `eval_dice.py` numbers, which follow.
 
 ```
 arm                   s1     s2     s3     s4     s5     s6     mean
@@ -20,6 +20,17 @@ PRANETV2_S3LMUP    - PRANETV2_VANILLA  +0.0170 [+0.0068, +0.0272]  6/6
 
 Mask change under a flip (`flip_gap.py`, test mean, six seeds): vanilla 15.6%, weighted FCT 10.2%, unweighted λ 8 9.8%.
 
+## Official scores (eval_dice through seed_summary.py, pasted 21 Dec; five-set mean rows)
+
+```
+difference = PRANETV2_S3FUP_L80 - PRANETV2_VANILLA with the same seed
+mean         0.8049+-0.0093    0.8245+-0.0063  +0.0196 [ +0.0124, +0.0268]    0.001   0.002        6/6  yes
+difference = PRANETV2_S3FUP_L80 - PRANETV2_S3LMUP with the same seed
+mean         0.8217+-0.0064    0.8245+-0.0063  +0.0028 [ -0.0045, +0.0101]    0.370   0.463        3/6  no
+```
+
+Per-set rows were not pasted; they are added when needed for Table 2.
+
 ## Verdict
 
-"On the training script's scores, the unweighted consistency at λ 8 beats PraNet-V2 vanilla on every seed (+0.0190 [+0.0097, +0.0283], 6/6) and is level with the weighted FCT (+0.0020, 3/6); its masks change 9.8% under a flip, against 15.6% for vanilla. Official scores pending."
+"The unweighted consistency at λ 8, transferred from Polyp-PVT, beats PraNet-V2 vanilla on every seed: 0.8245 against 0.8049, +0.0196 [+0.0124, +0.0268] (p 0.001, permutation 0.002, 6/6). It is level with the weighted FCT (+0.0028 [-0.0045, +0.0101], 3/6). Its masks change 9.8% under a flip, against 15.6% for vanilla."

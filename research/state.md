@@ -16,7 +16,7 @@ updated: 2026-12-15
 
 Nothing reported running. Pending on the server: the eight-orientation probe (`orient_gap.py`, DEC-31), not yet pushed.
 
-- Done 21 Dec ([EXP-26](experiments/EXP-26.md)): PraNet-V2 with the unweighted consistency at λ 8 beats vanilla on every seed (+0.0190, 6/6, training-script scores) and is level with the weighted FCT; official scores pending.
+- Done 21 Dec ([EXP-26](experiments/EXP-26.md)): PraNet-V2 with the unweighted consistency at λ 8 beats vanilla on every seed (+0.0196 [+0.0124, +0.0268], 6/6, official) and is level with the weighted FCT (+0.0028, 3/6).
 - Done 20 Dec ([EXP-25](experiments/EXP-25.md), DEC-30): unweighted consistency peaks at λ 8 (0.8713), above FCT (0.8708); the paper drops "the label-aware weight adds Dice".
 - Done 18 Dec ([EXP-22](experiments/EXP-22.md), [EXP-23](experiments/EXP-23.md)): the pull between flipped views is not adopted.
 - Done 15 Dec ([EXP-21](experiments/EXP-21.md)): FCT beats rotation + flips at its batch by +0.0060, 6/6.
