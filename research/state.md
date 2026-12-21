@@ -14,11 +14,13 @@ updated: 2026-12-15
 
 ## Running now
 
-Nothing; both GPUs idle since 18 Dec.
+Nothing reported running. Pending on the server: the eight-orientation probe (`orient_gap.py`, DEC-31), not yet pushed.
 
-- Done 18 Dec ([DEC-29](decisions/DEC-29.md)): the pull between flipped views does not join FCT ([EXP-23](experiments/EXP-23.md)); unweighted consistency at λ = 2 nearly matches FCT, 0.8706 against 0.8708, FCT ahead on 5/6 seeds ([EXP-22](experiments/EXP-22.md)). The focal step is not run.
-- Done 15 Dec: `PVT_VANILLA_3X_FLIP16_s1-6` ([EXP-21](experiments/EXP-21.md)): FCT beats rotation + flips at its batch by +0.0060 [+0.0017, +0.0104], 6/6.
-- Finished, not pushed: `WDNET_VANILLA_s1` ([DEC-28](decisions/DEC-28.md)): official five-set Dice 0.553, mask change 41.6%.
+- Done 21 Dec ([EXP-26](experiments/EXP-26.md)): PraNet-V2 with the unweighted consistency at λ 8 beats vanilla on every seed (+0.0190, 6/6, training-script scores) and is level with the weighted FCT; official scores pending.
+- Done 20 Dec ([EXP-25](experiments/EXP-25.md), DEC-30): unweighted consistency peaks at λ 8 (0.8713), above FCT (0.8708); the paper drops "the label-aware weight adds Dice".
+- Done 18 Dec ([EXP-22](experiments/EXP-22.md), [EXP-23](experiments/EXP-23.md)): the pull between flipped views is not adopted.
+- Done 15 Dec ([EXP-21](experiments/EXP-21.md)): FCT beats rotation + flips at its batch by +0.0060, 6/6.
+- Finished, not pushed: `WDNET_VANILLA_s1` ([DEC-28](decisions/DEC-28.md)).
 
 ## Open decisions (yours and the supervisor's)
 

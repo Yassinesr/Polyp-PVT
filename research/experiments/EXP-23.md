@@ -18,7 +18,7 @@ implementation_commit: "709740a6f"
 result_commit: "c6356bb66"
 launcher: "run_consistency.sh pair"
 result_report: research/reports/CONSISTENCY_FOLLOWUPS_1288.md
-report_sha: ae1dc51d8e12d0ee38fe4f88417166272e884a50
+report_sha: 6e7d163587ef1e71c5e9a390c5bdfb0b99fd0e2b
 raw_evidence: [evidence/logs/logs_S3LMUP_PAIR_s*.txt]
 verdict: "\"The pull between flipped views does not join FCT: its six-seed five-set mean is below FCT's (-0.0020 [-0.0045, +0.0006], 2/6), and it loses ColonDB on every seed.\""
 supersedes: "none"

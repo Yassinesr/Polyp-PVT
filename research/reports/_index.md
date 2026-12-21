@@ -34,6 +34,7 @@
 - [Phase 4-5 Evidence Synthesis and Competing Mechanistic Hypotheses](PHASE4_SYNTHESIS.md) (Complete)
 - [PolypGen, single frames (C1-C6, 1,411 images): FCT and its parts on Polyp-PVT](POLYPGEN_1288.md)
 - [PolypGen per image: FCT (S3LMUP) against vanilla, Polyp-PVT, seeds 1-6](POLYPGEN_PER_IMAGE.md)
+- [PraNet-V2 with the unweighted consistency (DEC-31)](PRANETV2_UNWEIGHTED_1288.md)
 - [PraNet-V2 with the flipped views alone on the 1288 split: PRANETV2_S3, seeds 1-6](PRANETV2_VIEWS_1288.md)
 - [Plain flips on Polyp-PVT, and FCT against them (5 Dec 2026)](PVT_FLIPS_1288.md)
 - [RFB3 intervention protocol — 2026-12-11](RFB3_INTERVENTION_PROTOCOL.md)

@@ -57,3 +57,5 @@ ColonDB 0.8079+-0.0116, CVC-300 0.8889+-0.0058, ETIS 0.8020+-0.0090
 ```
 
 Verdict (DEC-30's rules applied): "The best unweighted λ over 0.5-8 is 8 (0.8713), above FCT's 0.8708 (+0.0005, 4/6), so the paper drops 'the label-aware weight adds Dice'. The unweighted curve is not monotonic (λ 4: 0.8692), and every consistency arm with λ of 2 or more lies between 0.8692 and 0.8714, within about one seed SD: weighted or not, flip-back consistency adds about +0.0014 to +0.0022 over the three views. FCT at λ 4 (0.8714) is level with FCT at λ 0.5. DEC-31's λ for PraNet-V2 is therefore 8."
+
+Mask change under a flip (`flip_gap.py`, test mean, six seeds; rows pushed 21 Dec): S3FUP_L40 6.7%, S3FUP_L80 6.3%, S3LMUP_L40 6.8%.

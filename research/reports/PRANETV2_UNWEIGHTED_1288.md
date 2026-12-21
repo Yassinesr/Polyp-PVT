@@ -1,0 +1,25 @@
+# PraNet-V2 with the unweighted consistency (DEC-31)
+
+`PRANETV2_S3FUP_L80_s1-6`: PraNet-V2 (Res2Net-50) with its own loss and recipe (Adam 1e-4, batch 8, 30 epochs), the three supervised views and the unweighted flip-back consistency (`--fct_weit 0 --fct_up 1`) at λ = 8, the λ that [DEC-30](../decisions/DEC-30.md) gave on Polyp-PVT (not tuned here). Best five-set epoch. Logs: `evidence/logs/logs_PRANETV2_S3FUP_L80_s*.txt`; launcher `run_1288.sh pranetv2_s3fup`.
+
+## Training-script five-set scores (best epoch)
+
+`Train_noaug.py`'s own five-set means at the kept epoch ([runs.tsv](../artifacts/runs.tsv)), not the official `eval_dice.py` numbers; those are added when scored.
+
+```
+arm                   s1     s2     s3     s4     s5     s6     mean
+PRANETV2_VANILLA      0.8172 0.8157 0.7948 0.8081 0.8127 0.7960 0.8074
+PRANETV2_S3LMUP       0.8294 0.8240 0.8247 0.8335 0.8185 0.8162 0.8244   (weighted FCT)
+PRANETV2_S3FUP_L80    0.8367 0.8176 0.8223 0.8294 0.8325 0.8199 0.8264   (unweighted, λ 8)
+
+paired by seed (mean, 95% t interval, seeds won)
+PRANETV2_S3FUP_L80 - PRANETV2_VANILLA  +0.0190 [+0.0097, +0.0283]  6/6
+PRANETV2_S3FUP_L80 - PRANETV2_S3LMUP   +0.0020 [-0.0061, +0.0102]  3/6
+PRANETV2_S3LMUP    - PRANETV2_VANILLA  +0.0170 [+0.0068, +0.0272]  6/6
+```
+
+Mask change under a flip (`flip_gap.py`, test mean, six seeds): vanilla 15.6%, weighted FCT 10.2%, unweighted λ 8 9.8%.
+
+## Verdict
+
+"On the training script's scores, the unweighted consistency at λ 8 beats PraNet-V2 vanilla on every seed (+0.0190 [+0.0097, +0.0283], 6/6) and is level with the weighted FCT (+0.0020, 3/6); its masks change 9.8% under a flip, against 15.6% for vanilla. Official scores pending."
