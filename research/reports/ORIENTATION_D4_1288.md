@@ -16,3 +16,19 @@ Every network changes least under the left-right flip, the one orientation that 
 ## Verdict
 
 "Orientation bias is not about flips: every network is most stable under the left-right flip it saw in pretraining or training, and about equally unstable under the six other orientations of the square, quarter turns included (Polyp-PVT 13.0-13.8%, PraNet-V2 17.1-20.0%, ASGNet 11.6-11.9%, against 11.6%, 14.9% and 6.4% for the left-right flip). Training on left-right flips (ASGNet) removes that one only."
+
+## Update, 21 Dec 2026: the same probe on FCT
+
+Unweighted FCT checkpoints (`S3FUP_L80`, `PRANETV2_S3FUP_L80`), seeds 1-3, pasted 21 Dec; rows in `evidence/tables/orient_gap_fct.tsv`. Test-mean mask change (%), mean of seeds 1-3, and the change from vanilla:
+
+```
+network                h      v      r180   r90    r270   t      at     | quarter turns + transposes
+Polyp-PVT vanilla      11.6   13.6   13.4   13.6   13.8   13.0   13.7   | 13.5
+Polyp-PVT FCT           6.4    6.4    8.1   10.5   10.5   10.8   10.6   | 10.6
+  change               -45%   -53%   -40%   -23%   -24%   -17%   -22%   |
+PraNet-V2 vanilla      14.9   17.1   19.0   20.0   19.8   18.8   18.0   | 19.1
+PraNet-V2 FCT          10.0   10.8   12.1   16.3   15.9   15.7   15.6   | 15.9
+  change               -33%   -37%   -36%   -19%   -20%   -16%   -13%   |
+```
+
+Verdict: "FCT removes about half of the bias under the two flips it trains on (Polyp-PVT -45% and -53%, PraNet-V2 -33% and -37%) and under their composition, the half turn (-40%, -36%), which it never sees directly. Under the quarter turns and transposes it removes only 13-24%, leaving them the largest remaining bias (10.6% and 15.9%). Flip training transfers only partly to orientations outside the flip group."

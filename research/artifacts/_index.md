@@ -116,6 +116,7 @@ not the official eval_dice numbers in the reports.
 | [evidence/tables/feature_origin.tsv](../../evidence/tables/feature_origin.tsv) | 13120 | 35f7a37c87f5 |
 | [evidence/tables/flip_gap.tsv](../../evidence/tables/flip_gap.tsv) | 18080 | fe8d35b275f4 |
 | [evidence/tables/indomain_pick.txt](../../evidence/tables/indomain_pick.txt) | 8862 | 1babd1a47c26 |
+| [evidence/tables/orient_gap.tsv](../../evidence/tables/orient_gap.tsv) | 4055 | 4374099b27e6 |
 | [evidence/measurements/final_diagnostics_cpu.json](../../evidence/measurements/final_diagnostics_cpu.json) | 2674592 | 58d60d3fe1dc |
 | [evidence/measurements/measurement_A_full.json](../../evidence/measurements/measurement_A_full.json) | 91386 | 8589faace80f |
 | [evidence/measurements/measurement_A_results.json](../../evidence/measurements/measurement_A_results.json) | 7941 | da5ed5772c82 |

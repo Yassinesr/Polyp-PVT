@@ -17,6 +17,7 @@ updated: 2026-12-15
 Nothing running.
 
 - Done 21 Dec ([EXP-27](experiments/EXP-27.md)): PolypGen for the unweighted FCT: 6/6 over vanilla on both networks (Polyp-PVT +0.0062, PraNet-V2 +0.0250 pooled), level with the weighted FCT.
+- Done 21 Dec ([EXP-29](experiments/EXP-29.md)): FCT halves the bias under the flips and the half turn, but removes only 13-24% under quarter turns and transposes.
 - Done 21 Dec ([EXP-28](experiments/EXP-28.md)): every network is most stable under the left-right flip and about equally unstable under the other six orientations of the square, quarter turns included.
 
 - Done 21 Dec ([EXP-26](experiments/EXP-26.md)): PraNet-V2 with the unweighted consistency at λ 8 beats vanilla on every seed (+0.0196 [+0.0124, +0.0268], 6/6, official) and is level with the weighted FCT (+0.0028, 3/6).

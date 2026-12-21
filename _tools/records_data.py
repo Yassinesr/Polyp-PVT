@@ -205,4 +205,11 @@ E = [
       report='research/reports/ORIENTATION_D4_1288.md', raw=['evidence/tables/orient_gap.tsv'],
       verdict='"Orientation bias is not about flips: every network is most stable under the left-right flip it saw in pretraining or training, and about equally unstable under the six other orientations of the square, quarter turns included (Polyp-PVT 13.0-13.8%, PraNet-V2 17.1-20.0%, ASGNet 11.6-11.9%, against 11.6%, 14.9% and 6.4% for the left-right flip). Training on left-right flips (ASGNet) removes that one only."',
       related=['EXP-24', 'EXP-20']),
+ dict(id='EXP-29', title='Does FCT fix the orientations it never trains on?', date='2026-12-21', status='complete',
+      hypothesis='Flip-consistency training also lowers the bias under quarter turns and transposes, which it never sees.', preregistered='no (descriptive, DEC-31 probe extended to FCT)',
+      host=PVT + '; ' + PN2 + ' (inference only)', arms=['S3FUP_L80', 'PRANETV2_S3FUP_L80', 'PVT_VANILLA', 'PRANETV2_VANILLA'], seeds='1-3',
+      metric='mask change under each of the 7 non-trivial D4 transforms (orient_gap.py), test mean', selection=ORACLE, compute='n/a (inference)', impl='4e15ca92d', result='this commit', launcher='orient_gap.py',
+      report='research/reports/ORIENTATION_D4_1288.md', raw=['evidence/tables/orient_gap_fct.tsv', 'evidence/tables/orient_gap.tsv'],
+      verdict='"FCT removes about half of the bias under the two flips it trains on (Polyp-PVT -45% and -53%, PraNet-V2 -33% and -37%) and under their composition, the half turn (-40%, -36%), which it never sees directly. Under the quarter turns and transposes it removes only 13-24%, leaving them the largest remaining bias (10.6% and 15.9%). Flip training transfers only partly to orientations outside the flip group."',
+      related=['EXP-28', 'EXP-26']),
 ]
