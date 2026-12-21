@@ -18,7 +18,7 @@ implementation_commit: "4e15ca92d"
 result_commit: "63dfcdbde"
 launcher: "run_1288.sh pranetv2_s3fup"
 result_report: research/reports/PRANETV2_UNWEIGHTED_1288.md
-report_sha: 7398b3b2b4d7bbc7804010561eb555e442b276d5
+report_sha: 9bdb295c3e6a26a3fed2840f24aef15f53de17b9
 raw_evidence: [evidence/logs/logs_PRANETV2_S3FUP_L80_s*.txt]
 verdict: "\"The unweighted consistency at λ 8, transferred from Polyp-PVT, beats PraNet-V2 vanilla on every seed: 0.8245 against 0.8049, +0.0196 [+0.0124, +0.0268] (p 0.001, permutation 0.002, 6/6). It is level with the weighted FCT (+0.0028 [-0.0045, +0.0101], 3/6). Its masks change 9.8% under a flip, against 15.6% for vanilla.\""
 supersedes: "none"

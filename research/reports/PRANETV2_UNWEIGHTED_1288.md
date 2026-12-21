@@ -29,7 +29,17 @@ difference = PRANETV2_S3FUP_L80 - PRANETV2_S3LMUP with the same seed
 mean         0.8217+-0.0064    0.8245+-0.0063  +0.0028 [ -0.0045, +0.0101]    0.370   0.463        3/6  no
 ```
 
-Per-set rows were not pasted; they are added when needed for Table 2.
+Per set, PRANETV2_S3FUP_L80 - PRANETV2_VANILLA (pasted 21 Dec):
+
+```
+set       VANILLA mean+-SD   S3FUP_L80 mean+-SD  diff              95% CI p paired  p perm   seeds won
+Kvasir       0.8794+-0.0146    0.8924+-0.0113  +0.0130 [ +0.0020, +0.0240]    0.029   0.121        5/6
+ClinicDB     0.8980+-0.0130    0.9072+-0.0107  +0.0092 [ -0.0021, +0.0205]    0.091   0.216        4/6
+ColonDB      0.6991+-0.0230    0.7323+-0.0193  +0.0332 [ +0.0017, +0.0647]    0.042   0.013        5/6
+CVC-300      0.8773+-0.0292    0.8766+-0.0135  -0.0007 [ -0.0283, +0.0269]    0.950   0.983        1/6
+ETIS         0.6707+-0.0172    0.7139+-0.0297  +0.0432 [ +0.0094, +0.0770]    0.022   0.006        5/6
+mean         0.8049+-0.0093    0.8245+-0.0063  +0.0196 [ +0.0124, +0.0268]    0.001   0.002        6/6
+```
 
 ## Verdict
 
