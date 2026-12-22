@@ -33,3 +33,4 @@
 - [DEC-30 (tracker D30) Higher λ for unweighted consistency and FCT](DEC-30.md) - Unweighted consistency at λ 4 and 8, and FCT at λ 4, pre-registered: does the unweighted pull keep rising past FCT? (Decided (you); applied 20 Dec)
 - [DEC-31 (tracker D31) Unweighted FCT on PraNet-V2; eight-orientation probe](DEC-31.md) - PraNet-V2 with the unweighted consistency, six seeds, at the λ DEC-30 picks on Polyp-PVT; and an eight-orientation bias probe. (Decided (you); runs pending)
 - [DEC-32 (tracker D32) FCT stays at three flip orientations](DEC-32.md) - No quarter-turn views: FCT stays three flip orientations; its partial reduction of the quarter-turn bias is reported as is. (Decided (you))
+- [DEC-33 (tracker D33) Bias mechanism and the orientation index](DEC-33.md) - Why networks change under a flip, across networks, and whether mask change is a label-free reliability index: per-image probe, rules fixed before any data. (Decided (you); runs pending)
