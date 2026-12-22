@@ -91,6 +91,8 @@ not the official eval_dice numbers in the reports.
 | [evidence/runs/gate_a_summary.txt](../../evidence/runs/gate_a_summary.txt) | 2652 | d97271f37dd5 |
 | [evidence/runs/grad_cos.tsv](../../evidence/runs/grad_cos.tsv) | 942 | b1938be4e62f |
 | [evidence/runs/grad_cos_pranetv2.txt](../../evidence/runs/grad_cos_pranetv2.txt) | 14524 | 2c86ee2cdf4c |
+| [evidence/runs/index_test_checks.txt](../../evidence/runs/index_test_checks.txt) | 1263 | 15c8befd34cb |
+| [evidence/runs/index_test_polypgen.txt](../../evidence/runs/index_test_polypgen.txt) | 3380 | d6096d2b58a6 |
 | [evidence/runs/lambda_summary.txt](../../evidence/runs/lambda_summary.txt) | 12708 | 685fc7d6a924 |
 | [evidence/runs/orient_gpu0.out](../../evidence/runs/orient_gpu0.out) | 508466 | b1c381268e97 |
 | [evidence/runs/polypgen_pranetv2_summary.txt](../../evidence/runs/polypgen_pranetv2_summary.txt) | 2363 | c6e5923c370e |

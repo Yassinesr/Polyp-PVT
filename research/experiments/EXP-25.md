@@ -18,7 +18,7 @@ implementation_commit: "e898028dd"
 result_commit: "63dfcdbde"
 launcher: "run_consistency.sh unweighted_high, fct_high"
 result_report: research/reports/CONSISTENCY_FOLLOWUPS_1288.md
-report_sha: 6e7d163587ef1e71c5e9a390c5bdfb0b99fd0e2b
+report_sha: bad2aa46575817f029fc7940370a5cdd78c4aab5
 raw_evidence: [evidence/logs/logs_S3FUP_L40_s*.txt, evidence/logs/logs_S3FUP_L80_s*.txt, evidence/logs/logs_S3LMUP_L40_s*.txt]
 verdict: "\"The best unweighted λ over 0.5-8 is 8 (0.8713), above FCT's 0.8708 (+0.0005, 4/6), so the paper drops 'the label-aware weight adds Dice'. The unweighted curve is not monotonic (λ 4: 0.8692), and every consistency arm with λ of 2 or more lies between 0.8692 and 0.8714, within about one seed SD.\""
 supersedes: "none"

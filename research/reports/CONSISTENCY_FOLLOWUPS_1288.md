@@ -59,3 +59,7 @@ ColonDB 0.8079+-0.0116, CVC-300 0.8889+-0.0058, ETIS 0.8020+-0.0090
 Verdict (DEC-30's rules applied): "The best unweighted λ over 0.5-8 is 8 (0.8713), above FCT's 0.8708 (+0.0005, 4/6), so the paper drops 'the label-aware weight adds Dice'. The unweighted curve is not monotonic (λ 4: 0.8692), and every consistency arm with λ of 2 or more lies between 0.8692 and 0.8714, within about one seed SD: weighted or not, flip-back consistency adds about +0.0014 to +0.0022 over the three views. FCT at λ 4 (0.8714) is level with FCT at λ 0.5. DEC-31's λ for PraNet-V2 is therefore 8."
 
 Mask change under a flip (`flip_gap.py`, test mean, six seeds; rows pushed 21 Dec): S3FUP_L40 6.7%, S3FUP_L80 6.3%, S3LMUP_L40 6.8%.
+
+## Update, 22 Dec 2026: the unweighted FCT against vanilla, seeds paired
+
+Polyp-PVT, `S3FUP_L80` - `PVT_VANILLA`, six seeds, official evaluator, best five-set epoch (`evidence/runs/pvt_fct_paired.txt`): five-set mean +0.0057 [+0.0020, +0.0095] (p 0.011, permutation 0.011, 5/6; seed 2 loses 0.0007). ETIS +0.0159 [+0.0083, +0.0236] (p 0.003, 6/6) carries it. Kvasir +0.0039 (5/6), ColonDB +0.0051 (4/6), ClinicDB +0.0026 (3/6) and CVC-300 +0.0011 (2/6) all have intervals that include 0. The weighted FCT won the five-set mean on 6/6 seeds ([CLM-01](../claims/CLM-01.md)); the unweighted one does not.
