@@ -100,6 +100,7 @@ not the official eval_dice numbers in the reports.
 | [evidence/runs/pranetv2_orient_summary.txt](../../evidence/runs/pranetv2_orient_summary.txt) | 15386 | 2e062e5ba6ec |
 | [evidence/runs/pranetv2_views_polypgen_summary.txt](../../evidence/runs/pranetv2_views_polypgen_summary.txt) | 19803 | f3915fa16049 |
 | [evidence/runs/pranetv2_views_summary.txt](../../evidence/runs/pranetv2_views_summary.txt) | 4290 | fe2f511f658d |
+| [evidence/runs/pvt_fct_paired.txt](../../evidence/runs/pvt_fct_paired.txt) | 1846 | fdb5b3dd2b15 |
 | [evidence/runs/pvt_flips_summary.txt](../../evidence/runs/pvt_flips_summary.txt) | 12462 | 273e7622d50f |
 | [evidence/runs/pvtflips_gpu0.out](../../evidence/runs/pvtflips_gpu0.out) | 61649 | b9b111cb0945 |
 | [evidence/runs/pvtflips_gpu1.out](../../evidence/runs/pvtflips_gpu1.out) | 316 | 39e8d8ba5ef2 |
@@ -124,7 +125,7 @@ not the official eval_dice numbers in the reports.
 | [evidence/tables/flip_gap.tsv](../../evidence/tables/flip_gap.tsv) | 18080 | fe8d35b275f4 |
 | [evidence/tables/indomain_pick.txt](../../evidence/tables/indomain_pick.txt) | 8862 | 1babd1a47c26 |
 | [evidence/tables/orient_gap.tsv](../../evidence/tables/orient_gap.tsv) | 4055 | 4374099b27e6 |
-| [evidence/tables/orient_gap_fct.tsv](../../evidence/tables/orient_gap_fct.tsv) | 2726 | 9a02aca700a7 |
+| [evidence/tables/orient_gap_fct.tsv](../../evidence/tables/orient_gap_fct.tsv) | 5363 | fc8ffc599eef |
 | [evidence/measurements/final_diagnostics_cpu.json](../../evidence/measurements/final_diagnostics_cpu.json) | 2674592 | 58d60d3fe1dc |
 | [evidence/measurements/measurement_A_full.json](../../evidence/measurements/measurement_A_full.json) | 91386 | 8589faace80f |
 | [evidence/measurements/measurement_A_results.json](../../evidence/measurements/measurement_A_results.json) | 7941 | da5ed5772c82 |

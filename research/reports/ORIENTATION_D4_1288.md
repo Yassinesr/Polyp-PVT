@@ -32,3 +32,15 @@ PraNet-V2 FCT          10.0   10.8   12.1   16.3   15.9   15.7   15.6   | 15.9
 ```
 
 Verdict: "FCT removes about half of the bias under the two flips it trains on (Polyp-PVT -45% and -53%, PraNet-V2 -33% and -37%) and under their composition, the half turn (-40%, -36%), which it never sees directly. Under the quarter turns and transposes it removes only 13-24%, leaving them the largest remaining bias (10.6% and 15.9%). Flip training transfers only partly to orientations outside the flip group."
+
+## Update, 22 Dec 2026: FCT on seeds 4-6
+
+Rows added to `evidence/tables/orient_gap_fct.tsv`. FCT over six seeds, test-mean mask change (%); the mean of h and v equals `flip_gap.py`'s independent value for every checkpoint (6.25 and 9.84 over six seeds).
+
+```
+network     h     v     r180   r90    r270   t      at     | v - h
+Polyp-PVT   6.14  6.37  7.96   10.62  10.61  10.89  10.93  | 0.22 (v larger on 4/6 seeds; vanilla 1.65)
+PraNet-V2   9.45  10.22 11.56  16.11  15.59  15.72  15.49  | 0.77 (6/6; vanilla 1.88)
+```
+
+Against six-seed vanilla (11.64 and 13.29; 14.65 and 16.53), FCT lowers the left-right change by 47% and 35% and the upside-down change by 52% and 38%. Seeds 4-6 agree with the verdict above; the vanilla eight-orientation rows remain seeds 1-3, so the comparison table above stays on seeds 1-3.

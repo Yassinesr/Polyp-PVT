@@ -18,7 +18,7 @@ implementation_commit: "4e15ca92d"
 result_commit: "this commit"
 launcher: "orient_gap.py"
 result_report: research/reports/ORIENTATION_D4_1288.md
-report_sha: 004479c8aa09195958ab24556bf32a54a4fc0fb3
+report_sha: 8b02bb5345078d1b6ef30ff7563b8dd5be280531
 raw_evidence: [evidence/tables/orient_gap_fct.tsv, evidence/tables/orient_gap.tsv]
 verdict: "\"FCT removes about half of the bias under the two flips it trains on (Polyp-PVT -45% and -53%, PraNet-V2 -33% and -37%) and under their composition, the half turn (-40%, -36%), which it never sees directly. Under the quarter turns and transposes it removes only 13-24%, leaving them the largest remaining bias (10.6% and 15.9%). Flip training transfers only partly to orientations outside the flip group.\""
 supersedes: "none"
