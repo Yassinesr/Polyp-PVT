@@ -16,6 +16,7 @@ updated: 2026-12-22
 
 Nothing running.
 
+- Done 22 Dec ([EXP-31](experiments/EXP-31.md), [DEC-34](decisions/DEC-34.md)): the corrected index (an empty mask counts as 1) passes on PolypGen: AUROC 0.906, 0.943, 0.875; better than a 4-pixel shift, level with the network's own confidence.
 - Done 22 Dec ([EXP-30](experiments/EXP-30.md), [DEC-33](decisions/DEC-33.md)): the same hard images are unstable in every network probed; the index measures orientation bias but fails the reliability rule on PraNet-V2, because it cannot see consistently empty masks.
 - Done 21 Dec ([EXP-27](experiments/EXP-27.md)): PolypGen for the unweighted FCT: 6/6 over vanilla on both networks (Polyp-PVT +0.0062, PraNet-V2 +0.0250 pooled), level with the weighted FCT.
 - Done 21 Dec ([EXP-29](experiments/EXP-29.md)): FCT halves the bias under the flips and the half turn, but removes only 13-24% under quarter turns and transposes.

@@ -4,7 +4,7 @@ id: DEC-34
 tracker_id: D34
 date: 2026-12-22
 description: "PolypGen test of the corrected orientation index (an empty mask counts as fully unstable) as a label-free failure warning; rule fixed before any row."
-status: "Decided (you, go-ahead for PolypGen); runs pending"
+status: "Applied 22 Dec: passed; the corrected index is a label-free warning of failed masks"
 ---
 
 # DEC-34 (tracker D34) The corrected orientation index on PolypGen
@@ -18,5 +18,6 @@ status: "Decided (you, go-ahead for PolypGen); runs pending"
 - **FCT, descriptive:** change in index and Dice, and Dice on the images vanilla fails (picked on one seed, scored on the others).
 - **Does not test:** polyp-free frames, where a correct empty mask would be flagged; and "a lower index means a more accurate network", which stays rejected. Frames of one patient are not independent, so the intervals are too narrow.
 - **Analysis:** `_tools/index_test.py`, committed with this record.
-- **Status:** Decided (you, go-ahead for PolypGen); runs pending
+- **Status:** Applied 22 Dec: passed; the corrected index is a label-free warning of failed masks
+- **Outcome:** [EXP-31](../experiments/EXP-31.md): AUROC 0.906, 0.943, 0.875. Better than the 4-pixel shift; not shown better than confidence. One image has no polyp left at 352 px, contrary to "all with a polyp" above; it changes nothing.
 - **Source:** bias_probe.py (`mask_px`, `conf` added)

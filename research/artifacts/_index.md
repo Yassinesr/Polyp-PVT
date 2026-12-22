@@ -115,6 +115,8 @@ not the official eval_dice numbers in the reports.
 | [evidence/tables/POLYPGEN_PER_IMAGE.csv](../../evidence/tables/POLYPGEN_PER_IMAGE.csv) | 1591700 | 106ea0cf7960 |
 | [evidence/tables/bias_probe.tsv](../../evidence/tables/bias_probe.tsv) | 1028224 | b4f8222b1f1e |
 | [evidence/tables/bias_probe_fct.tsv](../../evidence/tables/bias_probe_fct.tsv) | 684011 | 73271b24c694 |
+| [evidence/tables/bias_probe_polypgen.tsv](../../evidence/tables/bias_probe_polypgen.tsv) | 2144999 | ad0e3424f9d9 |
+| [evidence/tables/bias_probe_polypgen_fct.tsv](../../evidence/tables/bias_probe_polypgen_fct.tsv) | 1425731 | ebf7608aec2d |
 | [evidence/tables/feature_flip_gap.tsv](../../evidence/tables/feature_flip_gap.tsv) | 30410 | 048093560d43 |
 | [evidence/tables/feature_origin.tsv](../../evidence/tables/feature_origin.tsv) | 13120 | 35f7a37c87f5 |
 | [evidence/tables/flip_gap.tsv](../../evidence/tables/flip_gap.tsv) | 18080 | fe8d35b275f4 |

@@ -26,6 +26,7 @@
 - [Evidence-led flip-based segmentation system — discovery protocol](FLIP_SYSTEM_RESEARCH_PLAN.md)
 - [Gate A: the polyp's brightness is a valid cue, not a shortcut (7 Dec 2026)](GATE_A_SHADING_1288.md)
 - [Gradient similarity of the flipped views: the cross-view sharpness step is dropped (2 Dec 2026)](GRAD_COS_1288.md)
+- [The corrected orientation index on PolypGen: a label-free warning of failed masks](INDEX_POLYPGEN_1288.md)
 - [In-domain re-pick: epochs chosen without the unseen test sets (2 Dec 2026)](INDOMAIN_PICK_1288.md)
 - [Sweep of FCT's consistency weight λ on Polyp-PVT (1288 split), seeds 1-6](LAMBDA_SWEEP_1288.md)
 - [External multi-view fusion analysis — 2026-12-11](MULTIVIEW_FUSION_EXTERNAL_ANALYSIS_2026-12-11.md)
