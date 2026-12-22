@@ -4,7 +4,7 @@ id: DEC-33
 tracker_id: D33
 date: 2026-12-22
 description: "Why networks change under a flip, across networks, and whether mask change is a label-free reliability index: per-image probe, rules fixed before any data."
-status: "Decided (you); runs pending"
+status: "Applied 22 Dec: index is an orientation-bias measure, not a reliability index"
 ---
 
 # DEC-33 (tracker D33) Bias mechanism and the orientation index
@@ -21,5 +21,6 @@ status: "Decided (you); runs pending"
   5. *Is the index a reliability signal?* Per network, Spearman(index, Dice) and the AUROC of the index for flagging failures (Dice < 0.5). The paper calls it a label-free reliability index only if the AUROC is at least 0.75 on all three vanilla networks; otherwise it is called a measure of orientation bias only.
   6. *Does FCT lower it where it matters?* Per image, the change in index and Dice from vanilla to FCT, overall and on the images vanilla failed.
 - **Known limit, stated now:** across Polyp-PVT's training arms, a lower mean index does not always mean higher Dice (flip-and-rotation: 6.9%, 86.47; Spearman -0.45 over seven arms). Across networks and recipes the index measures orientation bias, not accuracy.
-- **Status:** Decided (you); runs pending
+- **Status:** Applied 22 Dec: index is an orientation-bias measure, not a reliability index
+- **Outcome:** [EXP-30](../experiments/EXP-30.md). Question 5 failed on PraNet-V2 (AUROC 0.736); 1 and 3 passed. An amended index (an empty mask counts as 1) is post hoc and needs untouched images.
 - **Source:** bias_probe.py

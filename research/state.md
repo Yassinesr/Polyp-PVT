@@ -1,10 +1,10 @@
 ---
 type: state
 description: Where the FCT research stands now - the one current status; update it whenever a result or decision lands.
-updated: 2026-12-15
+updated: 2026-12-22
 ---
 
-# Research state (15 Dec 2026)
+# Research state (22 Dec 2026)
 
 **Question.** Does FCT (flip-consistency training: three supervised flipped views, label-directed consistency, lag-or-margin) improve polyp segmentation, and what in it does the work?
 
@@ -16,6 +16,7 @@ updated: 2026-12-15
 
 Nothing running.
 
+- Done 22 Dec ([EXP-30](experiments/EXP-30.md), [DEC-33](decisions/DEC-33.md)): the same hard images are unstable in every network probed; the index measures orientation bias but fails the reliability rule on PraNet-V2, because it cannot see consistently empty masks.
 - Done 21 Dec ([EXP-27](experiments/EXP-27.md)): PolypGen for the unweighted FCT: 6/6 over vanilla on both networks (Polyp-PVT +0.0062, PraNet-V2 +0.0250 pooled), level with the weighted FCT.
 - Done 21 Dec ([EXP-29](experiments/EXP-29.md)): FCT halves the bias under the flips and the half turn, but removes only 13-24% under quarter turns and transposes.
 - Done 21 Dec ([EXP-28](experiments/EXP-28.md)): every network is most stable under the left-right flip and about equally unstable under the other six orientations of the square, quarter turns included.

@@ -3,6 +3,7 @@
 
 - [ASGNet on the 1288 split: vanilla vs FCT (s3lmup), seeds 1-6](ASGNET_1288.md)
 - [Audit Addendum - Corrections to FINAL_DIAGNOSTIC_SYNTHESIS.md](AUDIT_ADDENDUM_2026-12-09.md) (Addendum to 2026-12-08 synthesis)
+- [Why networks change under a flip, and what the index measures](BIAS_MECHANISM_1288.md)
 - [Binary attention screen — 2026-12-11](BINARY_ATTENTION_SCREEN.md)
 - [Compute control on the 1288 split: vanilla Polyp-PVT trained three times as long](COMPUTE_CONTROL_1288.md)
 - [Consistency follow-ups on Polyp-PVT (DEC-29): unweighted λ sweep, pull between flipped views](CONSISTENCY_FOLLOWUPS_1288.md)

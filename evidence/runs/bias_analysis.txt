@@ -1,0 +1,80 @@
+0. MEANS PER ARM (all 798 images, and mean of the five set means)
+                     dice  index   mc_h   mc_v  mc_r90  mc_shift  dice_5set  index_5set  mc_shift_5set
+arm                                                                                                   
+ASGNET_VANILLA      82.78  11.05   8.32  13.79   14.12      4.59      86.01        9.00           3.79
+PRANETV2_S3FUP_L80  78.12  13.60  13.27  13.94   19.85      6.78      83.03       10.40           5.32
+PRANETV2_VANILLA    75.18  19.29  18.36  20.23   22.87      7.26      80.97       16.00           5.61
+PVT_VANILLA         83.11  14.92  13.81  16.03   16.13      6.90      86.62       12.59           5.27
+S3FUP_L80           83.61   8.66   8.73   8.60   13.04      5.54      87.26        6.42           4.26
+
+1. FLIP vs 4-PIXEL SHIFT (paired Wilcoxon over images)
+PVT_VANILLA {'mc_h': (np.float64(2.0), np.float64(0.94), '1e-117'), 'mc_v': (np.float64(2.32), np.float64(0.98), '2e-123'), 'mc_r90': (np.float64(2.34), np.float64(0.97), '5e-125')} (ratio, share of images above, p)
+PRANETV2_VANILLA {'mc_h': (np.float64(2.53), np.float64(0.94), '4e-115'), 'mc_v': (np.float64(2.79), np.float64(0.95), '1e-119'), 'mc_r90': (np.float64(3.15), np.float64(0.97), '7e-124')} (ratio, share of images above, p)
+ASGNET_VANILLA {'mc_h': (np.float64(1.81), np.float64(0.85), '2e-83'), 'mc_v': (np.float64(3.01), np.float64(0.97), '1e-123'), 'mc_r90': (np.float64(3.08), np.float64(0.99), '2e-126')} (ratio, share of images above, p)
+S3FUP_L80 {'mc_h': (np.float64(1.58), np.float64(0.81), '2e-66'), 'mc_v': (np.float64(1.55), np.float64(0.83), '1e-68'), 'mc_r90': (np.float64(2.35), np.float64(0.98), '3e-122')} (ratio, share of images above, p)
+PRANETV2_S3FUP_L80 {'mc_h': (np.float64(1.96), np.float64(0.86), '5e-91'), 'mc_v': (np.float64(2.06), np.float64(0.86), '4e-91'), 'mc_r90': (np.float64(2.93), np.float64(0.97), '4e-124')} (ratio, share of images above, p)
+
+2. WHERE (pixel-weighted share of all changed pixels | mean over images)
+PVT_VANILLA {'dis_band': (np.float64(0.223), np.float64(0.631)), 'dis_unsure': (np.float64(0.071), np.float64(0.077)), 'dis_fp': (np.float64(0.577), np.float64(0.612)), 'dis_fn': (np.float64(0.423), np.float64(0.388))} top 10% of images hold 58% of changed pixels
+PRANETV2_VANILLA {'dis_band': (np.float64(0.206), np.float64(0.567)), 'dis_unsure': (np.float64(0.142), np.float64(0.231)), 'dis_fp': (np.float64(0.608), np.float64(0.663)), 'dis_fn': (np.float64(0.392), np.float64(0.337))} top 10% of images hold 56% of changed pixels
+ASGNET_VANILLA {'dis_band': (np.float64(0.212), np.float64(0.645)), 'dis_unsure': (np.float64(0.153), np.float64(0.253)), 'dis_fp': (np.float64(0.578), np.float64(0.656)), 'dis_fn': (np.float64(0.422), np.float64(0.344))} top 10% of images hold 60% of changed pixels
+S3FUP_L80 {'dis_band': (np.float64(0.211), np.float64(0.69)), 'dis_unsure': (np.float64(0.198), np.float64(0.267)), 'dis_fp': (np.float64(0.592), np.float64(0.603)), 'dis_fn': (np.float64(0.408), np.float64(0.397))} top 10% of images hold 68% of changed pixels
+PRANETV2_S3FUP_L80 {'dis_band': (np.float64(0.219), np.float64(0.611)), 'dis_unsure': (np.float64(0.28), np.float64(0.412)), 'dis_fp': (np.float64(0.518), np.float64(0.634)), 'dis_fn': (np.float64(0.482), np.float64(0.366))} top 10% of images hold 63% of changed pixels
+
+3. SAME IMAGES ACROSS NETWORKS (Spearman of seed-mean index)
+PVT_VANILLA PRANETV2_VANILLA rho 0.74 | given area 0.73 | per set {'CVC-300': np.float64(0.69), 'CVC-ClinicDB': np.float64(0.82), 'CVC-ColonDB': np.float64(0.71), 'ETIS-LaribPolypDB': np.float64(0.72), 'Kvasir': np.float64(0.71)}
+PVT_VANILLA ASGNET_VANILLA rho 0.90 | given area 0.88 | per set {'CVC-300': np.float64(0.66), 'CVC-ClinicDB': np.float64(0.89), 'CVC-ColonDB': np.float64(0.89), 'ETIS-LaribPolypDB': np.float64(0.9), 'Kvasir': np.float64(0.84)}
+PRANETV2_VANILLA ASGNET_VANILLA rho 0.70 | given area 0.70 | per set {'CVC-300': np.float64(0.47), 'CVC-ClinicDB': np.float64(0.82), 'CVC-ColonDB': np.float64(0.65), 'ETIS-LaribPolypDB': np.float64(0.73), 'Kvasir': np.float64(0.65)}
+  seed-to-seed PVT_VANILLA 0.87
+  seed-to-seed PRANETV2_VANILLA 0.61
+  seed-to-seed ASGNET_VANILLA 0.85
+
+4. WHICH IMAGES (ranks, standardised OLS; set-clustered intercepts in B)
+PVT_VANILLA A {'area': -0.29, 'off_centre': 0.05, 'contrast': -0.04, 'dark_border': -0.02} R2 0.10 | B {'area': -0.24, 'off_centre': 0.01, 'contrast': -0.03, 'dark_border': -0.13} p {'area': '1e-07', 'off_centre': '8e-01', 'contrast': '5e-01', 'dark_border': '3e-02'}
+PRANETV2_VANILLA A {'area': -0.17, 'off_centre': 0.13, 'contrast': 0.03, 'dark_border': -0.05} R2 0.05 | B {'area': -0.12, 'off_centre': 0.09, 'contrast': 0.04, 'dark_border': -0.1} p {'area': '9e-03', 'off_centre': '1e-02', 'contrast': '3e-01', 'dark_border': '1e-01'}
+ASGNET_VANILLA A {'area': -0.33, 'off_centre': 0.06, 'contrast': -0.04, 'dark_border': -0.02} R2 0.13 | B {'area': -0.29, 'off_centre': 0.02, 'contrast': -0.03, 'dark_border': -0.08} p {'area': '6e-11', 'off_centre': '5e-01', 'contrast': '5e-01', 'dark_border': '2e-01'}
+POOLED A {'area': -0.24, 'off_centre': 0.11, 'contrast': -0.02, 'dark_border': -0.04} R2 0.08 | B {'area': -0.19, 'off_centre': 0.06, 'contrast': -0.0, 'dark_border': -0.12} p {'area': '2e-05', 'off_centre': '7e-02', 'contrast': '9e-01', 'dark_border': '4e-02'}
+
+5. RELIABILITY (per checkpoint, then mean over seeds)
+PVT_VANILLA {'rho': np.float64(-0.779), 'AUROC': np.float64(0.941), 'AUROC_shift': np.float64(0.931), 'failures': np.float64(74.333), 'fail_rate_top10%': np.float64(0.62), 'dice_gain_dropping10%': np.float64(0.048), 'AUROC_within_set': np.float64(0.94), 'silent_failures(idx<5%)': np.float64(0.333)} seed AUROCs [0.944, 0.937, 0.941]
+PRANETV2_VANILLA {'rho': np.float64(-0.575), 'AUROC': np.float64(0.736), 'AUROC_shift': np.float64(0.579), 'failures': np.float64(133.0), 'fail_rate_top10%': np.float64(0.717), 'dice_gain_dropping10%': np.float64(0.049), 'AUROC_within_set': np.float64(0.792), 'silent_failures(idx<5%)': np.float64(30.333)} seed AUROCs [0.676, 0.688, 0.846]
+ASGNET_VANILLA {'rho': np.float64(-0.789), 'AUROC': np.float64(0.933), 'AUROC_shift': np.float64(0.896), 'failures': np.float64(75.0), 'fail_rate_top10%': np.float64(0.525), 'dice_gain_dropping10%': np.float64(0.042), 'AUROC_within_set': np.float64(0.934), 'silent_failures(idx<5%)': np.float64(1.667)} seed AUROCs [0.925, 0.933, 0.939]
+S3FUP_L80 {'rho': np.float64(-0.809), 'AUROC': np.float64(0.94), 'AUROC_shift': np.float64(0.891), 'failures': np.float64(67.667), 'fail_rate_top10%': np.float64(0.567), 'dice_gain_dropping10%': np.float64(0.047), 'AUROC_within_set': np.float64(0.934), 'silent_failures(idx<5%)': np.float64(2.667)} seed AUROCs [0.939, 0.957, 0.924]
+PRANETV2_S3FUP_L80 {'rho': np.float64(-0.718), 'AUROC': np.float64(0.846), 'AUROC_shift': np.float64(0.704), 'failures': np.float64(104.333), 'fail_rate_top10%': np.float64(0.768), 'dice_gain_dropping10%': np.float64(0.06), 'AUROC_within_set': np.float64(0.832), 'silent_failures(idx<5%)': np.float64(13.0)} seed AUROCs [0.834, 0.859, 0.845]
+
+6. FCT vs VANILLA (seed-mean per image)
+PVT_VANILLA index 14.92->8.66 lower on 94% of images | shift 6.90->5.54 | Dice +0.49 | vanilla failures n=75: index -19.0 Dice +8.8; rest: index -4.9 Dice -0.36 | rho(d index, d dice) -0.17
+   by vanilla index quartile: Dice change {'Q1 stable': 0.12, 'Q2': 0.01, 'Q3': -0.0, 'Q4 unstable': 1.84} vanilla Dice {'Q1 stable': 95.9, 'Q2': 93.5, 'Q3': 85.8, 'Q4 unstable': 57.3}
+   failures per seed {'PVT_VANILLA': {'1': 78, '2': 77, '3': 68}, 'S3FUP_L80': {'1': 61, '2': 76, '3': 66}}
+PRANETV2_VANILLA index 19.29->13.60 lower on 83% of images | shift 7.26->6.78 | Dice +2.93 | vanilla failures n=130: index -6.3 Dice +14.1; rest: index -5.6 Dice +0.75 | rho(d index, d dice) -0.29
+   by vanilla index quartile: Dice change {'Q1 stable': 0.41, 'Q2': 0.63, 'Q3': 2.32, 'Q4 unstable': 8.36} vanilla Dice {'Q1 stable': 90.4, 'Q2': 89.5, 'Q3': 76.1, 'Q4 unstable': 44.9}
+   failures per seed {'PRANETV2_S3FUP_L80': {'1': 95, '2': 100, '3': 118}, 'PRANETV2_VANILLA': {'1': 143, '2': 133, '3': 123}}
+
+A. ONE SEED AGAINST ONE SEED: is agreement across networks as high as across seeds of one network?
+PVT_VANILLA PVT_VANILLA 0.87
+PVT_VANILLA PRANETV2_VANILLA 0.58
+PVT_VANILLA ASGNET_VANILLA 0.82
+PRANETV2_VANILLA PRANETV2_VANILLA 0.61
+PRANETV2_VANILLA ASGNET_VANILLA 0.55
+ASGNET_VANILLA ASGNET_VANILLA 0.85
+
+B. SILENT FAILURES: empty in every orientation (no changed pixel, Dice 0) gives index 0
+ASGNET_VANILLA_s1 empty 0 failures 70 AUROC as registered 0.925 | without the empties 0.925 | empties counted as index 1 0.925
+ASGNET_VANILLA_s2 empty 0 failures 83 AUROC as registered 0.933 | without the empties 0.933 | empties counted as index 1 0.933
+ASGNET_VANILLA_s3 empty 0 failures 72 AUROC as registered 0.939 | without the empties 0.939 | empties counted as index 1 0.939
+PRANETV2_S3FUP_L80_s1 empty 11 failures 95 AUROC as registered 0.834 | without the empties 0.943 | empties counted as index 1 0.950
+PRANETV2_S3FUP_L80_s2 empty 9 failures 100 AUROC as registered 0.859 | without the empties 0.944 | empties counted as index 1 0.949
+PRANETV2_S3FUP_L80_s3 empty 13 failures 118 AUROC as registered 0.845 | without the empties 0.949 | empties counted as index 1 0.955
+PRANETV2_VANILLA_s1 empty 40 failures 143 AUROC as registered 0.676 | without the empties 0.938 | empties counted as index 1 0.955
+PRANETV2_VANILLA_s2 empty 36 failures 133 AUROC as registered 0.688 | without the empties 0.943 | empties counted as index 1 0.958
+PRANETV2_VANILLA_s3 empty 11 failures 123 AUROC as registered 0.846 | without the empties 0.929 | empties counted as index 1 0.936
+PVT_VANILLA_s1 empty 1 failures 78 AUROC as registered 0.944 | without the empties 0.956 | empties counted as index 1 0.957
+PVT_VANILLA_s2 empty 0 failures 77 AUROC as registered 0.937 | without the empties 0.937 | empties counted as index 1 0.937
+PVT_VANILLA_s3 empty 0 failures 68 AUROC as registered 0.941 | without the empties 0.941 | empties counted as index 1 0.941
+S3FUP_L80_s1 empty 1 failures 61 AUROC as registered 0.939 | without the empties 0.955 | empties counted as index 1 0.955
+S3FUP_L80_s2 empty 0 failures 76 AUROC as registered 0.957 | without the empties 0.957 | empties counted as index 1 0.957
+S3FUP_L80_s3 empty 2 failures 66 AUROC as registered 0.924 | without the empties 0.953 | empties counted as index 1 0.954
+
+C. SELECTION-FREE VERSION OF 6: images picked on one vanilla seed, both arms scored on the other two
+PVT_VANILLA failures: Dice +3.5 index -15.6; rest: Dice +0.19 | Dice by index quartile, stable to unstable [0.33 0.26 0.38 1.01]
+PRANETV2_VANILLA failures: Dice +6.2 index -6.0; rest: Dice +2.30 | Dice by index quartile, stable to unstable [1.83 2.26 2.17 5.47]
