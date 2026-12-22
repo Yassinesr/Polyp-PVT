@@ -17,6 +17,9 @@ For every test image and checkpoint it writes one row with:
   off_centre    distance of the label's centroid from the image centre (0 = centre, 1 = corner)
   contrast      |mean grey inside the label - mean grey in a 15-px ring around it| (0-1)
   dark_border   share of the image's outer 10-px frame that is near-black (endoscope mask)
+  mask_px       pixels of the upright mask (0 = the network finds nothing); label-free
+  conf          mean upright probability over the upright mask, 0 when it is empty; label-free
+                (both added 22 Dec for DEC-34; evidence/tables/bias_probe*.tsv predate them)
 
 What the rows can answer (analysis: research/reports/BIAS_MECHANISM_1288.md, DEC-33):
   * orientation or generic instability? mc_h, mc_v against mc_shift
@@ -47,7 +50,7 @@ SHIFT = 4
 HOST = get_host('polyppvt')
 FIELDS = ['checkpoint', 'set', 'image', 'dice', 'mc_h', 'mc_v', 'mc_r90', 'mc_shift', 'index',
           'dis_px', 'dis_band', 'dis_unsure', 'dis_fp', 'dis_fn', 'area', 'off_centre', 'contrast',
-          'dark_border']
+          'dark_border', 'mask_px', 'conf']
 MEAN = torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1)
 STD = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1)
 
@@ -97,6 +100,8 @@ def image_row(model, x, y):
     r = {'dice': dice, 'mc_h': _one_minus_dice(m, mh), 'mc_v': _one_minus_dice(m, mv),
          'mc_r90': _one_minus_dice(m, mr), 'mc_shift': _one_minus_dice(m[crop], ms[crop])}
     r['index'] = 0.5 * (r['mc_h'] + r['mc_v'])
+    r['mask_px'] = int(m.sum().item())
+    r['conf'] = p[m].mean().item() if r['mask_px'] else 0.0
     dis = (m ^ mh) | (m ^ mv)
     n = int(dis.sum().item())
     r['dis_px'] = n
@@ -161,6 +166,9 @@ def selftest():
     assert r['mc_h'] == 0 and r['mc_v'] == 0 and r['mc_r90'] == 0, r
     assert r['mc_shift'] == 0, r                     # equivariant to the shift too, on the overlap
     assert r['dis_px'] == 0 and math.isnan(r['dis_band'])
+    assert r['mask_px'] == int((x[:, :1] > 0).sum()) and 0.5 < r['conf'] <= 1
+    e = image_row(Eq(), -x.abs(), y)                 # finds nothing in any orientation: index 0, mask_px 0
+    assert e['index'] == 0 and e['mask_px'] == 0 and e['conf'] == 0.0
     blob = torch.zeros(1, 1, 64, 64); blob[..., 20:40, 10:30] = 1
     assert _band(blob).sum() > 0 and not _band(blob)[0, 0, 0, 0]
     print('SELFTEST PASSED: equivariant model scores 0 under every transform; boundary band and overlap crop behave')
@@ -192,6 +200,8 @@ if __name__ == '__main__':
         name = os.path.basename(os.path.normpath(p))
         rows = probe(model, name, opt.test_path, opt.testsize, opt.sets, device)
         new = not os.path.isfile(opt.out)
+        if not new and open(opt.out).readline().rstrip('\n').split('\t') != FIELDS:
+            raise SystemExit('{} has other columns; use a new --out'.format(opt.out))
         with open(opt.out, 'a') as f:
             if new:
                 f.write('\t'.join(FIELDS) + '\n')
