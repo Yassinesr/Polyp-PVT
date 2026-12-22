@@ -90,3 +90,9 @@ for v, f in PAIRS:
             x, y = D.loc[(v, k)], D.loc[(f, k)]; g = 100 * (y.dice - x.dice)
             r.append((g[b].mean(), 100 * (y['index'] - x['index'])[b].mean(), g[~b].mean())); Q.append(g.groupby(q).mean())
     print(v, 'failures: Dice %+.1f index %+.1f; rest: Dice %+.2f' % tuple(np.mean(r, 0)), '| Dice by index quartile, stable to unstable', np.mean(Q, 0).round(2))
+print('\nD. HARD IMAGES, WITHOUT SHARED MASKS: index of row network (seed s) against Dice of column network (seed t != s)')
+for a in V:
+    print(a, {b: 'rho %.2f AUROC %.3f' % tuple(np.mean([(spearmanr(D.loc[(a, s)]['index'], D.loc[(b, t)].dice.reindex(D.loc[(a, s)].index))[0],
+          roc_auc_score(D.loc[(b, t)].dice.reindex(D.loc[(a, s)].index) < .5, D.loc[(a, s)]['index'])) for s in '123' for t in '123' if s != t], 0)) for b in V})
+print('images without a polyp:', int((d.area == 0).sum()), '| five-set index per seed-1-3 arm above in 0.')
+print('typical image: median changed pixels', d[d.arm.isin(V)].groupby('arm').dis_px.median().to_dict(), 'of', 352 * 352)

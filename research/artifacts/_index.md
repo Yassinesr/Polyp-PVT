@@ -75,6 +75,7 @@ not the official eval_dice numbers in the reports.
 | File | Bytes | sha256[:12] |
 |---|---|---|
 | [evidence/runs/LM_SWEEP_local.md](../../evidence/runs/LM_SWEEP_local.md) | 1108 | 5efab1c12fe1 |
+| [evidence/runs/bias_analysis.txt](../../evidence/runs/bias_analysis.txt) | 11524 | 6077dcd5ef96 |
 | [evidence/runs/fc_gpu0.out](../../evidence/runs/fc_gpu0.out) | 252049 | 68f0b6e97920 |
 | [evidence/runs/fc_gpu1.out](../../evidence/runs/fc_gpu1.out) | 253473 | 8973c9195f43 |
 | [evidence/runs/fct_vs_flips_polypgen.txt](../../evidence/runs/fct_vs_flips_polypgen.txt) | 60461 | 7079d3c00813 |
