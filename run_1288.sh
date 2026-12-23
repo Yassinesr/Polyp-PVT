@@ -143,6 +143,9 @@ vanilla()     { train_arm PVT_VANILLA$SFX --orientation_aug 0 && infer_arm PVT_V
 vanilla_mirror() {   # DEC-35: the same recipe on an upside-down copy of the data (make_mirror_dataset.py)
   [ "$(ls ./dataset_mirror/TrainDataset/images 2>/dev/null | wc -l)" = 1288 ] || { echo "!! run make_mirror_dataset.py first"; exit 1; }
   train_arm PVT_VANILLA_MIRROR$SFX --orientation_aug 0 --train_path ./dataset_mirror/TrainDataset/ --test_path ./dataset_mirror/TestDataset/; }
+vanilla_lit() {    # DEC-36: the same recipe on training polyps lit more from below (low) or above (high); real test sets
+  [ "$(ls ./dataset_lit$1/TrainDataset/images 2>/dev/null | wc -l)" = 1288 ] || { echo "!! run make_lit_dataset.py first"; exit 1; }
+  train_arm PVT_VANILLA_LIT${1^^}$SFX --orientation_aug 0 --train_path ./dataset_lit$1/TrainDataset/; }
 vanilla_aug() { train_arm PVT_VANILLA_AUG$SFX --orientation_aug 1 && infer_arm PVT_VANILLA_AUG$SFX PolypPVT; }
 vanilla_3x()  { train_arm PVT_VANILLA_3X$SFX --orientation_aug 0 --epoch 298 --eval_every 3 --lr_decay_epoch 0 \
                   && infer_arm PVT_VANILLA_3X$SFX PolypPVT; }
@@ -258,6 +261,8 @@ case "$STAGE" in
   sam2unet_s3lmup)  sam2unet_s3lmup ;;
   sam2unet_tune)    sam2unet_tune ;;
   vanilla_mirror)   vanilla_mirror ;;
+  vanilla_litlow)   vanilla_lit low ;;
+  vanilla_lithigh)  vanilla_lit high ;;
   wdnet_vanilla)    wdnet_vanilla ;;
   wdnet_s3lmup)     wdnet_s3lmup ;;
   hgm_vanilla)      hgm_vanilla ;;
