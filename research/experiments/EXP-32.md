@@ -18,7 +18,7 @@ implementation_commit: "c448c1571"
 result_commit: "d7ebac9e1"
 launcher: "run_1288.sh vanilla_mirror; cause_probe.py"
 result_report: research/reports/BIAS_CAUSE_1288.md
-report_sha: 7ceaf952a99976e7bb6c5e1a02fc63f9ec6fcc96
+report_sha: 3c93ced982d1d84930864598a4002883bd4a9bfe
 raw_evidence: [evidence/tables/cause.tsv, evidence/tables/cause_pairs.tsv, evidence/runs/cause_analysis.txt, evidence/runs/cause_followup.txt, evidence/logs/logs_PVT_VANILLA_MIRROR_s*.txt]
 verdict: "\"The polyp training data set the direction of the upside-down bias: retraining Polyp-PVT on an upside-down copy of the data reverses it (r = -0.72 [-0.79, -0.65]; vanilla is 3.4 Dice points better upright, the mirror-trained network 2.3 points better upside-down). The sampling grid is not the main cause, and the encoder alone is enough to produce the change. But only 4-22% of the mask change repeats from seed to seed: most of it is instability on hard images that differs with every retraining, so the index measures orientation sensitivity, of which the systematic bias is a part.\""
 supersedes: "none"

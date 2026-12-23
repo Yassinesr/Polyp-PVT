@@ -1,8 +1,7 @@
-fail: 1 problem(s)
+pass
 
 Written by `python -I _tools/check_records.py`. Experiments 32, claims 12, decisions 36.
 
-- stale: EXP-32.md: research/reports/BIAS_CAUSE_1288.md changed since the record was written
 
 - 01_design: inputs about 3902 tokens
 - 02_preregister: inputs about 2301 tokens
