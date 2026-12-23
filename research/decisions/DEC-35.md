@@ -4,7 +4,7 @@ id: DEC-35
 tracker_id: D35
 date: 2026-12-22
 description: "Causal tests of what drives the flip bias: preference or instability, systematic or random, encoder or decoder, sampling grid, and pretraining against polyp data (mirror training); rules fixed before any row."
-status: "Decided (you); runs pending"
+status: "Applied 23 Dec: the polyp data set the direction (r = -0.72); most of the change is seed-specific"
 ---
 
 # DEC-35 (tracker D35) What drives the flip bias: causal tests
@@ -23,5 +23,6 @@ status: "Decided (you); runs pending"
   5. *Shared across networks?* Correlation of the systematic change between networks. Shared if the interval is above 0 for every pair under both flips.
   6. *Pretraining or polyp data?* Correlation r of the systematic change between vanilla and mirror-trained Polyp-PVT, upside-down flip. At most -0.5: the polyp data set the direction. At least +0.5: pretraining and architecture do. Between: both, with the data's share about (1 - r) / 2 if the two add up. The left-right flip is the control: the mirror leaves it unchanged, so r should stay positive.
 - **What stays outside:** test 6 is on Polyp-PVT only. Swapped features are inputs the decoder never trained on, so shares in test 3 need not add to 1.
-- **Status:** Decided (you); runs pending
+- **Status:** Applied 23 Dec: the polyp data set the direction (r = -0.72); most of the change is seed-specific
+- **Outcome:** [EXP-32](../experiments/EXP-32.md). Passed: 4, 6. By the rules: 2 = random, 3 = both. Failed: 1 and 5, each only through ASGNet's left-right flip, which it trains on.
 - **Source:** cause_probe.py, make_mirror_dataset.py, run_1288.sh (`vanilla_mirror`)
