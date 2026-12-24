@@ -81,6 +81,7 @@ not the official eval_dice numbers in the reports.
 | [evidence/runs/bias_analysis.txt](../../evidence/runs/bias_analysis.txt) | 11524 | 6077dcd5ef96 |
 | [evidence/runs/cause_analysis.txt](../../evidence/runs/cause_analysis.txt) | 5671 | 06368a00e2db |
 | [evidence/runs/cause_followup.txt](../../evidence/runs/cause_followup.txt) | 3481 | 76886a7c4c87 |
+| [evidence/runs/cue_analysis.txt](../../evidence/runs/cue_analysis.txt) | 4993 | bda310ac657d |
 | [evidence/runs/data_orientation.txt](../../evidence/runs/data_orientation.txt) | 875 | cc74d41aade0 |
 | [evidence/runs/fc_gpu0.out](../../evidence/runs/fc_gpu0.out) | 252049 | 68f0b6e97920 |
 | [evidence/runs/fc_gpu1.out](../../evidence/runs/fc_gpu1.out) | 253473 | 8973c9195f43 |

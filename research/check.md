@@ -1,6 +1,6 @@
 pass
 
-Written by `python -I _tools/check_records.py`. Experiments 33, claims 12, decisions 36.
+Written by `python -I _tools/check_records.py`. Experiments 33, claims 12, decisions 37.
 
 
 - 01_design: inputs about 3960 tokens

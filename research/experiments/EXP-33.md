@@ -18,7 +18,7 @@ implementation_commit: "f35585b04"
 result_commit: "c1b29b89c"
 launcher: "cue_probe.py; run_1288.sh vanilla_litlow, vanilla_lithigh"
 result_report: research/reports/BIAS_CUE_1288.md
-report_sha: 2ef2b358e4b54f4913a261bcb00d02ee659d1b5d
+report_sha: 41aba374c2d04e272b2ab9131bf79d7f0477ef42
 raw_evidence: [evidence/tables/cue.tsv, evidence/runs/cue_analysis.txt, evidence/runs/polyp_shading.txt, evidence/logs/logs_PVT_VANILLA_LITLOW_s*.txt, evidence/logs/logs_PVT_VANILLA_LITHIGH_s*.txt]
 verdict: "\"The polyp itself carries the upside-down bias: flipping only the polyp in place accounts for 84% (ASGNet), 74% (PraNet-V2) and 75% (Polyp-PVT) of the preference for upright, and the surroundings for the rest. The direction of light on the polyp is not the cause: reversing its linear brightness ramp accounts for 6-13%, and the registered effect is not above 0 on Polyp-PVT or ASGNet. Training on polyps lit from opposite sides did not change the preference on real images (-0.14 [-3.06, +2.84] points). Which property of the polyp's appearance the networks use is unknown.\""
 supersedes: "none"

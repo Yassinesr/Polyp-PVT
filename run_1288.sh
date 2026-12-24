@@ -170,6 +170,9 @@ PRANETV2="--host pranetv2 --host_root ${PRANETV2_ROOT:-../PraNet-V2/binary_seg}"
 PRANETV2_RECIPE="--optimizer Adam --batchsize 8 --epoch 30"
 pranetv2_vanilla() { HOSTARGS="$PRANETV2"; train_arm PRANETV2_VANILLA$SFX $HOSTARGS $PRANETV2_RECIPE --orientation_aug 0 \
                        && infer_arm PRANETV2_VANILLA$SFX PolypPVT; }
+pranetv2_mirror()  { HOSTARGS="$PRANETV2"     # DEC-37: vanilla PraNet-V2 on the upside-down copy of the data
+  [ "$(ls ./dataset_mirror/TrainDataset/images 2>/dev/null | wc -l)" = 1288 ] || { echo "!! run make_mirror_dataset.py first"; exit 1; }
+  train_arm PRANETV2_VANILLA_MIRROR$SFX $HOSTARGS $PRANETV2_RECIPE --orientation_aug 0 --train_path ./dataset_mirror/TrainDataset/ --test_path ./dataset_mirror/TestDataset/; }
 pranetv2_s3lmup()  { HOSTARGS="$PRANETV2"; train_arm PRANETV2_S3LMUP$SFX $HOSTARGS $PRANETV2_RECIPE $FCT --fct_weit 8 --fct_up 1 \
                        && infer_arm PRANETV2_S3LMUP$SFX PolypPVT; }
 # pranetv2_s3fup: PraNet-V2 with the unweighted consistency (as S3FUP on Polyp-PVT: --fct_weit 0
@@ -261,6 +264,7 @@ case "$STAGE" in
   sam2unet_s3lmup)  sam2unet_s3lmup ;;
   sam2unet_tune)    sam2unet_tune ;;
   vanilla_mirror)   vanilla_mirror ;;
+  pranetv2_mirror)  pranetv2_mirror ;;
   vanilla_litlow)   vanilla_lit low ;;
   vanilla_lithigh)  vanilla_lit high ;;
   wdnet_vanilla)    wdnet_vanilla ;;

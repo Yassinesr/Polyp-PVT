@@ -23,6 +23,10 @@ Polyp-PVT FCT        +0.99 [+0.62,+1.40]   +0.51 [+0.25,+0.76]   +0.48 [+0.21,+0
 4. **Left-right control:** the preference is again mostly in the polyp (0.80 and 0.83 on the two networks that have one); shading effects are at most 0.3 points on the vanilla networks.
 5. **FCT:** no shading effect (-0.12 [-0.31, +0.07]).
 
+## Post hoc check (24 Dec): the polyp result is not editing damage
+
+The split into parts has a weakness: an edit that only damages the image, so that upright and flipped score alike, would show a share of 0.5. Damage cannot *reverse* a preference, so that is the stricter test. After turning only the polyp upside-down in place, Dice upright minus flipped is -1.69 [-2.41, -0.96] (Polyp-PVT), -1.57 [-2.43, -0.68] (PraNet-V2), -1.85 [-2.39, -1.29] (ASGNet), +2.94 [+2.16, +3.82] (mirror-trained) and -0.02 [-0.40, +0.35] (FCT). The preference follows the polyp against the rest of the image. Damage pulls a share toward 0.5, so 0.74-0.84 is if anything too low.
+
 ## The training test is weak evidence either way
 
 The opposite-light networks learned the edit as a shortcut: their best five-set Dice on real images is 0.58-0.63, against 0.86-0.87 for vanilla. Their response to the edited ramp is huge and in the trained direction (lit below minus above +29.3 for LITLOW, -25.1 for LITHIGH). So a network *can* learn light direction when it marks the polyp reliably, but these networks do not represent vanilla training. The case against shading rests on test 2.
