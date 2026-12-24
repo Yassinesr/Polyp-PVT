@@ -1,10 +1,10 @@
 ---
 type: state
 description: Where the FCT research stands now - the one current status; update it whenever a result or decision lands.
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
-# Research state (23 Dec 2026)
+# Research state (24 Dec 2026)
 
 **Question.** Does FCT (flip-consistency training: three supervised flipped views, label-directed consistency, lag-or-margin) improve polyp segmentation, and what in it does the work?
 
@@ -16,6 +16,7 @@ updated: 2026-12-23
 
 Nothing running.
 
+- Done 24 Dec ([EXP-33](experiments/EXP-33.md), [DEC-36](decisions/DEC-36.md)): 74-84% of the upside-down preference sits in the polyp's own appearance; the direction of light on it is not the cause; the exact property is unknown.
 - Done 23 Dec ([EXP-32](experiments/EXP-32.md), [DEC-35](decisions/DEC-35.md)): mirror training reverses the upside-down bias (r = -0.72), so the polyp data set its direction; 78-96% of the mask change is seed-specific instability; FCT removes about three quarters of the systematic part.
 - Done 22 Dec ([EXP-31](experiments/EXP-31.md), [DEC-34](decisions/DEC-34.md)): the corrected index (an empty mask counts as 1) passes on PolypGen: AUROC 0.906, 0.943, 0.875; better than a 4-pixel shift, level with the network's own confidence.
 - Done 22 Dec ([EXP-30](experiments/EXP-30.md), [DEC-33](decisions/DEC-33.md)): the same hard images are unstable in every network probed; the index measures orientation bias but fails the reliability rule on PraNet-V2, because it cannot see consistently empty masks.

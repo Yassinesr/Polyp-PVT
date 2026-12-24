@@ -4,7 +4,7 @@ id: DEC-36
 tracker_id: D36
 date: 2026-12-23
 description: "Is the polyp's own shading the cue behind the upside-down bias? In-place edits on trained networks and training on opposite light; rules fixed before any row."
-status: "Decided (you); runs pending"
+status: "Applied 24 Dec: the polyp carries the bias (74-84%); its linear shading is not the cause"
 ---
 
 # DEC-36 (tracker D36) The cue: does the polyp's shading carry the flip bias?
@@ -27,5 +27,6 @@ status: "Decided (you); runs pending"
   5. *FCT (descriptive):* its lit-below minus lit-above effect against vanilla's.
 - **If it fails:** the paper says the cue is unknown, as now. No further cue is tried without a new record.
 - **Limits, stated now:** only the linear part of the shading is edited; highlights, texture and outline stay. The edit uses the label and leaves a soft edge about 4% of the image wide. Training test on one network.
-- **Status:** Decided (you); runs pending
+- **Status:** Applied 24 Dec: the polyp carries the bias (74-84%); its linear shading is not the cause
+- **Outcome:** [EXP-33](../experiments/EXP-33.md). Rule 1 passed (polyp). Rules 2 and 3 failed (shading). The opposite-light networks learned the edit as a shortcut.
 - **Source:** cue_probe.py, make_lit_dataset.py, run_1288.sh (`vanilla_litlow`, `vanilla_lithigh`)
