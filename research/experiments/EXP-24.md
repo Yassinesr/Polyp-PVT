@@ -18,7 +18,7 @@ implementation_commit: "flip_gap.py"
 result_commit: "0769a076e, earlier rows"
 launcher: "run_1288.sh infer_arm (flip_gap.py after each run)"
 result_report: research/reports/ORIENTATION_AUDIT_1288.md
-report_sha: b0dfc5c68a17f6514e1ec246295f6258fef052b5
+report_sha: 0b1deb89d3485974a869174636a3174334a4f1c6
 raw_evidence: [evidence/tables/flip_gap.tsv]
 verdict: "\"Every network is orientation-biased: flipping a test image changes the mask by 8.1% to 15.6% on average, across five families (CNN, transformer, Mamba, frequency, foundation model). The bias is largest at the unseen hospitals (ColonDB 12-20%, ETIS 13-26%) and smallest on the training images (2-9%). The four networks whose recipes do not flip (or were not checked) sit at 11.0-15.6%; the two whose recipes flip sit at 8.1-9.1%.\""
 supersedes: "none"

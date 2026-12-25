@@ -21,3 +21,7 @@ Recipes: ASGNet's and SAM2-UNet's own loaders, as `hosts.py` describes them (`lo
 ## Verdict
 
 "Every network is orientation-biased: flipping a test image changes the mask by 8.1% to 15.6% on average, across five families (CNN, transformer, Mamba, frequency, foundation model). The bias is largest at the unseen hospitals (ColonDB 12-20%, ETIS 13-26%) and smallest on the training images (2-9%). The four networks whose recipes do not flip (or were not checked) sit at 11.0-15.6%; the two whose recipes flip sit at 8.1-9.1%."
+
+## Update, 26 Dec 2026: HGM's recipe
+
+HGM's public repository (YueyueZhu/HGM, `utils/dataloader.py`, `MyTrain.py`) resizes, normalizes and trains at several scales, with no flips or rotations, so its recipe does not flip. The MICCAI 2025 paper names a pyramid vision transformer as its encoder. The six networks therefore cover three kinds of encoder (Res2Net, PVT, SAM2), not five independent families.

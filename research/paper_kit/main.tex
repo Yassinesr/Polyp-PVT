@@ -1,0 +1,127 @@
+% Paper kit, 26 Dec 2026. Tables, equations and figures are final; every \todo is text to write.
+% llncs.cls here is Springer's generic LNCS class: replace it with the official MICCAI 2027 template before submission.
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,amsmath,amssymb,booktabs,array,tabularx,xcolor}
+\newcommand{\todo}[1]{{\color{red!70!black}[#1]}}
+\providecommand{\filler}[1]{}
+\begin{document}
+\title{Polyps Have No Up: Orientation Bias in Polyp Segmentation Comes from the Training Data}
+\titlerunning{Polyps Have No Up}
+\author{Anonymized Authors}
+\authorrunning{Anonymized Author et al.}
+\institute{Anonymized Affiliations \\ \email{email@anonymized.com}}
+\maketitle
+\begin{abstract}
+\todo{Abstract, 150--200 words: problem, cause, remedy, evidence.}\filler{190}
+\keywords{Polyp segmentation \and Orientation bias \and Consistency training}
+\end{abstract}
+
+\section{Introduction}
+\todo{About 600 words with related work. No up in colonoscopy; networks have one; why; what removes it; contributions.}\filler{600}
+
+\begin{figure}[t]\centering
+\includegraphics[width=.62\textwidth]{fig1_bias_example}
+\caption{Orientation sensitivity on an ETIS image, Polyp-PVT. White: label. Blue: prediction, flipped back. Red: change from the upright prediction. Example picked by a fixed rule; over 96 ETIS images (seed 1), FCT changes less than vanilla on 87.}\label{fig:example}
+\end{figure}
+
+\section{Every Network Is Orientation-Sensitive}
+\todo{About 300 words. Define the orientation index; read Table~\ref{tab:audit}.}\filler{300}
+\begin{equation}
+\mathrm{OI}(x)=\tfrac12\sum_{T\in\{H,V\}}\Big(1-\mathrm{Dice}\big(m(x),\,T^{-1}m(Tx)\big)\Big)
+\end{equation}
+
+\begin{table}[t]\centering
+\caption{Orientation index (\%): how much the mask changes under a flip. Each network retrained on the same split with its own recipe, without FCT. Six seeds (HGM three); mean over five test sets.}\label{tab:audit}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccc@{}}\toprule
+Network & Encoder / design & Flips? & ColonDB & ETIS & Mean \\ \midrule
+PraNet-V2 & Res2Net CNN & no & 20.4 & 25.9 & 15.6 \\
+Polyp-PVT & PVTv2 transformer & no & 16.9 & 17.8 & 12.5 \\
+PVT-CASCADE & PVTv2, cascaded decoder & no & 15.5 & 18.0 & 11.9 \\
+HGM & PVT, graph Mamba & no & 15.5 & 15.0 & 11.0 \\
+ASGNet & PVTv2, frequency blocks & yes & 12.8 & 13.5 & 9.1 \\
+SAM2-UNet & SAM2 foundation model & yes & 12.1 & 14.1 & 8.1 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\section{The Training Data Set the Bias}
+\todo{About 550 words, the heart of the paper. Mirror experiment; polyp-only flip; systematic part against instability; from cause to remedy.}\filler{550}
+
+\begin{table}[t]\centering
+\caption{What drives the bias. Preference: Dice points, upright minus upside-down. 798 test images.}\label{tab:cause}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{31mm}>{\raggedright\arraybackslash}p{33mm}X@{}}\toprule
+Question & Test & Result \\ \midrule
+What sets the direction? & Retrain on upside-down data & Bias reverses: +3.4 to $-$2.3 (Polyp-PVT), +3.3 to $-$2.0 (PraNet-V2) \\
+Does training on a flip remove it? & Left-right preference & +1.3 and +1.0 without flips; +0.05 for ASGNet, which trains on them \\
+How much do both flips remove? & Systematic bias left after flip training & Plain flips 25\% and 23\%, FCT 23\% and 21\% (Polyp-PVT, PraNet-V2) \\
+Where in the image? & Turn only the polyp in place & Preference reverses on all three networks ($-$1.6 to $-$1.9) \\
+Which property of the polyp? & Turn light, detail or rim alone & No single one on all three networks \\
+Is it the sampling grid? & Shifts of 4, 16 and 31 px & Flips change masks about twice as much \\
+How much is systematic? & Compare retrained seeds & 4--22\% of the change repeats; the rest is instability \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Remedy: Flip Training and FCT}
+\todo{About 350 words. Plain flips never compare two orientations of an image; FCT does.}\filler{350}
+
+\begin{figure}[t]\centering
+\includegraphics[width=.84\textwidth]{fig2_method}
+\caption{FCT. One network sees three orientations; outputs are flipped back, pulled together and supervised by the label. Orange: flipped views toward the upright one (stop-gradient, sg). Blue: upright toward the best flipped view, where that view is closer to the label. Green: label.}\label{fig:method}
+\end{figure}
+
+With $p^{T}=T^{-1}f(Tx)$ the prediction for orientation $T$, flipped back, $z^{T}$ its logits and $y$ the label:
+\begin{equation}
+\mathcal{L}_{sup}=\tfrac13\sum_{T\in\{I,H,V\}}\ell_{net}\big(p^{T},y\big)
+\end{equation}
+\begin{equation}
+\mathcal{L}_{cons}^{T}=\frac{1}{HW}\sum_i\mathrm{BCE}\big(z^{T}_i,\,\mathrm{sg}(p^{I}_i)\big),\quad T\in\{H,V\}
+\end{equation}
+\begin{equation}
+\mathcal{L}_{up}=\frac{1}{HW}\sum_i\mathbb{1}\big[e^{*}_i<e^{I}_i\big]\,\mathrm{BCE}\big(z^{I}_i,\,\mathrm{sg}(p^{*}_i)\big)
+\end{equation}
+\begin{equation}
+\mathcal{L}=\mathcal{L}_{sup}+\tfrac{\lambda}{2}\big(\mathcal{L}_{cons}^{H}+\mathcal{L}_{cons}^{V}+\mathcal{L}_{up}\big),\qquad\lambda=8
+\end{equation}
+where $e^{T}_i=|p^{T}_i-y_i|$, and $p^{*}_i$ is the flipped view with the smaller error $e^{*}_i$ at pixel $i$.
+
+\section{Experiments}
+\todo{About 650 words with the setup. The index falls; what FCT adds; Dice; training cost; the index as a warning.}\filler{650}
+
+\begin{table}[t]\centering
+\caption{Orientation index (\%) and Dice (\%). Six seeds; brackets: seeds won. PolypGen: six unseen hospitals, 1,411 images.}\label{tab:main}
+\footnotesize\setlength{\tabcolsep}{1.6pt}
+\begin{tabular}{@{}llcccccccc@{}}\toprule
+Network & Training & Index & Kvasir & Clinic & Colon & C-300 & ETIS & Mean & PolypGen \\ \midrule
+Polyp-PVT & Vanilla & 12.5 & 91.9 & 93.2 & 80.3 & 88.8 & 78.6 & 86.56 & 82.14 \\
+ & FCT & \textbf{6.3} & 92.3 & 93.4 & 80.8 & 88.9 & 80.2 & \textbf{87.13} & \textbf{82.76} \\
+ & Gain & $-$6.2 & +0.4 & +0.3 & +0.5 & +0.1 & +1.6 & +0.57 (5/6) & +0.62 (6/6) \\ \midrule
+PraNet-V2 & Vanilla & 15.6 & 87.9 & 89.8 & 69.9 & 87.7 & 67.1 & 80.49 & 76.16 \\
+ & FCT & \textbf{9.8} & 89.2 & 90.7 & 73.2 & 87.7 & 71.4 & \textbf{82.45} & \textbf{78.66} \\
+ & Gain & $-$5.8 & +1.3 & +0.9 & +3.3 & $-$0.1 & +4.3 & +1.96 (6/6) & +2.50 (6/6) \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]\centering
+\caption{What in FCT does the work. Polyp-PVT, six seeds; Dice and index in \%.}\label{tab:ablation}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}\toprule
+Training & Cost & ETIS & Five-set mean & Index \\ \midrule
+Vanilla & 1$\times$ & 78.6 & 86.56 $\pm$ 0.17 & 12.5 \\
+Vanilla, 3$\times$ epochs & 3$\times$ & 78.1 & 86.56 $\pm$ 0.36 & 12.7 \\
+Plain flips & 1$\times$ & 80.4 & 86.59 $\pm$ 0.37 & 8.0 \\
+Flips + rotation, 3$\times$ epochs & 3$\times$ & 80.6 & 86.47 $\pm$ 0.24 & 6.9 \\
+Three flipped views, no consistency & 3$\times$ & 80.1 & 86.92 $\pm$ 0.28 & 7.8 \\
+\textbf{FCT} & 3.3$\times$ & 80.2 & \textbf{87.13 $\pm$ 0.30} & \textbf{6.3} \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion and Conclusion}
+\todo{About 250 words. Message to the field; limits; one closing sentence.}\filler{250}
+
+\nocite{*} % remove once every reference is cited in the text
+\bibliographystyle{splncs04}
+\bibliography{references}
+\end{document}
