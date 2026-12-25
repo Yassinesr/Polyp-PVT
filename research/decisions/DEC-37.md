@@ -4,7 +4,7 @@ id: DEC-37
 tracker_id: D37
 date: 2026-12-24
 description: "Last step of the cause search: which property of the polyp (light, detail, rim, outline) carries the upside-down bias, and mirror training on PraNet-V2; rules fixed before any row."
-status: "Decided (you); runs pending"
+status: "Applied 25 Dec: second mirror passed (r = -0.61); no single property; cue search closed"
 ---
 
 # DEC-37 (tracker D37) Which property of the polyp, and a second mirror experiment
@@ -22,5 +22,6 @@ status: "Decided (you); runs pending"
   4. *Second mirror:* as DEC-35 rule 6. r of the systematic upside-down change, vanilla against mirror-trained PraNet-V2: at most -0.5, the data set the direction there too; at least +0.5, they do not; between, both.
 - **Stop rule:** the cue search ends here, whatever this gives.
 - **Limits, stated now:** ingredients are separated by a blur of 0.15 x the square root of the polyp's area; light and detail depend on that choice. The outline is a remainder and includes interactions. Edits use the label and fade out at the outline.
-- **Status:** Decided (you); runs pending
+- **Status:** Applied 25 Dec: second mirror passed (r = -0.61); no single property; cue search closed
+- **Outcome:** [EXP-34](../experiments/EXP-34.md). Rule 4 passed. Rules 1 and 2: no property qualifies, so rule 3 applies: a combination, which differs by network.
 - **Source:** part_probe.py, run_1288.sh (`pranetv2_mirror`)
