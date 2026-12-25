@@ -18,7 +18,7 @@ implementation_commit: "432936100"
 result_commit: "904f645c1"
 launcher: "cause_probe.py"
 result_report: research/reports/FLIPS_VS_FCT_BIAS_1288.md
-report_sha: e6a4d649aa34e2cf96e13220dfba86b6d93be7d2
+report_sha: 8943b351b786f67fd801f3fc60ac6a929f60dead
 raw_evidence: [evidence/tables/cause_flips.tsv, evidence/tables/cause_pairs_flips.tsv, evidence/runs/flips_analysis.txt, evidence/runs/flips_followup.txt]
 verdict: "\"Plain flip augmentation removes about three quarters of the systematic flip bias on both networks (75% on Polyp-PVT, 77% on PraNet-V2), and FCT is not shown to remove more (77% and 79%; FCT / plain flips 0.93 [0.77, 1.11] and 0.92 [0.67, 1.26]): by the rule, not settled. FCT's index is lower on every seed of both networks because it also removes more of the instability that differs from seed to seed.\""
 supersedes: "none"

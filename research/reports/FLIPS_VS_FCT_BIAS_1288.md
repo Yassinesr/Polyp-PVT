@@ -39,3 +39,12 @@ FCT leaves 0.81 [0.76, 0.85] and 0.88 [0.83, 0.94] of the seed-specific change t
 - Intervals resample images, not seeds; frames of one video are not independent.
 - FCT trains at about 3.3 times the cost of plain flips. No plain-flips arm at that cost was probed here.
 - The three views show each image in all orientations every step; plain flips show one at random.
+
+## Post hoc, 26 Dec: what FCT gives beyond plain flips
+
+`_tools/fct_vs_flips_summary.py`, output `evidence/runs/fct_vs_flips_summary.txt`. Not registered. The registered FCT-against-flips tests used the earlier FCT and were not met ([CLM-06](../claims/CLM-06.md)).
+
+- **Polyp-PVT, official five-set Dice, seeds paired:** FCT - plain flips +0.53 [+0.08, +0.98], 6/6. Plain flips gain on ETIS (+1.73 [+1.14, +2.33], 6/6) and lose on average on ClinicDB, ColonDB and CVC-300 (-0.28, -0.63, -0.83, each interval includes 0), so their mean does not move (+0.04). FCT gains about as much on ETIS (+1.59) and does not lose elsewhere.
+- **Hard images** (the quarter with the highest vanilla index, picked on one seed and scored on the others), index: Polyp-PVT vanilla 39.5, plain flips 28.5, FCT 24.0 (FCT - plain -4.56 [-7.12, -1.99], lower on 6/6 seeds); PraNet-V2 42.4, 32.9, 30.4 (-2.59 [-4.67, -0.51], 6/6). Dice there: +2.15 [-0.56, +4.87] and +0.77 [-2.53, +4.07], not shown.
+- **Training images:** plain flips already bring the index to 1.2% (Polyp-PVT) and 3.0% (PraNet-V2), FCT to 0.8% and 2.1%. The difference that matters appears on unseen images.
+- **Equal cost:** none of this separates FCT from plain flips trained three times as long on PraNet-V2 (index 9.8% both; Dice +0.04 [-1.20, +1.28]).
