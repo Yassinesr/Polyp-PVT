@@ -132,7 +132,9 @@ not the official eval_dice numbers in the reports.
 | [evidence/tables/bias_probe_polypgen.tsv](../../evidence/tables/bias_probe_polypgen.tsv) | 2144999 | ad0e3424f9d9 |
 | [evidence/tables/bias_probe_polypgen_fct.tsv](../../evidence/tables/bias_probe_polypgen_fct.tsv) | 1425731 | ebf7608aec2d |
 | [evidence/tables/cause.tsv](../../evidence/tables/cause.tsv) | 3265155 | cda6188524d9 |
+| [evidence/tables/cause_flips.tsv](../../evidence/tables/cause_flips.tsv) | 3545478 | 2c7248574a3b |
 | [evidence/tables/cause_pairs.tsv](../../evidence/tables/cause_pairs.tsv) | 1794089 | 202409ffd746 |
+| [evidence/tables/cause_pairs_flips.tsv](../../evidence/tables/cause_pairs_flips.tsv) | 1658541 | f9eb85863aca |
 | [evidence/tables/cause_pairs_pn2.tsv](../../evidence/tables/cause_pairs_pn2.tsv) | 431054 | 3c90c43f65ef |
 | [evidence/tables/cause_pn2.tsv](../../evidence/tables/cause_pn2.tsv) | 380979 | 9df9af2a76f7 |
 | [evidence/tables/cue.tsv](../../evidence/tables/cue.tsv) | 4930925 | 50aff7bbd556 |

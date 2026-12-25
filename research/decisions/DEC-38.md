@@ -4,7 +4,7 @@ id: DEC-38
 tracker_id: D38
 date: 2026-12-26
 description: "Do plain flips remove the systematic flip bias as well as FCT? Inference on existing checkpoints of both networks; rules and what each outcome means for the paper fixed before any plain-flips row."
-status: "Decided (you); runs pending"
+status: "Applied 26 Dec: not settled on both networks; plain flips remove about as much of the bias as FCT"
 ---
 
 # DEC-38 (tracker D38) Plain flips against FCT on the systematic bias
@@ -26,5 +26,6 @@ status: "Decided (you); runs pending"
   - Clearly more on Polyp-PVT only: the claim is limited to Polyp-PVT, and PraNet-V2's result is stated.
   - Small margin, level, not settled, or worse on Polyp-PVT: the paper leads with the bias and its cause, flip training is the remedy, and FCT is its strongest version at most.
 - **Limits, stated now:** intervals resample images, not seeds; frames of one video are not independent. FCT costs about 3.3 times plain flips' training.
-- **Status:** Decided (you); runs pending
+- **Status:** Applied 26 Dec: not settled on both networks; plain flips remove about as much of the bias as FCT
+- **Outcome:** [EXP-35](../experiments/EXP-35.md). The paper leads with the bias and its cause; flip training is the remedy; FCT is its strongest version at most.
 - **Source:** cause_probe.py, _tools/flips_analysis.py
