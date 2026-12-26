@@ -146,6 +146,12 @@ vanilla_mirror() {   # DEC-35: the same recipe on an upside-down copy of the dat
 vanilla_lit() {    # DEC-36: the same recipe on training polyps lit more from below (low) or above (high); real test sets
   [ "$(ls ./dataset_lit$1/TrainDataset/images 2>/dev/null | wc -l)" = 1288 ] || { echo "!! run make_lit_dataset.py first"; exit 1; }
   train_arm PVT_VANILLA_LIT${1^^}$SFX --orientation_aug 0 --train_path ./dataset_lit$1/TrainDataset/; }
+mix_data() {       # DEC-39: MIX% of the images upside-down, drawn per seed
+  case "${MIX:-}" in 25|50|75) ;; *) echo "!! set MIX to 25, 50 or 75 (DEC-39)"; exit 1 ;; esac
+  [ -n "$SEED" ] || { echo "!! set SEED"; exit 1; }
+  python make_mix_dataset.py --share "$MIX" --seed "$SEED" || exit 1
+  MIXDIR="./dataset_mix${MIX}_s$SEED"; MIXARGS="--orientation_aug 0 --train_path $MIXDIR/TrainDataset/ --test_path $MIXDIR/TestDataset/"; }
+vanilla_mix() { mix_data; train_arm "PVT_VANILLA_MIX$MIX$SFX" $MIXARGS; }
 vanilla_aug() { train_arm PVT_VANILLA_AUG$SFX --orientation_aug 1 && infer_arm PVT_VANILLA_AUG$SFX PolypPVT; }
 vanilla_3x()  { train_arm PVT_VANILLA_3X$SFX --orientation_aug 0 --epoch 298 --eval_every 3 --lr_decay_epoch 0 \
                   && infer_arm PVT_VANILLA_3X$SFX PolypPVT; }
@@ -173,6 +179,7 @@ pranetv2_vanilla() { HOSTARGS="$PRANETV2"; train_arm PRANETV2_VANILLA$SFX $HOSTA
 pranetv2_mirror()  { HOSTARGS="$PRANETV2"     # DEC-37: vanilla PraNet-V2 on the upside-down copy of the data
   [ "$(ls ./dataset_mirror/TrainDataset/images 2>/dev/null | wc -l)" = 1288 ] || { echo "!! run make_mirror_dataset.py first"; exit 1; }
   train_arm PRANETV2_VANILLA_MIRROR$SFX $HOSTARGS $PRANETV2_RECIPE --orientation_aug 0 --train_path ./dataset_mirror/TrainDataset/ --test_path ./dataset_mirror/TestDataset/; }
+pranetv2_mix()     { mix_data; HOSTARGS="$PRANETV2"; train_arm "PRANETV2_VANILLA_MIX$MIX$SFX" $HOSTARGS $PRANETV2_RECIPE $MIXARGS; }
 pranetv2_s3lmup()  { HOSTARGS="$PRANETV2"; train_arm PRANETV2_S3LMUP$SFX $HOSTARGS $PRANETV2_RECIPE $FCT --fct_weit 8 --fct_up 1 \
                        && infer_arm PRANETV2_S3LMUP$SFX PolypPVT; }
 # pranetv2_s3fup: PraNet-V2 with the unweighted consistency (as S3FUP on Polyp-PVT: --fct_weit 0
@@ -265,6 +272,8 @@ case "$STAGE" in
   sam2unet_tune)    sam2unet_tune ;;
   vanilla_mirror)   vanilla_mirror ;;
   pranetv2_mirror)  pranetv2_mirror ;;
+  vanilla_mix)      vanilla_mix ;;
+  pranetv2_mix)     pranetv2_mix ;;
   vanilla_litlow)   vanilla_lit low ;;
   vanilla_lithigh)  vanilla_lit high ;;
   wdnet_vanilla)    wdnet_vanilla ;;

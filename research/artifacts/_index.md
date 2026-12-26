@@ -88,6 +88,7 @@ not the official eval_dice numbers in the reports.
 | [evidence/runs/fc_gpu0.out](../../evidence/runs/fc_gpu0.out) | 252049 | 68f0b6e97920 |
 | [evidence/runs/fc_gpu1.out](../../evidence/runs/fc_gpu1.out) | 253473 | 8973c9195f43 |
 | [evidence/runs/fct_vs_flips_polypgen.txt](../../evidence/runs/fct_vs_flips_polypgen.txt) | 60461 | 7079d3c00813 |
+| [evidence/runs/fct_vs_flips_summary.txt](../../evidence/runs/fct_vs_flips_summary.txt) | 1825 | 18899760790e |
 | [evidence/runs/feature_controls.tsv](../../evidence/runs/feature_controls.tsv) | 31105 | 5909e174e666 |
 | [evidence/runs/feature_controls_pranetv2.txt](../../evidence/runs/feature_controls_pranetv2.txt) | 44502 | e6068dd6dd52 |
 | [evidence/runs/feature_controls_pvt.txt](../../evidence/runs/feature_controls_pvt.txt) | 28209 | 2b54b24eb734 |
