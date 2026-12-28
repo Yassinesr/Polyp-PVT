@@ -60,19 +60,24 @@ SAM2-UNet & SAM2 foundation model & yes & 12.1 & 14.1 & 8.1 \\ \bottomrule
 \section{The Training Data Set the Bias}\label{sec:cause}
 \todo{About 550 words, the heart of the paper. Mirror experiment; polyp-only flip; systematic part against instability; from cause to remedy.}\filler{550}
 
+% Source: BIAS_CAUSE_1288 and BIAS_PARTS_1288 (vanilla, upside-down data, polyp turned); FLIPS_VS_FCT_BIAS_1288 (flips, bias left).
+% Moved out of this table, to say in the text: left-right preference (+1.3, +1.0; ASGNet +0.05); no single property of the polyp;
+% shifts of 4-31 px change masks about half as much as flips; 4-22% of the change is systematic.
 \begin{table}[t]\centering
-\caption{What drives the bias. Preference: Dice points, upright minus upside-down. 798 test images.}\label{tab:cause}
-\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{31mm}>{\raggedright\arraybackslash}p{33mm}X@{}}\toprule
-Question & Test & Result \\ \midrule
-What sets the direction? & Retrain on upside-down data & Bias reverses: +3.4 to $-$2.3 (Polyp-PVT), +3.3 to $-$2.0 (PraNet-V2) \\
-Does training on a flip remove it? & Left-right preference & +1.3 and +1.0 without flips; +0.05 for ASGNet, which trains on them \\
-How much do both flips remove? & Systematic bias left after flip training & Plain flips 25\% and 23\%, FCT 23\% and 21\% (Polyp-PVT, PraNet-V2) \\
-Where in the image? & Turn only the polyp in place & Preference reverses on all three networks ($-$1.6 to $-$1.9) \\
-Which property of the polyp? & Turn light, detail or rim alone & No single one on all three networks \\
-Is it the sampling grid? & Shifts of 4, 16 and 31 px & Flips change masks about twice as much \\
-How much is systematic? & Compare retrained seeds & 4--22\% of the change repeats; the rest is instability \\ \bottomrule
-\end{tabularx}
+\caption{The bias follows the training data. Top: how much better a network is on upright than on upside-down images (Dice points; negative: better upside-down). Bottom: share of the mask change that repeats across seeds and remains. 798 test images; --: not tested.}\label{tab:cause}
+\footnotesize\setlength{\tabcolsep}{8pt}
+\begin{tabular}{@{}lccc@{}}\toprule
+ & Polyp-PVT & PraNet-V2 & ASGNet \\ \midrule
+\multicolumn{4}{@{}l}{\emph{Preference for upright}} \\
+\quad Standard training & $+$3.4 & $+$3.3 & $+$2.7 \\
+\quad Training data turned upside-down & {\boldmath$-$\bfseries 2.3} & {\boldmath$-$\bfseries 2.0} & -- \\
+\quad Only the polyp turned, in the test image & {\boldmath$-$\bfseries 1.7} & {\boldmath$-$\bfseries 1.6} & {\boldmath$-$\bfseries 1.9} \\
+\quad Trained with plain flips & $+$0.3 & $+$1.3 & -- \\
+\quad Trained with FCT & $+$1.0 & $+$1.0 & -- \\ \midrule
+\multicolumn{4}{@{}l}{\emph{Systematic bias left} (standard training: 100\%)} \\
+\quad Trained with plain flips & 25\% & 23\% & -- \\
+\quad Trained with FCT & 23\% & 21\% & -- \\ \bottomrule
+\end{tabular}
 \end{table}
 
 \section{Remedy: Flip Training and FCT}\label{sec:fct}
@@ -91,7 +96,7 @@ With $p^{T}=T^{-1}f(Tx)$ the prediction for orientation $T$, flipped back, $z^{T
 \mathcal{L}_{cons}^{T}=\frac{1}{HW}\sum_i\mathrm{BCE}\big(z^{T}_i,\,\mathrm{sg}(p^{I}_i)\big),\quad T\in\{H,V\}
 \end{equation}
 \begin{equation}
-\mathcal{L}_{up}=\frac{1}{HW}\sum_i\mathbb{1}\big[e^{*}_i<e^{I}_i\big]\,\mathrm{BCE}\big(z^{I}_i,\,\mathrm{sg}(p^{*}_i)\big)
+\mathcal{L}_{up}=\frac{1}{HW}\sum_i\mathbf{1}\big[e^{*}_i<e^{I}_i\big]\,\mathrm{BCE}\big(z^{I}_i,\,\mathrm{sg}(p^{*}_i)\big)
 \end{equation}
 \begin{equation}
 \mathcal{L}=\mathcal{L}_{sup}+\tfrac{\lambda}{2}\big(\mathcal{L}_{cons}^{H}+\mathcal{L}_{cons}^{V}+\mathcal{L}_{up}\big),\qquad\lambda=8
