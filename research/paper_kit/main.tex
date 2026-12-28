@@ -26,11 +26,22 @@
 \caption{Orientation sensitivity on an ETIS image, Polyp-PVT. White: label. Blue: prediction, flipped back. Red: change from the upright prediction. Example picked by a fixed rule; over 96 ETIS images (seed 1), FCT changes less than vanilla on 87.}\label{fig:example}
 \end{figure}
 
-\section{Every Network Is Orientation-Sensitive}
-\todo{About 300 words. Define the orientation index; read Table~\ref{tab:audit}.}\filler{300}
-\begin{equation}
-\mathrm{OI}(x)=\tfrac12\sum_{T\in\{H,V\}}\Big(1-\mathrm{Dice}\big(m(x),\,T^{-1}m(Tx)\big)\Big)
+\section{Every Network Is Orientation-Sensitive}\label{sec:audit}
+% Source: flip_gap.py (threshold 0.5, both masks empty -> 0); ORIENTATION_AUDIT_1288.
+A mask that depends only on the polyp should turn with the image. We measure how far a network departs from this with an \emph{orientation index} (OI). Let $m(x)$ be the binary mask predicted for image $x$, and let $H$ and $V$ be the left-right and upside-down flips. The index is the mean disagreement between the upright mask and each flipped prediction, turned back:
+\begin{equation}\label{eq:oi}
+\mathrm{OI}(x)=\tfrac12\sum_{T\in\{H,V\}}\Big(1-\mathrm{Dice}\big(m(x),\,T^{-1}m(Tx)\big)\Big).
 \end{equation}
+It is 0 when both flipped predictions turn back onto the upright mask. It needs no label, so it measures consistency, not accuracy: a network that misses a polyp in every orientation also scores 0. We average it over each test set, then over five sets.
+
+% Source: ORIENTATION_AUDIT_1288 (table; recipes; 26 Dec update on HGM and encoders); evidence/tables/flip_gap.tsv.
+We retrained six polyp networks on the same images, each with its own recipe: PraNet-V2~\cite{hu2026pranetv2}, Polyp-PVT~\cite{dong2023polyppvt}, PVT-CASCADE~\cite{rahman2023cascade}, HGM~\cite{zhu2025hgm}, ASGNet~\cite{sun2026asgnet} and SAM2-UNet~\cite{xiong2024sam2unet}. All six change their masks under a flip, by 8.1\% to 15.6\% on average (Table~\ref{tab:audit}). The change is largest on ETIS and ColonDB, which contribute no training images, and smallest on the training images (2.1--8.5\%). The four networks trained without flips have the highest indices (11.0--15.6\%), the two trained with flips the lowest (8.1\% and 9.1\%). They also differ in design, so this order suggests an effect of training but does not prove one; Sections~\ref{sec:cause} and~\ref{sec:exp} test it directly.
+
+% Source: ORIENTATION_D4_1288 (vanilla, seeds 1-3).
+The problem is not specific to flips. For Polyp-PVT, PraNet-V2 and ASGNet we also probed the half turn, the two quarter turns and the two transposes (three seeds). Each network is most stable under the left-right flip; the other six orientations change its masks 1.17, 1.26 and 1.83 times as much on average. The gap is widest for ASGNet, which trains on left-right but not upside-down flips: 6.4\% under the first, 11.6--11.9\% under the others.
+
+% Source: definition only; quantified in Sect. 3 (BIAS_CAUSE_1288, test 2).
+The index counts every change. A network may consistently favour one orientation, or be unstable and change its answer in no consistent direction. We reserve \emph{bias} for the first case and separate the two next.
 
 \begin{table}[t]\centering
 \caption{Orientation index (\%): how much the mask changes under a flip. Each network retrained on the same split with its own recipe, without FCT. Six seeds (HGM three); mean over five test sets.}\label{tab:audit}
@@ -46,7 +57,7 @@ SAM2-UNet & SAM2 foundation model & yes & 12.1 & 14.1 & 8.1 \\ \bottomrule
 \end{tabular}
 \end{table}
 
-\section{The Training Data Set the Bias}
+\section{The Training Data Set the Bias}\label{sec:cause}
 \todo{About 550 words, the heart of the paper. Mirror experiment; polyp-only flip; systematic part against instability; from cause to remedy.}\filler{550}
 
 \begin{table}[t]\centering
@@ -64,7 +75,7 @@ How much is systematic? & Compare retrained seeds & 4--22\% of the change repeat
 \end{tabularx}
 \end{table}
 
-\section{Remedy: Flip Training and FCT}
+\section{Remedy: Flip Training and FCT}\label{sec:fct}
 \todo{About 350 words. Plain flips never compare two orientations of an image; FCT does.}\filler{350}
 
 \begin{figure}[t]\centering
@@ -87,7 +98,7 @@ With $p^{T}=T^{-1}f(Tx)$ the prediction for orientation $T$, flipped back, $z^{T
 \end{equation}
 where $e^{T}_i=|p^{T}_i-y_i|$, and $p^{*}_i$ is the flipped view with the smaller error $e^{*}_i$ at pixel $i$.
 
-\section{Experiments}
+\section{Experiments}\label{sec:exp}
 \todo{About 650 words with the setup. The index falls; what FCT adds; Dice; training cost; the index as a warning.}\filler{650}
 
 \begin{table}[t]\centering

@@ -1,6 +1,6 @@
 # ARS plan: settings and outline
 
-Phases 0 and 2 of [Academic Research Skills](https://github.com/Imbad0202/academic-research-skills) v3.24.7 (`academic-paper`, `full` mode), filled in from the paper handover on 28 Dec 2026. **Not confirmed yet: nothing is drafted before the author confirms.**
+Phases 0 and 2 of [Academic Research Skills](https://github.com/Imbad0202/academic-research-skills) v3.24.7 (`academic-paper`, `full` mode), filled in from the paper handover on 28 Dec 2026. **Confirmed by the author on 28 Dec 2026.**
 
 ## Paper Configuration Record
 
@@ -42,3 +42,5 @@ Phases 0 and 2 of [Academic Research Skills](https://github.com/Imbad0202/academ
 - PolypGen compares FCT with vanilla. Plain flips' PolypGen results are left out by the author's decision; the text must not say or imply that they were not run, or that FCT's lead extends there.
 - "First" is limited to measuring orientation bias in polyp segmentation, with "to our knowledge".
 - Every number carries a `% Source:` comment naming its report.
+
+**Length, 28 Dec:** Section 2 is written (320 words). With it, each remaining section must come in about 12 words under its budget to keep 8 pages plus 2 of references (test build).
