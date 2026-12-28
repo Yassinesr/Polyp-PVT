@@ -128,21 +128,31 @@ We chose $\lambda=8$ on Polyp-PVT from $\{0.5,1,2,4,8\}$ and used it unchanged o
 The ingredients are known. Consistency under transformations has been used to learn from unlabelled images~\cite{li2021tcsm,bortsova2019consistency} and in fully supervised segmentation~\cite{bortsova2019consistency,torpmannhagen2022sct}, and distillation between two networks can let the more accurate one teach at each pixel~\cite{zhu2023goodstudent}. FCT applies them within one network, to three exact orientations in every step, against a bias we have measured.
 
 \section{Experiments}\label{sec:exp}
-\todo{About 650 words with the setup. The index falls; what FCT adds; Dice; training cost; the index as a warning.}\filler{650}
+% Source: map/objects/data.md; run_1288.sh; DEC-39 (selection of the turned runs).
+\emph{Setup.} We train on 1,288 re-annotated images from Kvasir-SEG~\cite{jha2020kvasir} and CVC-ClinicDB~\cite{bernal2015clinicdb}. This is not the usual split, so our scores should not be compared with published ones. We test on held-out Kvasir and ClinicDB images, ColonDB~\cite{tajbakhsh2016colondb}, CVC-300~\cite{vazquez2017endoscene} and ETIS~\cite{silva2014etis}, and on PolypGen~\cite{ali2023polypgen}. Images are 352 pixels wide and high, with scales 0.75, 1 and 1.25 and a constant learning rate of $10^{-4}$. Polyp-PVT uses AdamW, batches of 16 and 100 epochs; PraNet-V2 uses Adam, batches of 8 and 30 epochs. Every arm has six seeds, compared pairwise with 95\% intervals. As is common, the epoch with the best mean over the five test sets is kept, in the same way for every arm (the networks of Section~\ref{sec:cause} are selected on test images turned like their training images). PolypGen is used for no choice, so we lead with it.
 
 \begin{table}[t]\centering
-\caption{Orientation index (\%) and Dice (\%). Six seeds; brackets: seeds won. PolypGen: six unseen hospitals, 1,411 images.}\label{tab:main}
-\footnotesize\setlength{\tabcolsep}{1.6pt}
-\begin{tabular}{@{}llcccccccc@{}}\toprule
-Network & Training & Index & Kvasir & Clinic & Colon & C-300 & ETIS & Mean & PolypGen \\ \midrule
-Polyp-PVT & Vanilla & 12.5 & 91.9 & 93.2 & 80.3 & 88.8 & 78.6 & 86.56 & 82.14 \\
- & FCT & \textbf{6.3} & 92.3 & 93.4 & 80.8 & 88.9 & 80.2 & \textbf{87.13} & \textbf{82.76} \\
- & Gain & $-$6.2 & +0.4 & +0.3 & +0.5 & +0.1 & +1.6 & +0.57 (5/6) & +0.62 (6/6) \\ \midrule
-PraNet-V2 & Vanilla & 15.6 & 87.9 & 89.8 & 69.9 & 87.7 & 67.1 & 80.49 & 76.16 \\
- & FCT & \textbf{9.8} & 89.2 & 90.7 & 73.2 & 87.7 & 71.4 & \textbf{82.45} & \textbf{78.66} \\
- & Gain & $-$5.8 & +1.3 & +0.9 & +3.3 & $-$0.1 & +4.3 & +1.96 (6/6) & +2.50 (6/6) \\ \bottomrule
+\caption{FCT against vanilla training: Dice (\%, higher is better) and orientation index (\%, lower is better). Means of six seeds; better value in bold. PolypGen: 1,411 images from six hospitals not used for training or selection.}\label{tab:main}
+\footnotesize\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}lccccc@{}}\toprule
+ & \multicolumn{2}{c}{Polyp-PVT} & & \multicolumn{2}{c}{PraNet-V2} \\ \cmidrule{2-3}\cmidrule{5-6}
+ & Vanilla & FCT & & Vanilla & FCT \\ \midrule
+Kvasir & 91.9 & \textbf{92.3} & & 87.9 & \textbf{89.2} \\
+ClinicDB & 93.2 & \textbf{93.4} & & 89.8 & \textbf{90.7} \\
+ColonDB & 80.3 & \textbf{80.8} & & 69.9 & \textbf{73.2} \\
+CVC-300 & 88.8 & \textbf{88.9} & & 87.7 & 87.7 \\
+ETIS & 78.6 & \textbf{80.2} & & 67.1 & \textbf{71.4} \\ \midrule
+Mean of the five sets & 86.6 & \textbf{87.1} & & 80.5 & \textbf{82.5} \\
+PolypGen & 82.1 & \textbf{82.8} & & 76.2 & \textbf{78.7} \\ \midrule
+Orientation index & 12.5 & \textbf{6.3} & & 15.6 & \textbf{9.8} \\ \bottomrule
 \end{tabular}
 \end{table}
+
+% Source: POLYPGEN_UNWEIGHTED_1288; CONSISTENCY_FOLLOWUPS_1288 (22 Dec); PRANETV2_UNWEIGHTED_1288.
+\emph{Dice.} At PolypGen's six hospitals, FCT beats vanilla training on every seed of both networks, by 0.62 points [0.20, 1.04] on Polyp-PVT and 2.50 [0.52, 4.47] on PraNet-V2 (Table~\ref{tab:main}). On the five test sets it gains 0.57 [0.20, 0.95] and 1.96 [1.24, 2.68]. For Polyp-PVT this gain comes from ETIS (1.59 [0.83, 2.36]); on the other four sets no difference is shown.
+
+% Source: FLIPS_VS_FCT_BIAS_1288 (rule, results, post hoc); flip_gap.tsv.
+\emph{Bias and stability.} Plain flips remove about three quarters of the systematic bias: 25\% of it is left on Polyp-PVT and 23\% on PraNet-V2. FCT leaves 23\% and 21\%, so for the bias alone, plain flips are enough. FCT makes the masks steadier. It lowers the orientation index to 6.3\% and 9.8\%, against 8.0\% and 11.4\% for plain flips, on every seed. The reason is instability: FCT leaves 65\% and 70\% of it, plain flips 80\% and 79\%. The consistency matters here. Without it, the same three views leave 1.4 and 2.0 times as much systematic bias as FCT.
 
 \begin{table}[t]\centering
 \caption{What in FCT does the work. Polyp-PVT, six seeds; Dice and index in \%.}\label{tab:ablation}
@@ -157,6 +167,15 @@ Three flipped views, no consistency & 3$\times$ & 80.1 & 86.92 $\pm$ 0.28 & 7.8 
 \textbf{FCT} & 3.3$\times$ & 80.2 & \textbf{87.13 $\pm$ 0.30} & \textbf{6.3} \\ \bottomrule
 \end{tabular}
 \end{table}
+
+% Source: COMPUTE_CONTROL_1288; PVT_FLIPS_1288; FLIP_BASELINE_B16_1288; CONSISTENCY_FOLLOWUPS_1288; FLIPS_VS_FCT_BIAS_1288 (26 Dec, post hoc). Planned tests against flips used the earlier FCT and were not met (FCT_VS_FLIPS_POLYPGEN_1288).
+\emph{What does the work?} Training three times as long does not help Polyp-PVT (Table~\ref{tab:ablation}). Plain flips help on ETIS but leave the five-set mean unchanged. FCT is 0.53 points [0.08, 0.98] above them and 0.65 [0.45, 0.86] above flips with rotation at a similar cost, on all six seeds. The first comparison was made after seeing the data, and planned tests with an earlier version of FCT were inconclusive; we claim it for these five sets only. Over three views without consistency, FCT's 0.21 [$-$0.34, 0.76] is not a shown gain in Dice.
+
+% Source: FLIP_CONTROL_1288 (flips at matched compute); flip_gap.tsv; ORIENTATION_D4_1288.
+\emph{Limits of FCT.} On PraNet-V2, plain flips trained as long as FCT match it, in index (9.8\%) and in Dice (FCT $+$0.04 [$-$1.20, 1.28]). FCT also transfers only partly to orientations it never sees: it lowers the change under the flips and the half turn by 33--53\%, but under quarter turns and transposes by 13--24\%.
+
+% Source: INDEX_POLYPGEN_1288; BIAS_MECHANISM_1288 (first version, 0.736).
+\emph{The index as a warning.} Since it needs no label, the index can flag masks that may have failed. Our first version missed the bar we had set on PraNet-V2, because two empty masks agree. Counting an empty mask as an index of 1 and testing on PolypGen, it finds masks with Dice below 0.5 with an AUROC of 0.91 (Polyp-PVT), 0.94 (PraNet-V2) and 0.88 (ASGNet). The network's own confidence does about as well (0.90, 0.93, 0.86).
 
 \section{Discussion and Conclusion}
 \todo{About 250 words. Message to the field; limits; one closing sentence.}\filler{250}
