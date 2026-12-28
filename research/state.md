@@ -1,10 +1,10 @@
 ---
 type: state
 description: Where the FCT research stands now - the one current status; update it whenever a result or decision lands.
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 
-# Research state (26 Dec 2026)
+# Research state (28 Dec 2026)
 
 **Question.** Does FCT (flip-consistency training: three supervised flipped views, label-directed consistency, lag-or-margin) improve polyp segmentation, and what in it does the work?
 
@@ -16,7 +16,7 @@ updated: 2026-12-26
 
 Nothing running.
 
-- Pending ([DEC-39](decisions/DEC-39.md)): training on 25, 50 and 75% upside-down images, both networks, 27 runs on the server.
+- Done 28 Dec ([EXP-36](experiments/EXP-36.md), [DEC-39](decisions/DEC-39.md)): the preference for upright follows the share of upside-down training images on both networks and is gone at 50%.
 - Done 26 Dec ([EXP-35](experiments/EXP-35.md), [DEC-38](decisions/DEC-38.md)): plain flips remove about as much of the systematic bias as FCT (75-77% against 77-79%); FCT's lower index comes from less seed-to-seed instability.
 - Done 25 Dec ([EXP-34](experiments/EXP-34.md), [DEC-37](decisions/DEC-37.md)): mirror training reverses the bias on PraNet-V2 too (r = -0.61); no single property of the polyp carries it (mostly outline in the PVTv2 networks, light and colour in PraNet-V2). Cue search closed.
 - Done 24 Dec ([EXP-33](experiments/EXP-33.md), [DEC-36](decisions/DEC-36.md)): 74-84% of the upside-down preference sits in the polyp's own appearance; the direction of light on it is not the cause; the exact property is unknown.

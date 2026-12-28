@@ -11,6 +11,7 @@
 - [Compute control on the 1288 split: vanilla Polyp-PVT trained three times as long](COMPUTE_CONTROL_1288.md)
 - [Consistency follow-ups on Polyp-PVT (DEC-29): unweighted λ sweep, pull between flipped views](CONSISTENCY_FOLLOWUPS_1288.md)
 - [FCT component dissection on the 1288 split (Polyp-PVT, run_dissection.sh, GPU 0)](DISSECTION_1288.md)
+- [Mixed-orientation training: the bias follows the share of upside-down training images](DOSE_RESPONSE_1288.md)
 - [ELOC screening correction](ELOC_SCREENING_CORRECTION.md)
 - [ELOC Seed-1 Screening Design](ELOC_SCREENING_DESIGN.md) (Implementation ready, awaiting execution)
 - [ELOC Seed-1 Screening Results](ELOC_SEED1_SCREENING_RESULTS.md) (INVALID - supervised-flips control executed instead of ELOC)

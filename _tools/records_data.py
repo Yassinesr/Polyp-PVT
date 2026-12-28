@@ -254,4 +254,11 @@ E = [
       report='research/reports/FLIPS_VS_FCT_BIAS_1288.md', raw=['evidence/tables/cause_flips.tsv', 'evidence/tables/cause_pairs_flips.tsv', 'evidence/runs/flips_analysis.txt', 'evidence/runs/flips_followup.txt'],
       verdict='"Plain flip augmentation removes about three quarters of the systematic flip bias on both networks (75% on Polyp-PVT, 77% on PraNet-V2), and FCT is not shown to remove more (77% and 79%; FCT / plain flips 0.93 [0.77, 1.11] and 0.92 [0.67, 1.26]): by the rule, not settled. FCT\'s index is lower on every seed of both networks because it also removes more of the instability that differs from seed to seed."',
       related=['EXP-32', 'EXP-14', 'EXP-17']),
+ dict(id='EXP-36', title='Does the bias follow the share of upside-down training images?', date='2026-12-28', status='complete',
+      hypothesis='The preference for upright falls as the share of upside-down training images rises.', preregistered='yes, 26 Dec (DEC-39, b86e026c1, before any mixed run)',
+      host='Polyp-PVT, PraNet-V2', arms=['PVT_VANILLA', 'PVT_VANILLA_MIX25', 'PVT_VANILLA_MIX50', 'PVT_VANILLA_MIX75', 'PVT_VANILLA_MIRROR', 'PRANETV2_VANILLA', 'PRANETV2_VANILLA_MIX25', 'PRANETV2_VANILLA_MIX50', 'PRANETV2_VANILLA_MIX75', 'PRANETV2_VANILLA_MIRROR'], seeds='1-3 (Polyp-PVT mixes, both mirror arms); 1-6 (the rest)',
+      metric='Dice upright minus Dice upside-down, change from 25% to 75%', selection=ORACLE + ' (mixes: on test sets mixed in the same share); last epoch as a check', compute='1x', impl='b86e026c1', result='410e1d695', launcher='run_mix.sh',
+      report='research/reports/DOSE_RESPONSE_1288.md', raw=['evidence/tables/mix.tsv', 'evidence/runs/mix_analysis.txt', 'evidence/logs/logs_PVT_VANILLA_MIX*_s*.txt', 'evidence/logs/logs_PRANETV2_VANILLA_MIX*_s*.txt'],
+      verdict='"Dose response on both networks: from 25% to 75% upside-down training images the preference for upright falls by 2.44 Dice points on Polyp-PVT (95% over images 1.57 to 3.34, over runs 0.37 to 4.50) and by 2.31 on PraNet-V2 (1.43 to 3.25, 0.91 to 3.70), in order, between the two ends, at the best and at the last epoch. With half of the images turned, no preference is shown on either network."',
+      related=['EXP-32', 'EXP-34']),
 ]

@@ -58,13 +58,10 @@ SAM2-UNet & SAM2 foundation model & yes & 12.1 & 14.1 & 8.1 \\ \bottomrule
 \end{table}
 
 \section{The Training Data Set the Bias}\label{sec:cause}
-\todo{About 550 words, the heart of the paper. Mirror experiment; polyp-only flip; systematic part against instability; from cause to remedy.}\filler{550}
+% Source: BIAS_CAUSE_1288 (test 1); evidence/tables/cause.tsv. Averages over images, not over sets.
+\emph{Networks prefer upright images.} On the 798 images of the five test sets, the same network scores higher when an image is upright than when it is upside-down: by 3.4 Dice points for Polyp-PVT, 3.3 for PraNet-V2 (Table~\ref{tab:cause}) and 2.7 for ASGNet. (These averages are over images, so they are lower than the five-set means of Table~\ref{tab:main}.) Colonoscopy gives no reason for such a preference, so we asked whether the training data do.
 
-% Source: evidence/tables/cause.tsv, cause_pn2.tsv, cause_flips.tsv, part.tsv (dice_u, dice_v; d_polyp_v, d_f_polyp_v), means over 798 images and seeds.
-% To say in the text of Sect. 3: turning only the polyp in the test image reverses the order (Polyp-PVT 79.6 upright, 81.3 upside-down; PraNet-V2 70.3, 71.9);
-% ASGNet (82.8 upright, 80.1 upside-down; polyp turned 79.1, 80.9); left-right preference (+1.3, +1.0; ASGNet +0.05);
-% no single property of the polyp; shifts of 4-31 px change masks about half as much as flips; 4-22% of the change is systematic.
-% To say in Sect. 5: systematic bias left, plain flips 25% and 23%, FCT 23% and 21%.
+% Source: evidence/tables/cause.tsv, cause_pn2.tsv, cause_flips.tsv (dice_u, dice_v).
 \begin{table}[t]\centering
 \caption{Networks are best on images turned the way their training images were. Dice (\%) on the same 798 test images, shown upright and upside-down; the better of the two in bold.}\label{tab:cause}
 \footnotesize\setlength{\tabcolsep}{6pt}
@@ -77,6 +74,23 @@ Both ways (plain flips) & \textbf{83.2} & 82.9 & & \textbf{76.8} & 75.5 \\
 Both ways (FCT) & \textbf{84.0} & 83.0 & & \textbf{77.4} & 76.4 \\ \bottomrule
 \end{tabular}
 \end{table}
+
+% Source: BIAS_CAUSE_1288 (test 6), BIAS_PARTS_1288 (rule 4); DOSE_RESPONSE_1288 (rules of DEC-39, fixed before the runs).
+\emph{Turning the data turns the preference.} We retrained both networks on the same images turned upside-down. The order reverses: Polyp-PVT becomes better on upside-down images by 2.3 points [1.5, 3.1], PraNet-V2 by 2.0 [1.1, 2.9]. We then turned a random 25\%, 50\% or 75\% of the training images, each keeping one orientation throughout, and required in advance that the preference fall with this share. It does on both networks (Fig.~\ref{fig:dose}). From 25\% to 75\% it drops by 2.4 [0.4, 4.5] and 2.3 [0.9, 3.7] points (intervals over runs), and at 50\% neither network shows a preference. The last epoch, which is not selected on any test image, gives the same result. Only the orientation of the training images changed, so it sets the direction of the bias.
+
+\begin{figure}[t]\centering
+\includegraphics[width=.86\textwidth]{fig_dose}
+\caption{The more upside-down images in training, the better a network is on upside-down images. Gap in Dice between the two orientations; bars: 95\% intervals over images; grey dots: single training runs.}\label{fig:dose}
+\end{figure}
+
+% Source: BIAS_CUE_1288 (test 1), part_analysis.txt (polyp turned: v and h control), BIAS_PARTS_1288 (rules 1-3).
+\emph{The polyp carries it.} We turned only the polyp, in place, in the test images. All three networks then prefer the image in which the polyp, not the background, is upright, by 1.6 to 1.9 points; mirroring the polyp left-right instead leaves the preference in place (2.4 to 3.2 points). The polyp accounts for 74--84\% of the preference. We found no single property behind it: its light and colour, fine detail and rim, turned one at a time, do not explain it on all three networks.
+
+% Source: BIAS_CAUSE_1288 (tests 2 and 4).
+\emph{Most of the change is not bias.} Across retrained seeds, only 4--22\% of the mask change repeats. The rest differs from seed to seed: it is instability. Nor is the change an effect of the sampling grid, since shifts of up to 31 pixels change masks about half as much.
+
+% Source: BIAS_CAUSE_1288 (test 1, left-right).
+\emph{Showing an orientation removes its bias.} ASGNet, trained with left-right flips, has no left-right preference (0.05 points [$-$0.27, 0.38]); Polyp-PVT and PraNet-V2, trained without, prefer the original side by 1.3 and 1.0. This suggests the remedy.
 
 \section{Remedy: Flip Training and FCT}\label{sec:fct}
 % Source: design of the arms (run_pvt_flips.sh, run_1288.sh).

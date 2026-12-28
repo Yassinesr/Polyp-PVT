@@ -4,7 +4,7 @@ id: DEC-39
 tracker_id: D39
 date: 2026-12-26
 description: "Does the preference for upright follow the share of upside-down training images? Training on 25, 50 and 75% mixes, Polyp-PVT and PraNet-V2; rules fixed before any mixed run."
-status: "Decided (you); runs pending"
+status: "Applied 28 Dec: dose response on both networks"
 ---
 
 # DEC-39 (tracker D39) Mixed-orientation training: a dose response for the cause
@@ -29,5 +29,6 @@ status: "Decided (you); runs pending"
   - Contradicted on either: the claim that the training data set the bias is reopened before any text is written.
 - **Secondary, reported whatever they give:** the index and the upright Dice at each share.
 - **Limits, stated now:** ClinicDB's frames come from few videos, so near-identical frames can appear in both orientations. Three seeds per share on Polyp-PVT. One flip.
-- **Status:** Decided (you); runs pending
+- **Status:** Applied 28 Dec: dose response on both networks
+- **Outcome:** [EXP-36](../experiments/EXP-36.md). All rules met; the graph goes into the cause section as the main proof.
 - **Source:** make_mix_dataset.py, run_mix.sh, mix_probe.py, _tools/mix_analysis.py
