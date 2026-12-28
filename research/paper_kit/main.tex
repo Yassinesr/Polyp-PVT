@@ -79,27 +79,39 @@ Both ways (FCT) & \textbf{84.0} & 83.0 & & \textbf{77.4} & 76.4 \\ \bottomrule
 \end{table}
 
 \section{Remedy: Flip Training and FCT}\label{sec:fct}
-\todo{About 350 words. Plain flips never compare two orientations of an image; FCT does.}\filler{350}
+% Source: design of the arms (run_pvt_flips.sh, run_1288.sh).
+If training on one orientation teaches it, showing the others should remove it. We compare two ways to do so. Neither changes the network or its inference, which uses the upright image only.
+
+% Source: PVT_FLIPS_1288 (orientations in equal shares).
+\emph{Plain flips} are standard augmentation: each time an image is drawn, it is shown upright, flipped left-right or flipped upside-down, with equal probability. They cost nothing extra. However, each orientation is compared with the label alone and never with another orientation of the same image, so two different answers are not penalised as such.
 
 \begin{figure}[t]\centering
 \includegraphics[width=.84\textwidth]{fig2_method}
 \caption{FCT. One network sees three orientations; outputs are flipped back, pulled together and supervised by the label. Orange: flipped views toward the upright one (stop-gradient, sg). Blue: upright toward the best flipped view, where that view is closer to the label. Green: label.}\label{fig:method}
 \end{figure}
 
-With $p^{T}=T^{-1}f(Tx)$ the prediction for orientation $T$, flipped back, $z^{T}$ its logits and $y$ the label:
-\begin{equation}
-\mathcal{L}_{sup}=\tfrac13\sum_{T\in\{I,H,V\}}\ell_{net}\big(p^{T},y\big)
+% Source: Train_noaug.py, _fct_v2_step (S3FUP: --fct_sup 1 --fct_up 1 --fct_weit 0 --fct_all_scales 1).
+\emph{Flip-consistency training (FCT)} adds that comparison (Fig.~\ref{fig:method}). Every step shows all three orientations of each image. Let $p^{T}=T^{-1}f(Tx)$ be the prediction for orientation $T$, flipped back, $z^{T}$ its logits, $y$ the label and $I$ the upright view. Each view is supervised with the network's own loss $\ell_{net}$:
+\begin{equation}\label{eq:sup}
+\mathcal{L}_{sup}=\tfrac13\sum_{T\in\{I,H,V\}}\ell_{net}\big(p^{T},y\big).
 \end{equation}
-\begin{equation}
-\mathcal{L}_{cons}^{T}=\frac{1}{HW}\sum_i\mathrm{BCE}\big(z^{T}_i,\,\mathrm{sg}(p^{I}_i)\big),\quad T\in\{H,V\}
+Each flipped view is also pulled toward the upright prediction, which is held fixed (stop-gradient, sg):
+\begin{equation}\label{eq:cons}
+\mathcal{L}_{cons}^{T}=\frac{1}{N}\sum_i\mathrm{BCE}\big(z^{T}_i,\,\mathrm{sg}(p^{I}_i)\big),\quad T\in\{H,V\},
 \end{equation}
-\begin{equation}
-\mathcal{L}_{up}=\frac{1}{HW}\sum_i\mathbf{1}\big[e^{*}_i<e^{I}_i\big]\,\mathrm{BCE}\big(z^{I}_i,\,\mathrm{sg}(p^{*}_i)\big)
+over the $N$ pixels $i$. In turn, the upright view learns from the flips, but only at pixels where one of them is closer to the label:
+\begin{equation}\label{eq:up}
+\mathcal{L}_{up}=\frac{1}{N}\sum_i\mathbf{1}\big[e^{*}_i<e^{I}_i\big]\,\mathrm{BCE}\big(z^{I}_i,\,\mathrm{sg}(p^{*}_i)\big),
 \end{equation}
-\begin{equation}
-\mathcal{L}=\mathcal{L}_{sup}+\tfrac{\lambda}{2}\big(\mathcal{L}_{cons}^{H}+\mathcal{L}_{cons}^{V}+\mathcal{L}_{up}\big),\qquad\lambda=8
+where $e^{T}_i=|p^{T}_i-y_i|$ and $p^{*}_i$ is the flipped prediction with the smaller error $e^{*}_i$. The total loss is
+\begin{equation}\label{eq:total}
+\mathcal{L}=\mathcal{L}_{sup}+\tfrac{\lambda}{2}\big(\mathcal{L}_{cons}^{H}+\mathcal{L}_{cons}^{V}+\mathcal{L}_{up}\big).
 \end{equation}
-where $e^{T}_i=|p^{T}_i-y_i|$, and $p^{*}_i$ is the flipped view with the smaller error $e^{*}_i$ at pixel $i$.
+% Source: CONSISTENCY_FOLLOWUPS_1288 (sweep, 20 Dec update), DEC-30, DEC-31; warm-up from Train_noaug.py.
+We chose $\lambda=8$ on Polyp-PVT from $\{0.5,1,2,4,8\}$ and used it unchanged on PraNet-V2; it rises linearly from 0 over the first 300 iterations. FCT takes about 3.3 times the training time of plain flips.
+
+% Source: bortsova (SupTC, read in full text), li2021tcsm (abstract), torpmannhagen2022sct (full text), zhu2023goodstudent (pixel-wise BSD, full text).
+The ingredients are known. Consistency under transformations has been used to learn from unlabelled images~\cite{li2021tcsm,bortsova2019consistency} and in fully supervised segmentation~\cite{bortsova2019consistency,torpmannhagen2022sct}, and distillation between two networks can let the more accurate one teach at each pixel~\cite{zhu2023goodstudent}. FCT applies them within one network, to three exact orientations in every step, against a bias we have measured.
 
 \section{Experiments}\label{sec:exp}
 \todo{About 650 words with the setup. The index falls; what FCT adds; Dice; training cost; the index as a warning.}\filler{650}

@@ -22,7 +22,7 @@ ARS `academic-paper` citation check, run on `references.bib` (31 entries). Style
 
 | Source | Read | What the paper may say |
 |---|---|---|
-| Bortsova 2019 | Notes from the full text | **Earlier notes were wrong to call it only semi-supervised.** It has a fully supervised variant (SupTC): consistency under elastic deformations on labelled images. FCT differs by using exact flips, all three views in every step, and a stop-gradient target, not by being fully supervised |
+| Bortsova 2019 | Full text | **Earlier notes were wrong to call it only semi-supervised.** It has a fully supervised variant (SupTC): consistency under elastic deformations on labelled images. FCT differs by using exact flips, all three views in every step, and a stop-gradient target, not by being fully supervised |
 | Segmentation Consistency Training 2022 | Full text | Fully supervised, polyps, one randomly augmented copy; flips and quarter turns are in its augmentation list |
 | Guo 2020 | Sections on augmentation | States that its networks "are not rotation invariant" and averages rotated predictions; finds rotation the most useful augmentation |
 | Guo 2019 (thesis) | Section 5.6.5 | Observes that rotated copies of an image give different masks |
@@ -30,9 +30,12 @@ ARS `academic-paper` citation check, run on `references.bib` (31 entries). Style
 | Left Is Not Right 2026 | Abstract, introduction, conclusion | Training flips decide which cue tells left from right in paired organs; a label-free mirrored pass detects it. Not about polyps |
 | Consisaug 2023, Hoffer 2020, Lenc 2015, Cohen 2016, Wang 2019 | Abstract | Only what the abstract states |
 | MARIO 2025 | Method section | 90-degree rotation consistency for point labels |
-| KDCL 2020, Zhu 2023, PLC-KD 2024, TCSM 2021 | Notes only | **Read before describing in detail** |
+| Zhu 2023 | Full text, method | Two networks; at each pixel the more accurate prediction teaches the other |
+| TCSM 2021 | Abstract | Semi-supervised; consistency under rotation and flipping |
+| PLC-KD 2024 | Notes only | **Read before describing in detail** |
 
 ## Still open
 
 - `xiong2024sam2unet`: the article number is not in the Crossref record.
 - `wang2026leftright` is a preprint; check for a published version before submission.
+- `guo2020kdcl` was removed from the list: its paper could not be opened, and Zhu 2023 supports the same point. 30 entries remain.
