@@ -1,5 +1,4 @@
-% Paper kit, 26 Dec 2026. Tables, equations and figures are final, except Table 4's plain-flips ETIS (80.4 -> 80.3, see README).
-% Text drafted 27 Dec 2026 from the claims' safe versions and the reports in research/reports; fact-checked against them the same day.
+% Paper kit, 26 Dec 2026. Tables, equations and figures are final; every \todo is text to write.
 % llncs.cls here is Springer's generic LNCS class: replace it with the official MICCAI 2027 template before submission.
 \documentclass[runningheads]{llncs}
 \usepackage[T1]{fontenc}
@@ -15,46 +14,23 @@
 \institute{Anonymized Affiliations \\ \email{email@anonymized.com}}
 \maketitle
 \begin{abstract}
-% Source: ORIENTATION_AUDIT_1288, BIAS_CAUSE_1288, BIAS_PARTS_1288, BIAS_CUE_1288, FLIPS_VS_FCT_BIAS_1288, Table 3, INDEX_POLYPGEN_1288, CLM-06.
-Colonoscopy has no fixed up, yet polyp segmentation networks have one. Retrained on the same data, six networks change their masks by 8--16\% when a test image is flipped, and by up to 26\% at an unseen hospital. We trace the direction of this bias to the training data: retraining two networks on an upside-down copy of the training set reverses their preference for upright images, and 74--84\% of the preference sits in the polyp's own appearance, carried by no single property such as light, detail or rim. Most of the mask change, however, is seed-specific instability. Plain flip augmentation removes about three quarters of the systematic bias, and flip-consistency training (FCT), which supervises three flipped views and ties their predictions together, about as much. FCT lowers the orientation index of Polyp-PVT from 12.5\% to 6.3\% and of PraNet-V2 from 15.6\% to 9.8\%, below plain flips on every seed, and raises Dice on six unseen hospitals by 0.6 and 2.5 points (6/6 seeds). No pre-registered test showed it beating plain flips on Dice. A corrected index flags failed masks without labels (AUROC 0.88--0.94).
+\todo{Abstract, 150--200 words: problem, cause, remedy, evidence.}\filler{190}
 \keywords{Polyp segmentation \and Orientation bias \and Consistency training}
 \end{abstract}
 
-\section{Introduction}\label{sec:intro}
-% Source: references.bib (titles and venues only).
-Colonoscopy has no up. The endoscope rolls as it advances, and the same polyp can appear at any angle in the frame; a network that segments it should not care which way the image is turned. Polyp segmentation networks, from CNNs~\cite{fan2020pranet,kim2021uacanet,wei2021sanet,hu2026pranetv2} to transformers~\cite{dong2023polyppvt,rahman2023cascade}, graph Mamba~\cite{zhu2025hgm}, spectrum guidance~\cite{sun2026asgnet}, foundation models~\cite{xiong2024sam2unet} and mixed annotations~\cite{li2025mario}, are trained on Kvasir-SEG and CVC-ClinicDB~\cite{jha2020kvasir,bernal2015clinicdb} and ranked on ColonDB, CVC-300 and ETIS~\cite{tajbakhsh2016colondb,vazquez2017endoscene,silva2014etis}, with PolypGen~\cite{ali2023polypgen} as a multi-centre test. Whether they treat all orientations alike is rarely measured.
-
-% Source: recipe audit (research/state.md, Next actions).
-% Verify: wang2026leftright is characterised from its title only; guo2019thesis and guo2020polypfcn are cited as evaluation studies only.
-Flip augmentation is common but not universal: of 20 official polyp training recipes we checked, 14 flip by default, and the PraNet family does not. Earlier work compared training augmentations for polyps~\cite{sanchezperalta2020augmentation}, evaluated fully convolutional polyp networks~\cite{guo2019thesis,guo2020polypfcn} and averaged predictions over transformed inputs at test time~\cite{wang2019tta}, and how a representation changes under a transformation can be measured~\cite{lenc2015equivariance}. Concurrent work reports that training flips decide which side cue a network uses~\cite{wang2026leftright}.
-
-We ask whether polyp networks have an up, where it comes from, and what removes it. Our contributions:
-\begin{itemize}
-\item \emph{An orientation audit} of six networks (Sect.~\ref{sec:audit}): all change their masks under a flip, most at unseen hospitals.
-\item \emph{Causal tests} (Sect.~\ref{sec:cause}): upside-down training data reverse the preference for upright images in two networks, and it sits mostly in the polyp; most of the mask change is seed-specific instability.
-\item \emph{A remedy, with its limits} (Sects.~\ref{sec:fct}, \ref{sec:exp}): plain flips and FCT each remove about three quarters of the systematic bias; FCT lowers the index further at 3.3 times the training cost, and our pre-registered tests did not show it beating plain flips on Dice.
-\item \emph{A label-free warning}: a corrected index flags failed masks (AUROC 0.88--0.94).
-\end{itemize}
-Unless marked post hoc, each test's rule was fixed before its results were seen; we report every such test, met or not.
+\section{Introduction}
+\todo{About 600 words with related work. No up in colonoscopy; networks have one; why; what removes it; contributions.}\filler{600}
 
 \begin{figure}[t]\centering
 \includegraphics[width=.62\textwidth]{fig1_bias_example}
 \caption{Orientation sensitivity on an ETIS image, Polyp-PVT. White: label. Blue: prediction, flipped back. Red: change from the upright prediction. Example picked by a fixed rule; over 96 ETIS images (seed 1), FCT changes less than vanilla on 87.}\label{fig:example}
 \end{figure}
 
-\section{Every Network Is Orientation-Sensitive}\label{sec:audit}
-% Source: flip_gap.py; ORIENTATION_AUDIT_1288.
-Let $m(x)$ be a network's binary mask for image $x$, and $T$ a flip, left-right ($H$) or upside-down ($V$). The orientation index compares the mask of the upright image with the mask of the flipped image, flipped back:
-\begin{equation}\label{eq:oi}
+\section{Every Network Is Orientation-Sensitive}
+\todo{About 300 words. Define the orientation index; read Table~\ref{tab:audit}.}\filler{300}
+\begin{equation}
 \mathrm{OI}(x)=\tfrac12\sum_{T\in\{H,V\}}\Big(1-\mathrm{Dice}\big(m(x),\,T^{-1}m(Tx)\big)\Big)
 \end{equation}
-It is 0 when the masks follow both flips exactly; we average it per image, per test set, then over the five sets.
-
-% Source: ORIENTATION_AUDIT_1288 (table, verdict, 26 Dec update); evidence/tables/flip_gap.tsv.
-We retrained six networks on the same 1,288 training images (Sect.~\ref{sec:exp}), each with its own loss and recipe in one shared training script, without FCT: PraNet-V2~\cite{hu2026pranetv2}, Polyp-PVT~\cite{dong2023polyppvt}, PVT-CASCADE~\cite{rahman2023cascade}, HGM~\cite{zhu2025hgm}, ASGNet~\cite{sun2026asgnet} and SAM2-UNet~\cite{xiong2024sam2unet}. Their encoders are of three kinds (Res2Net, PVT and SAM2), so the six are not independent. Flipping a test image changes the mask of every one of them, by 8.1\% to 15.6\% on average (Table~\ref{tab:audit}, Fig.~\ref{fig:example}). The change is largest on the sets whose source the training data never saw (ColonDB 12--20\%, ETIS 13--26\%) and smallest on the training images themselves (2--9\%). The four networks whose recipes do not flip lie at 11.0--15.6\%, the two that train on flips at 8.1--9.1\%.
-
-% Source: BIAS_MECHANISM_1288 (question 1 and its limit); BIAS_CAUSE_1288 (test 4); ORIENTATION_D4_1288 (seeds 1-3).
-Most of the change is specific to orientation: shifts of 4, 16 and 31 pixels change the masks at most about half as much as a flip, and the part a shift also produces is general fragility. The three networks we probed (Polyp-PVT, PraNet-V2, ASGNet) are most stable under the left-right flip, the one orientation their pretraining or recipe shows them, and about equally unstable under the six other orientations of the square, quarter turns included (Polyp-PVT 13.0--13.8\% against 11.6\%; PraNet-V2 17.1--20.0\% against 14.9\%). The upside-down flip is one of six orientations that training never shows.
 
 \begin{table}[t]\centering
 \caption{Orientation index (\%): how much the mask changes under a flip. Each network retrained on the same split with its own recipe, without FCT. Six seeds (HGM three); mean over five test sets.}\label{tab:audit}
@@ -70,24 +46,8 @@ SAM2-UNet & SAM2 foundation model & yes & 12.1 & 14.1 & 8.1 \\ \bottomrule
 \end{tabular}
 \end{table}
 
-\section{The Training Data Set the Bias}\label{sec:cause}
-% Source: BIAS_CAUSE_1288 (tests 1 and 5); DEC-35 outcome.
-We measure the bias's direction as a preference: Dice on the upright image minus Dice on the flipped image, flipped back, over the 798 test images (the probe's own Dice at 352 pixels, 95\% intervals over images; Table~\ref{tab:cause}). Vanilla Polyp-PVT, PraNet-V2 and ASGNet all prefer upright to upside-down, by 3.4 [2.7, 4.2], 3.3 [2.3, 4.2] and 2.7 [2.0, 3.4] Dice points. Under the left-right flip, Polyp-PVT and PraNet-V2 prefer upright by 1.3 and 1.0 points, but ASGNet, whose recipe trains on that flip, shows no preference ($+$0.05 [$-$0.27, $+$0.38]). Our rule required a preference under both flips on all three networks, so it failed through this one case, as did a rule that every pair of networks shares the change: the upside-down change is shared ($r=0.33$--$0.54$), the left-right change not when ASGNet is in the pair.
-
-% Source: BIAS_CAUSE_1288 (test 6, limits); BIAS_PARTS_1288 (rule 4); EXP-20 as summarised in BIAS_CAUSE_1288 and BIAS_MECHANISM_1288.
-\emph{The data set the direction.} We retrained Polyp-PVT and PraNet-V2 on an upside-down copy of the training set (three seeds each). The preference reverses: from $+$3.4 to $-$2.3 [$-$3.1, $-$1.5] points on Polyp-PVT, and from $+$3.3 to $-$2.0 [$-$2.9, $-$1.1] on PraNet-V2. Image by image, the mirror-trained network's upside-down change runs opposite to vanilla's ($r=-0.72$ [$-$0.79, $-$0.65] and $-0.61$ [$-$0.77, $-$0.46]; left-right control $+0.36$, $+0.53$). If pretraining and data add, the data account for 86\% and 81\% of the bias. The networks enter polyp training with asymmetric features (Polyp-PVT through its ImageNet weights, PraNet-V2's Res2Net even with random weights), but the polyp data set the direction of the mask error.
-
-% Source: BIAS_CUE_1288 (test 1; post hoc check of 24 Dec).
-\emph{The bias sits in the polyp.} Flipping only the polyp's box in place, the rest of the image upright, accounts for 75\%, 74\% and 84\% of the upside-down preference (Polyp-PVT, PraNet-V2, ASGNet); the surroundings account for the rest. Post hoc, the polyp-only flip reverses the preference on all three vanilla networks ($-$1.7, $-$1.6 and $-$1.9 points) and, in the opposite direction, on the mirror-trained Polyp-PVT ($+$2.9); damage to the image could not do that. The networks have learned what a polyp looks like one way up.
-
-% Source: BIAS_PARTS_1288 (rules 1-3, limits); BIAS_CUE_1288 (tests 2-3).
-\emph{No single property carries it.} Turning only the polyp's light and colour, its fine detail or its rim does not account for the preference on all three networks. In the two PVTv2 networks most of the polyp's part remains after all three are turned, which points to the outline (a remainder, shown on one backbone family); in the Res2Net network light and colour carry about half. The direction of light (a brightness ramp across the polyp) accounts for 6--13\%, and networks trained on polyps lit from opposite sides prefer upright equally ($+$4.8, $+$4.9), so the registered test of light in the training data failed.
-
-% Source: BIAS_CAUSE_1288 (tests 2 and 4); BIAS_MECHANISM_1288 (question 3).
-\emph{Not the sampling grid, and mostly instability.} Shifts of 4, 16 and 31 pixels change masks at most about half as much as a flip. Only 4--22\% of the mask change under a flip repeats across retrained seeds, and a flip changes the mask about as much as retraining with another seed. The same images are unstable in the three networks probed (Spearman 0.70--0.90), and they are the hard ones. The index therefore measures orientation sensitivity, of which the systematic bias is a part.
-
-% Source: BIAS_CAUSE_1288 (test 1, ASGNet left-right).
-\emph{From cause to remedy.} If the training data show polyps one way up, training should show them every way: ASGNet, which trains on left-right flips, shows no preference under that flip.
+\section{The Training Data Set the Bias}
+\todo{About 550 words, the heart of the paper. Mirror experiment; polyp-only flip; systematic part against instability; from cause to remedy.}\filler{550}
 
 \begin{table}[t]\centering
 \caption{What drives the bias. Preference: Dice points, upright minus upside-down. 798 test images.}\label{tab:cause}
@@ -104,15 +64,8 @@ How much is systematic? & Compare retrained seeds & 4--22\% of the change repeat
 \end{tabularx}
 \end{table}
 
-\section{Remedy: Flip Training and FCT}\label{sec:fct}
-% Source: Train_noaug.py (FCT step); research/paper_kit/fig2_method.pdf.
-Plain flip augmentation shows each image in one random orientation per step: the network learns every orientation but never compares two orientations of the same image. FCT does (Fig.~\ref{fig:method}). In each step one network sees a training image upright ($I$), flipped left-right ($H$) and upside-down ($V$). Each prediction is flipped back to the upright frame and supervised by the label with the network's own loss~\eqref{eq:sup}. Two pulls then tie the views together. Each flipped view is pulled toward the upright prediction, held fixed by a stop-gradient~\eqref{eq:cons}. The upright view is pulled toward the better flipped view, but only at pixels where that view is closer to the label~\eqref{eq:up}, so the label, not a vote among the views, decides which way the upright prediction moves. One weight $\lambda$ scales both pulls~\eqref{eq:total}.
-
-% Source: CONSISTENCY_FOLLOWUPS_1288 (20 Dec update); DEC-30.
-FCT changes neither the network nor inference. Training costs 3.3 times as much as vanilla training (Table~\ref{tab:ablation}). An earlier version also weighted the pulls by a label-aware factor; without it Dice is level ($+$0.05 [$-$0.45, $+$0.55], 4/6), so we drop it. Dice varies little with $\lambda$: every setting from 2 to 8 lies within about one seed's standard deviation, and we use the best, $\lambda=8$. Both choices were made on the five test sets.
-
-% Source: research/notes/novelty_notes/supervised_multiview_consistency.md; research/notes/novelty_notes/label_aware_target_weighting.md.
-Supervising several augmented views helps by itself~\cite{hoffer2020batchaug}, which our ablation controls. Consistency across transformations is used in semi-supervised segmentation~\cite{li2021tcsm}, also on labelled images~\cite{bortsova2019consistency}, for polyp segmentation under distribution shift~\cite{torpmannhagen2022sct} and for polyp detection~\cite{zhou2023consisaug}. Letting the label choose the target has precedents in distillation: the peer closest to the label~\cite{guo2020kdcl}, a per-pixel choice of which student teaches~\cite{zhu2023goodstudent}, and teacher labels corrected where wrong~\cite{wang2024plckd}. FCT applies such a rule between orientations of one network, anchored on the upright view used at test time, and unlike group-equivariant networks~\cite{cohen2016gcnn} it leaves the architecture unchanged.
+\section{Remedy: Flip Training and FCT}
+\todo{About 350 words. Plain flips never compare two orientations of an image; FCT does.}\filler{350}
 
 \begin{figure}[t]\centering
 \includegraphics[width=.84\textwidth]{fig2_method}
@@ -120,26 +73,22 @@ Supervising several augmented views helps by itself~\cite{hoffer2020batchaug}, w
 \end{figure}
 
 With $p^{T}=T^{-1}f(Tx)$ the prediction for orientation $T$, flipped back, $z^{T}$ its logits and $y$ the label:
-\begin{equation}\label{eq:sup}
+\begin{equation}
 \mathcal{L}_{sup}=\tfrac13\sum_{T\in\{I,H,V\}}\ell_{net}\big(p^{T},y\big)
 \end{equation}
-\begin{equation}\label{eq:cons}
+\begin{equation}
 \mathcal{L}_{cons}^{T}=\frac{1}{HW}\sum_i\mathrm{BCE}\big(z^{T}_i,\,\mathrm{sg}(p^{I}_i)\big),\quad T\in\{H,V\}
 \end{equation}
-\begin{equation}\label{eq:up}
+\begin{equation}
 \mathcal{L}_{up}=\frac{1}{HW}\sum_i\mathbb{1}\big[e^{*}_i<e^{I}_i\big]\,\mathrm{BCE}\big(z^{I}_i,\,\mathrm{sg}(p^{*}_i)\big)
 \end{equation}
-\begin{equation}\label{eq:total}
+\begin{equation}
 \mathcal{L}=\mathcal{L}_{sup}+\tfrac{\lambda}{2}\big(\mathcal{L}_{cons}^{H}+\mathcal{L}_{cons}^{V}+\mathcal{L}_{up}\big),\qquad\lambda=8
 \end{equation}
 where $e^{T}_i=|p^{T}_i-y_i|$, and $p^{*}_i$ is the flipped view with the smaller error $e^{*}_i$ at pixel $i$.
 
-\section{Experiments}\label{sec:exp}
-% Source: map/objects/data.md; Train_noaug.py defaults and docstring; run_1288.sh; PRANETV2_VIEWS_1288 (PraNet-V2 flags).
-\emph{Setup.} We train on 1,288 re-annotated Kvasir-SEG and CVC-ClinicDB images, not the standard 1,450-image set, so our scores are not comparable with published ones. We test on Kvasir (100 images), ClinicDB (62), ColonDB (380), CVC-300 (60) and ETIS (196), the last three from datasets absent from training, and on PolypGen~\cite{ali2023polypgen} (1,411 frames, six centres). Polyp-PVT (PVTv2-B2) trains with AdamW (learning rate $10^{-4}$, batch 16, 352 pixels, three scales, mixed precision) for 99 epochs, PraNet-V2 (Res2Net-50) with Adam (batch 8) for 29. Neither recipe flips; Polyp-PVT's public code has flips, off by its default flag. Unless stated, arms run six seeds, paired, with official Dice, 95\% $t$ intervals over seeds and exact permutation tests. Each run keeps the epoch with the best five-set mean; PolypGen, never used to pick, is our cleaner test of unseen hospitals.
-
-% Source: FLIPS_VS_FCT_BIAS_1288 (results, rule, post hoc sections); Tables 3-4.
-\emph{The index falls.} FCT lowers the index from 12.5\% to 6.3\% on Polyp-PVT and from 15.6\% to 9.8\% on PraNet-V2 (Table~\ref{tab:main}). Plain flips at no extra cost already bring Polyp-PVT to 8.0\% (Table~\ref{tab:ablation}) and remove about as much of the systematic bias as FCT: 75\% and 77\% on the two networks, against 77\% and 79\%. By our pre-registered rule the comparison is not settled (FCT over flips, remaining bias: 0.93 [0.77, 1.11] and 0.92 [0.67, 1.26], intervals over images), and plain flips leave less of the preference for upright on Polyp-PVT ($-$0.65 [$-$1.07, $-$0.22] points; not shown over seeds). FCT's index is nonetheless lower than plain flips' on every seed of both networks, by 2.0 [1.2, 2.8] and 1.4 [0.5, 2.3] points over all 798 images, through less seed-specific instability (post hoc); on the quarter of images where vanilla Polyp-PVT is least stable it falls from 39.5\% to 28.5\% with plain flips and 24.0\% with FCT (post hoc).
+\section{Experiments}
+\todo{About 650 words with the setup. The index falls; what FCT adds; Dice; training cost; the index as a warning.}\filler{650}
 
 \begin{table}[t]\centering
 \caption{Orientation index (\%) and Dice (\%). Six seeds; brackets: seeds won. PolypGen: six unseen hospitals, 1,411 images.}\label{tab:main}
@@ -155,9 +104,6 @@ PraNet-V2 & Vanilla & 15.6 & 87.9 & 89.8 & 69.9 & 87.7 & 67.1 & 80.49 & 76.16 \\
 \end{tabular}
 \end{table}
 
-% Source: CONSISTENCY_FOLLOWUPS_1288 (22 Dec update); PRANETV2_UNWEIGHTED_1288; POLYPGEN_UNWEIGHTED_1288; INDOMAIN_PICK_1288; CLM-05, CLM-10.
-\emph{Dice.} FCT improves PraNet-V2's five-set mean by 1.96 [1.24, 2.68] points (6/6) and Polyp-PVT's by 0.57 [0.20, 0.95] (5/6). On Polyp-PVT the gain sits on ETIS ($+$1.59 [0.83, 2.36], 6/6) and the other four sets' intervals include 0; because the epoch is picked on the test sets, we do not claim Polyp-PVT's gains on ColonDB, CVC-300 and ETIS from these numbers. Picked on Kvasir and ClinicDB instead, an earlier label-weighted FCT gained $+$0.04 [$-$0.57, $+$0.64] on those sets on Polyp-PVT and $+$2.69 [$-$1.35, $+$6.73] (4/6) on PraNet-V2 ($+$3.29 [1.83, 4.75], 6/6, over the last ten epochs, partly as vanilla declines late). On PolypGen, never used to pick, FCT gains 0.62 [0.20, 1.04] and 2.50 [0.52, 4.47] points, on 6/6 seeds for both networks.
-
 \begin{table}[t]\centering
 \caption{What in FCT does the work. Polyp-PVT, six seeds; Dice and index in \%.}\label{tab:ablation}
 \footnotesize\setlength{\tabcolsep}{4pt}
@@ -172,21 +118,10 @@ Three flipped views, no consistency & 3$\times$ & 80.1 & 86.92 $\pm$ 0.28 & 7.8 
 \end{tabular}
 \end{table}
 
-% Source: PVT_FLIPS_1288; fct_vs_flips_summary (FLIPS_VS_FCT_BIAS_1288, 26 Dec post hoc); CONSISTENCY_FOLLOWUPS_1288; PRANETV2_VIEWS_1288; FLIP_CONTROL_1288; FCT_VS_FLIPS_POLYPGEN_1288; CLM-03, CLM-04, CLM-06.
-\emph{What does the work} (Table~\ref{tab:ablation}). Longer training does not help. Plain flips gain on ETIS ($+$1.73 [1.14, 2.33], 6/6, post hoc) but not on the five-set mean averaged over the last ten evaluations, our pre-registered rule ($+$0.03 [$-$0.64, $+$0.69]). Three flipped views without consistency carry most of FCT's gain; the consistency adds $+$0.21 [$-$0.34, $+$0.76] (5/6) on Polyp-PVT, and its pre-registered test on PraNet-V2, with the earlier FCT, was not met ($+$0.18 [$-$0.32, $+$0.67]). Nor did three orientations of one image beat three randomly flipped images at equal compute (PraNet-V2, last ten evaluations: $-$1.08 [$-$2.32, $+$0.16], 1/6). Against plain flips, our three pre-registered tests, run with the earlier label-weighted FCT, were not met: $+$0.40 [$-$0.22, $+$1.02] on Polyp-PVT's five sets (last ten evaluations), and $+$0.11 [$-$0.50, $+$0.72] and $+$0.57 [$-$0.18, $+$1.32] on PolypGen (Polyp-PVT, PraNet-V2). Post hoc, the final FCT leads plain flips on Polyp-PVT's five-set mean by 0.53 [0.08, 0.98] (6/6). On PolypGen, plain flips gain 0.74 [0.20, 1.29] and 1.79 [0.17, 3.41] points over vanilla, against FCT's 0.62 and 2.50. At FCT's compute, plain flips match it on PraNet-V2 (index 9.8\% for both; Dice $+$0.04 [$-$1.20, $+$1.28], post hoc). Flips with rotations lower the index without raising Dice: across recipes, a lower index does not mean a higher Dice.
+\section{Discussion and Conclusion}
+\todo{About 250 words. Message to the field; limits; one closing sentence.}\filler{250}
 
-% Source: INDEX_POLYPGEN_1288; BIAS_MECHANISM_1288 (question 5, check B); DEC-33, DEC-34.
-\emph{The index as a warning.} As first registered, the index failed our reliability rule on PraNet-V2 (AUROC 0.736 for Dice below 0.5, preset 0.75): it cannot see a polyp missed in every orientation. Counting an empty mask as index 1 (every test image contains a polyp) and tested on PolypGen with seeds not used to find this correction, it flags failed masks with AUROC 0.906 (Polyp-PVT), 0.943 (PraNet-V2) and 0.875 (ASGNet), above the preset and a 4-pixel shift on all three, but not above the network's own confidence (Polyp-PVT: $+$0.006 [$-$0.007, $+$0.020]). Of the tenth of masks with the highest index, 57--88\% had failed, against 11--17\% overall.
-
-\section{Discussion and Conclusion}\label{sec:disc}
-% Source: BIAS_CAUSE_1288; FLIPS_VS_FCT_BIAS_1288 (DEC-38 wording); CLM-06.
-Polyp segmentation networks learn the polyp's appearance one way up because their training data show it one way up. Without flips the bias is not small: vanilla networks lose 2.7 to 3.4 Dice points on an upside-down image. We recommend flip augmentation by default and the orientation index next to Dice. FCT is at most the strongest version of flip training: it lowers the index below plain flips on every seed, but costs 3.3 times as much, and we could not show that it beats plain flips on Dice or on the systematic bias.
-
-% Source: BIAS_CAUSE_1288 (limits); BIAS_PARTS_1288 (limits); ORIENTATION_D4_1288 (21 Dec update); INDEX_POLYPGEN_1288 (limits).
-\emph{Limits.} The mirror experiments cover two networks, three seeds and the upside-down flip, and show where the systematic part's direction comes from, not the instability. Checkpoints, $\lambda$ and the FCT variant were chosen on the five test sets (the mirror arms' in their own orientation, which can enlarge a preference). Frames of one video are not independent, so intervals over images are too narrow. Flips do not cover rotations: FCT removes 33--53\% of the change under the flips and the half turn but only 13--24\% under quarter turns and transposes. Which property of the polyp carries the bias remains unknown. The index assumes a polyp is present; on a polyp-free frame, which we did not test, a correct empty mask would score 1.
-
-Polyps have no up; the networks that segment them should not have one either.
-
+\nocite{*} % remove once every reference is cited in the text
 \bibliographystyle{splncs04}
 \bibliography{references}
 \end{document}

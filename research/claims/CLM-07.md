@@ -19,4 +19,4 @@ experiments: [EXP-06, EXP-17]
 
 **Safe version (what the paper can say):** Plain flips reproduce 76-86% of FCT's PolypGen gain.
 
-**Discrepancies and caveats:** The ratios use the earlier, label-weighted FCT (`S3LMUP`, `PRANETV2_S3LMUP`). The paper's tables use the unweighted FCT at λ 8, whose PolypGen gains over the same vanilla runs are +0.62 (Polyp-PVT) and +2.50 (PraNet-V2) ([POLYPGEN_UNWEIGHTED_1288.md](../reports/POLYPGEN_UNWEIGHTED_1288.md)); against those, plain flips' +0.74 and +1.79 are 119% and 72%. The paper draft (`research/paper_kit/main.tex`, 27 Dec) gives both gains and no ratio. Not resolved.
+**Discrepancies and caveats:** The ratios use the earlier, label-weighted FCT (`S3LMUP`, `PRANETV2_S3LMUP`). The paper's tables use the unweighted FCT at λ 8, whose PolypGen gains over the same vanilla runs are +0.62 (Polyp-PVT) and +2.50 (PraNet-V2) ([POLYPGEN_UNWEIGHTED_1288.md](../reports/POLYPGEN_UNWEIGHTED_1288.md)); against those, plain flips' +0.74 and +1.79 are 119% and 72%. Not resolved.
