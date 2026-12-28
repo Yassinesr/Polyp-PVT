@@ -1,0 +1,44 @@
+# ARS plan: settings and outline
+
+Phases 0 and 2 of [Academic Research Skills](https://github.com/Imbad0202/academic-research-skills) v3.24.7 (`academic-paper`, `full` mode), filled in from the paper handover on 28 Dec 2026. **Not confirmed yet: nothing is drafted before the author confirms.**
+
+## Paper Configuration Record
+
+| Parameter | Value |
+|---|---|
+| Paper type | Conference paper, empirical |
+| Discipline | Medical image analysis |
+| Venue | MICCAI 2027: register by 11 Feb, paper by 25 Feb 2027 |
+| Working title | Polyps Have No Up: Orientation Bias in Polyp Segmentation Comes from the Training Data |
+| Research question | Do polyp segmentation networks favour one way up, what causes it, and what removes it? |
+| Length | 8 pages with tables and figures, about 2,900 words; references up to 2 pages |
+| Language | English only; no second-language abstract |
+| Citation style | LNCS numbered (`splncs04.bst`) in place of ARS's default APA 7 |
+| Output | LaTeX, `main.tex` in this folder |
+| Anonymity | Double-blind: no names, no repository link |
+| Data | Existing results only; no new experiment except DEC-39 (pending) |
+| Literature phase | Skipped, own references supplied; every reference is still verified in phase 5a, since MICCAI 2027 desk-rejects papers with unverifiable references |
+| Other companies' AI models | Off |
+| Statements ARS requires (data, ethics, conflicts, funding) | Drafted for the final version; the authors supply the facts |
+
+## Outline
+
+| Section | Words | Its one job | Evidence |
+|---|---|---|---|
+| Abstract | 190 | The whole argument in six sentences | As below |
+| 1 Introduction | 600 | Raise the question: polyps have no up, networks have one | Fig. 1; related work |
+| 2 Every network is orientation-sensitive | 300 | Show the size of the problem | Table 1; ORIENTATION_AUDIT, ORIENTATION_D4 |
+| 3 The training data set the bias | 550 | Prove the cause | Table 2; BIAS_CAUSE, BIAS_CUE, BIAS_PARTS; DEC-39 graph if its rules are met |
+| 4 Remedy: flip training and FCT | 350 | Say what flips do and what FCT adds | Fig. 2, Eqs. 2-5 |
+| 5 Experiments | 650 | Show the remedy works, and where its lead stops | Tables 3-4; FLIPS_VS_FCT_BIAS, CONSISTENCY_FOLLOWUPS, INDEX_POLYPGEN |
+| 6 Discussion and conclusion | 250 | The message for the field, then the limits | Limits listed in the reports |
+
+**Order of writing:** 2, 4, 5, 3, 6, 1, abstract. Section 3 waits for DEC-39's rows.
+
+## Rules for the text
+
+- *Orientation sensitivity* is the whole mask change (the index). *Orientation bias* is the part that repeats across seeds, 4-22% of it. Never use one for the other.
+- FCT and plain flips remove about as much of the bias. FCT's lead over plain flips is claimed on Polyp-PVT's five test sets only, and marked as an analysis made after seeing the data.
+- PolypGen compares FCT with vanilla. Plain flips' PolypGen results are left out by the author's decision; the text must not say or imply that they were not run, or that FCT's lead extends there.
+- "First" is limited to measuring orientation bias in polyp segmentation, with "to our knowledge".
+- Every number carries a `% Source:` comment naming its report.
