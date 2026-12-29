@@ -30,20 +30,21 @@ def main():
     ap.add_argument('--host', default='polyppvt', choices=sorted(HOSTS)); ap.add_argument('--host_root', default=None)
     ap.add_argument('--roots', nargs='+', default=['model_pth', '../Polyp-PVT/model_pth'])
     ap.add_argument('--test_path', default='./dataset/TestDataset/'); ap.add_argument('--limit', type=int, default=0)
+    ap.add_argument('--sets', nargs='+', default=TESTSETS); ap.add_argument('--best_only', type=int, default=0)
     o = ap.parse_args()
     assert not os.path.exists(o.out), o.out + ' exists'
     jobs, bad = [], []
     for a in o.arms:
         a, n = a.split(':')
         for s in range(1, int(n) + 1):
-            for ep, f in (('best', 'PolypPVT.pth'), ('last', 'last.pth')):
+            for ep, f in (('best', 'PolypPVT.pth'), ('last', 'last.pth'))[:1 if o.best_only else 2]:
                 run = '%s_s%d' % (a, s); p = find(run, f, o.roots)
                 if p: jobs.append((run, ep, p))
                 elif ep == 'best' or '_MIX' in a: bad.append(run + '/' + f)
                 else: print('no last epoch kept for', run)
     if bad: raise SystemExit('MISSING: ' + ' '.join(bad))
     host = get_host(o.host, o.host_root); dev = 'cuda' if torch.cuda.is_available() else 'cpu'
-    data = [(s, n, x, y) for s, n, x, y in images(o.test_path, 352, TESTSETS, o.limit)]
+    data = [(s, n, x, y) for s, n, x, y in images(o.test_path, 352, o.sets, o.limit)]
     lines = []
     for run, ep, p in jobs:
         model = host.build(); model.load_state_dict(torch.load(p, map_location='cpu')); model.to(dev).eval()

@@ -112,6 +112,7 @@ not the official eval_dice numbers in the reports.
 | [evidence/runs/index_test_checks.txt](../../evidence/runs/index_test_checks.txt) | 1263 | 15c8befd34cb |
 | [evidence/runs/index_test_polypgen.txt](../../evidence/runs/index_test_polypgen.txt) | 3380 | d6096d2b58a6 |
 | [evidence/runs/lambda_summary.txt](../../evidence/runs/lambda_summary.txt) | 12708 | 685fc7d6a924 |
+| [evidence/runs/mix_analysis.txt](../../evidence/runs/mix_analysis.txt) | 3599 | b166e477432d |
 | [evidence/runs/orient_gpu0.out](../../evidence/runs/orient_gpu0.out) | 508466 | b1c381268e97 |
 | [evidence/runs/part_analysis.txt](../../evidence/runs/part_analysis.txt) | 3932 | 8c45855c8e7e |
 | [evidence/runs/polyp_shading.txt](../../evidence/runs/polyp_shading.txt) | 2791 | 33dd9a35f386 |
