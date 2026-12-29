@@ -4,6 +4,7 @@
 - [FCT Mechanistic Diagnosis — Phase 0-2 Report](2026-12-07_diagnostic_plan.md)
 - [Literature Evidence Matrix for FCT Mechanistic Diagnosis](2026-12-07_literature_matrix.md) (Tier 1 Core Papers - In Progress)
 - [FCT Mechanistic Diagnostics - Smoke Test Results](2026-12-07_smoke_test_results.md)
+- [Framing under discussion: augmentation is not enough, consistency is](2026-12-29_consistency_framing.md) - The author's new framing (augmentation shows orientations, consistency ties them): prior work in polyp segmentation, and what the existing runs support.
 - [Feature-level flip consistency must earn its novelty](FCT_novelty_feature_level_consistency.md)
 - [Views drive FCT's gains; label arbitration makes it new](FCT_novelty_multiview_consistency.md)
 - [New host for the main body: plan, fixed before any run (2026-11-10)](HOSTS_PLAN.md)
