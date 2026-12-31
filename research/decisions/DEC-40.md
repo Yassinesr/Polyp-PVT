@@ -4,7 +4,7 @@ id: DEC-40
 tracker_id: D40
 date: 2026-12-29
 description: "Can more flip augmentation replace consistency? Plain flips at three and six times the training against FCT, and a stronger consistency pull on PraNet-V2 chosen on held-out validation images; rules fixed before any run."
-status: "Part 1 applied 31 Dec: flips stop short on both networks; part 2 pending"
+status: "Part 1 applied 31 Dec: flips stop short on both networks; part 2 dropped by the author before any run"
 ---
 
 # DEC-40 (tracker D40) Can more flips replace consistency?
@@ -26,6 +26,6 @@ status: "Part 1 applied 31 Dec: flips stop short on both networks; part 2 pendin
   - On Polyp-PVT only: the claim names Polyp-PVT, and PraNet-V2's result is stated beside it.
   - On neither: the present framing stays (the bias and its cause lead; flips are the remedy).
 - **Limits, stated now:** two networks; the index covers the two flips, not rotation; lambda = 8 on Polyp-PVT was chosen on the five test sets by Dice, not on the validation images. PolypGen is not used here.
-- **Status:** Part 1 applied 31 Dec: flips stop short on both networks; part 2 pending
-- **Outcome, part 1:** [EXP-37](../experiments/EXP-37.md). Lambda 32 chosen on PraNet-V2. Part 2 may run.
+- **Status:** Part 1 applied 31 Dec: flips stop short on both networks; part 2 dropped by the author before any run
+- **Outcome, part 1:** [EXP-37](../experiments/EXP-37.md). Lambda 32 chosen on PraNet-V2. Part 2 was allowed by the rule and dropped by the author on 31 Dec before any run: Polyp-PVT, the main network, already has flips at 3x. The claim is therefore limited to equal training cost.
 - **Source:** run_ceiling.sh, lambda_pick.py, mix_probe.py, _tools/ceiling_analysis.py

@@ -33,4 +33,4 @@ Probe Dice (352 px), not the official evaluator, so slightly above the paper's v
 - Lambda was chosen on validation images for PraNet-V2, but on the five test sets for Polyp-PVT (lambda 8, by Dice).
 - PraNet-V2's FCT in earlier reports is lambda 8. Its PolypGen Dice, systematic bias and eight-orientation numbers have not been measured at lambda 32.
 - The index covers the two flips that FCT and plain flips train on, not rotation.
-- Part 2 (six times the training) decides whether the claim goes beyond equal cost.
+- The claim covers equal cost only. Part 2 (six times the training) was dropped before any run.

@@ -16,7 +16,7 @@ updated: 2026-12-31
 
 Nothing running.
 
-- Pending ([DEC-40](decisions/DEC-40.md), part 2): plain flips at six times the training, 12 runs.
+- Dropped 31 Dec, before any run: DEC-40 part 2 (flips at 6x). Framing: Polyp-PVT carries the story, PraNet-V2 supports it.
 - Done 31 Dec ([EXP-37](experiments/EXP-37.md)): at equal training cost plain flips stop short of FCT's index on both networks (PraNet-V2 with lambda 32, chosen on validation images).
 - Done 28 Dec ([EXP-36](experiments/EXP-36.md), [DEC-39](decisions/DEC-39.md)): the preference for upright follows the share of upside-down training images on both networks and is gone at 50%.
 - Done 26 Dec ([EXP-35](experiments/EXP-35.md), [DEC-38](decisions/DEC-38.md)): plain flips remove about as much of the systematic bias as FCT (75-77% against 77-79%); FCT's lower index comes from less seed-to-seed instability.

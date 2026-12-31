@@ -18,7 +18,7 @@ implementation_commit: "43933e3ed"
 result_commit: "17b5129e3"
 launcher: "run_ceiling.sh"
 result_report: research/reports/CEILING_1288.md
-report_sha: 1f4919bc57854214247ef209db676596c9a393fd
+report_sha: 8ac338047107384816e86250a10829538dfefd08
 raw_evidence: [evidence/tables/ceiling.tsv, evidence/tables/ceiling_val.tsv, evidence/runs/ceiling_analysis.txt, evidence/logs/logs_PVT_FLIP3X_s*.txt, evidence/logs/logs_PRANETV2_S3FUP_L320_s*.txt]
 verdict: "\"At FCT's training cost, plain flips stop short of FCT's orientation index on both networks: by 1.63 points [0.96, 2.30] on Polyp-PVT (6/6 seeds) and by 1.19 [0.39, 2.00] on PraNet-V2 (6/6), where FCT's strength was chosen on held-out validation images (lambda 32). FCT's Dice is not lower on either. Three times the flips barely move Polyp-PVT's index (8.03 to 7.88).\""
 supersedes: "none"
