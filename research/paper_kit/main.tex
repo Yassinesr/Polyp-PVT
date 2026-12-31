@@ -97,7 +97,7 @@ where $e^{T}_i=|p^{T}_i-y_i|$ and $p^{*}_i$ is the flipped prediction with the s
 The weight $\lambda$ sets how strongly the views must agree. It is 8 for Polyp-PVT, chosen from $\{0.5,1,2,4,8\}$ by Dice on the five test sets, and 32 for PraNet-V2, chosen from $\{8,16,32\}$ on 162 held-out validation images. It rises linearly from 0 over the first 300 iterations. FCT takes about 3.3 times the training time of plain flips.
 
 % Source: bortsova (full text), li2021tcsm (abstract), torpmannhagen2022sct (full text), wu2026mepva (abstract, introduction), zhu2023goodstudent (full text).
-Consistency losses are not new. They serve to learn from unlabelled images~\cite{li2021tcsm,bortsova2019consistency}, and for polyps they have been compared with augmentation~\cite{torpmannhagen2022sct} or tied to simulated camera motion~\cite{wu2026mepva}; letting the more accurate prediction teach at each pixel is known between two networks~\cite{zhu2023goodstudent}. We ask a question these works leave open: at the same training cost, do more orientations make a network agree with itself, or does it have to be told to?
+Consistency losses are not new. They serve to learn from unlabelled images~\cite{li2021tcsm,bortsova2019consistency}, and for polyps they have been compared with augmentation~\cite{torpmannhagen2022sct} or tied to simulated camera motion~\cite{wu2026mepva}; letting the more accurate prediction teach at each pixel is known between two networks~\cite{zhu2023goodstudent}. Our contribution is therefore not the loss itself but three things: an index of how far a network is from giving one mask per image; a comparison of flips and consistency at the same training cost, where~\cite{torpmannhagen2022sct} notes that its consistency training also enlarges the effective batch; and the finding that showing the orientations side by side does not help unless they are compared.
 
 \section{Experiments}\label{sec:exp}
 % Source: map/objects/data.md; run_1288.sh; DEC-39 (selection of the turned runs).
@@ -145,6 +145,9 @@ ColonDB & 16.9 & 11.7 & \textbf{9.7} & & 80.3 & \pend{00.0} & 80.8 \\
 ETIS & 17.8 & 13.7 & \textbf{11.6} & & 78.6 & \pend{00.0} & 80.2 \\ \bottomrule
 \end{tabular}
 \end{table}
+
+% Source: evidence/runs/worst_view.txt (_tools/worst_view.py), post hoc, 31 Dec; vanilla from cause.tsv. Dice at 352 px.
+\emph{Agreement pays off in accuracy.} FCT is trained to make orientations agree, so a lower index alone could be expected. We therefore also scored each image in the worst of its three orientations, after seeing the results above. For Polyp-PVT, this worst-case Dice is 79.8\% without flips and 84.6\% with FCT, against 83.6\% with flips at the same cost, a gain of 0.95 points [0.22, 1.68], and 83.5\% with three views that are never compared (1.06 [0.21, 1.91]). On PraNet-V2, FCT gains 1.91 points over the three views [0.58, 3.23]; the 0.88 over equal-cost flips [$-$0.11, 1.87] is not a shown gain. On Polyp-PVT, then, agreement makes the masks not only steadier but more accurate when an image is turned the wrong way.
 
 % Source: CONSISTENCY_FOLLOWUPS_1288 (22 Dec); POLYPGEN_UNWEIGHTED_1288; FLIPS_VS_FCT_BIAS_1288 (26 Dec, post hoc); DEC-41 pending.
 \emph{Steadier masks do not cost accuracy.} Pooled over PolypGen's six hospitals, FCT gains 0.62 Dice points over vanilla on Polyp-PVT [0.20, 1.04] and \pend{0.00 [0.00, 0.00]} on PraNet-V2. On the five test sets the gains are 0.57 [0.20, 0.95] and \pend{0.00 [0.00, 0.00]}. Against flips at the same cost, FCT is \pend{0.00 [0.00, 0.00]} points ahead on Polyp-PVT's five sets and \pend{0.00 [0.00, 0.00]} on PraNet-V2's. We make no claim about flips on PolypGen. Over three views without consistency, FCT's 0.21 points [$-$0.34, 0.76] are not a shown gain.

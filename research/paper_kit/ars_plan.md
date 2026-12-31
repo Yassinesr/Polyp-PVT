@@ -57,3 +57,5 @@ This replaces the title, question and outline above.
 - Values in red wait for `run_final_scores.sh` ([DEC-41](../decisions/DEC-41.md)).
 
 **Figures and tables, 31 Dec (author):** Table 2 and Fig. 2 on turned training images were dropped as self-evident; their result is one paragraph in Section 3. Now: Fig. 1 example (a row for equal-cost flips to be added), Fig. 2 method, Fig. 3 index against training cost and consistency strength, Table 1 audit, Table 2 the five trainings on both networks, Table 3 Polyp-PVT per test set. Budgets left: abstract 190, introduction 590, discussion 250, with about half a page spare.
+
+**Novelty, 31 Dec (author):** claimed narrowly, at the end of Section 4 and to be repeated in the introduction: the index, the equal-cost comparison, and that side-by-side views do not help unless compared. The consistency loss itself is not claimed as new. The worst-orientation Dice answers the objection that the index measures what FCT is trained for; it is marked as computed afterwards.

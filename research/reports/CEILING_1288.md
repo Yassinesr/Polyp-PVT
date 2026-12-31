@@ -34,3 +34,21 @@ Probe Dice (352 px), not the official evaluator, so slightly above the paper's v
 - PraNet-V2's FCT in earlier reports is lambda 8. Its PolypGen Dice, systematic bias and eight-orientation numbers have not been measured at lambda 32.
 - The index covers the two flips that FCT and plain flips train on, not rotation.
 - The claim covers equal cost only. Part 2 (six times the training) was dropped before any run.
+
+## Post hoc, 31 Dec: Dice in the worst orientation
+
+`_tools/worst_view.py`, output `evidence/runs/worst_view.txt`. Not registered; computed after the results above, to test whether a lower index buys accuracy, since FCT is trained on the agreement that the index measures. Dice (352 px) of each image in the worst of its three orientations, five-set mean, paired by seed.
+
+```
+                     worst view    FCT ahead by
+Polyp-PVT  flips 1x      83.67     +0.92 [+0.27, +1.57]
+           flips 3x      83.64     +0.95 [+0.22, +1.68]
+           three views   83.53     +1.06 [+0.21, +1.91]
+           FCT           84.59
+PraNet-V2  flips 1x      77.24     +2.28 [+1.25, +3.32]
+           flips 3x      78.65     +0.88 [-0.11, +1.87]   not shown
+           three views   77.62     +1.91 [+0.58, +3.23]
+           FCT, l 32     79.53
+```
+
+Polyps lost (Dice below 0.5) in at least one orientation: fewer with FCT on average, but against equal-cost flips the interval includes 0 on both networks. Not claimed.
