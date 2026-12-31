@@ -16,6 +16,7 @@ updated: 2026-12-31
 
 Nothing running.
 
+- Pending ([DEC-42](decisions/DEC-42.md)): flips against FCT on PolypGen, Dice and index, inference only; reported in the paper whatever it gives.
 - Done 31 Dec ([EXP-38](experiments/EXP-38.md)): final scores; FCT ahead of vanilla on PolypGen on both networks, ahead of equal-cost flips in Dice on Polyp-PVT only.
 - Dropped 31 Dec, before any run: DEC-40 part 2 (flips at 6x). Framing: Polyp-PVT carries the story, PraNet-V2 supports it.
 - Done 31 Dec ([EXP-37](experiments/EXP-37.md)): at equal training cost plain flips stop short of FCT's index on both networks (PraNet-V2 with lambda 32, chosen on validation images).
