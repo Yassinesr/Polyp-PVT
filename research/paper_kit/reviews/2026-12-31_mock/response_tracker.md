@@ -21,8 +21,8 @@ AI-simulated review: the [letter](author_letter.md), the [decision package](synt
 | 6 | Dice only at the best epoch | Four epoch rules for every arm ([FINAL_SCORES_1288](../../../reports/FINAL_SCORES_1288.md)) | Report the last epoch and the in-domain pick beside the best epoch, the unfavourable ones too | Ready to write |
 | 7 | Closest prior work not described | Full text read | One sentence on what it studied, one on what it left open | Ready to write |
 | 8 | Supervised consistency is known (AugMix and others) | Not cited | Cite; call ours a controlled test of that idea for orientation | Ready; references to be checked first |
-| 9 | Release the split and labels | No record of a decision | A release statement | **Author to answer** |
-| 10 | Who re-annotated, how, why; the test images | Test images: Kvasir 100, ClinicDB 62. Nothing on the re-annotation | Two sentences | **Author to answer** |
+| 9 | Release the split and labels | The author allows it (31 Dec). The masks equal those of the 1,450-image folder, so the list of 1,288 and 162 file names may be all that is new | Release the two lists, anonymised, with the code | Wording waits for 10 |
+| 10 | Who re-annotated, how, why; the test images | No sign of re-annotation: images and masks identical to the 1,450-image folder ([state](../../../state.md), open decision 2). Test images: Kvasir 100, ClinicDB 62 | "1,288 of the 1,450 images of the usual training split; the other 162 are held out for validation" | **Author to confirm** |
 | 11 | Bias and instability not defined | `cause_probe.py`; intervals over 798 images | One equation and one sentence | Ready to write |
 | 12 | Endoscopes roll, mirrors do not; light turns with the camera | Half and quarter turns probed; no fixed-light test | Present mirrors as a probe, not as a roll; add the light to the limits | Ready to write |
 
