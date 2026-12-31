@@ -268,4 +268,11 @@ E = [
       report='research/reports/CEILING_1288.md', raw=['evidence/tables/ceiling.tsv', 'evidence/tables/ceiling_val.tsv', 'evidence/runs/ceiling_analysis.txt', 'evidence/logs/logs_PVT_FLIP3X_s*.txt', 'evidence/logs/logs_PRANETV2_S3FUP_L320_s*.txt'],
       verdict='"At FCT\'s training cost, plain flips stop short of FCT\'s orientation index on both networks: by 1.63 points [0.96, 2.30] on Polyp-PVT (6/6 seeds) and by 1.19 [0.39, 2.00] on PraNet-V2 (6/6), where FCT\'s strength was chosen on held-out validation images (lambda 32). FCT\'s Dice is not lower on either. Three times the flips barely move Polyp-PVT\'s index (8.03 to 7.88)."',
       related=['EXP-35', 'EXP-17']),
+ dict(id='EXP-38', title='Final scores: FCT at lambda 32 on PraNet-V2, equal-cost flips on Polyp-PVT', date='2026-12-31', status='complete',
+      hypothesis='FCT gains Dice over vanilla on PolypGen with PraNet-V2 at lambda 32, and does not lose Dice to equal-cost flips.', preregistered='comparisons fixed 31 Dec (DEC-41, 3eb4d4fbb, before scoring)',
+      host='Polyp-PVT, PraNet-V2 (inference only)', arms=['PVT_VANILLA', 'PVT_FLIP1', 'PVT_FLIP3X', 'S3', 'S3FUP_L80', 'PRANETV2_VANILLA', 'PRANETV2_FLIP1', 'PRANETV2_FLIP3', 'PRANETV2_S3', 'PRANETV2_S3FUP_L80', 'PRANETV2_S3FUP_L320'], seeds='1-6',
+      metric='meanDic, PolypGen pooled and five-set mean, paired by seed', selection=ORACLE + '; PolypGen used for no choice', compute='n/a (inference)', impl='3eb4d4fbb', result='b9cfde054', launcher='run_final_scores.sh',
+      report='research/reports/FINAL_SCORES_1288.md', raw=['evidence/runs/final_bias.txt', 'evidence/tables/cause_final.tsv', 'evidence/tables/cause_pairs_final.tsv', 'evidence/tables/orient_gap_final.tsv'],
+      verdict='"PraNet-V2\'s FCT at lambda 32 beats vanilla on PolypGen (+2.26 [0.86, 3.65], 5/6) and on the five sets (+2.17 [0.90, 3.44], 6/6). Against flips at equal cost, FCT\'s five-set Dice is higher on Polyp-PVT (+0.50 [0.02, 0.99], 5/6) and not shown on PraNet-V2 (+0.22 [-0.53, 0.97])."',
+      related=['EXP-37', 'EXP-35']),
 ]

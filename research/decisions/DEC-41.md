@@ -4,7 +4,7 @@ id: DEC-41
 tracker_id: D41
 date: 2026-12-31
 description: "Final scores for the consistency-led paper: PraNet-V2's FCT at lambda 32 on the five sets and PolypGen, and equal-cost flips on Polyp-PVT; comparisons fixed before scoring."
-status: "Decided (you); scoring pending"
+status: "Applied 31 Dec: FCT ahead of vanilla on both networks; ahead of equal-cost flips in Dice on Polyp-PVT only"
 ---
 
 # DEC-41 (tracker D41) Final scores for the consistency-led paper
@@ -18,5 +18,6 @@ status: "Decided (you); scoring pending"
   - FCT at lambda 32 minus lambda 8 on PraNet-V2, five sets.
   - Systematic bias and preference for upright of `PVT_FLIP3X`, `PRANETV2_FLIP3` and `PRANETV2_S3FUP_L320`; eight orientations of the last.
 - **Claim:** a gain only if the interval lies above 0. All of these are reported in the paper or the records, whichever way they turn out; the paper uses lambda 32 for PraNet-V2 in either case, since the validation images chose it.
-- **Status:** Decided (you); scoring pending
+- **Status:** Applied 31 Dec: FCT ahead of vanilla on both networks; ahead of equal-cost flips in Dice on Polyp-PVT only
+- **Outcome:** [EXP-38](../experiments/EXP-38.md)
 - **Source:** run_final_scores.sh

@@ -5,7 +5,6 @@
 \usepackage[utf8]{inputenc}
 \usepackage{graphicx,amsmath,amssymb,booktabs,array,tabularx,xcolor}
 \newcommand{\todo}[1]{{\color{red!70!black}[#1]}}
-\newcommand{\pend}[1]{{\color{red!70!black}#1}} % waiting for run_final_scores.sh (DEC-41)
 \providecommand{\filler}[1]{}
 \begin{document}
 \title{Polyps Have No Up: Why Flip Augmentation Is Not Enough for Polyp Segmentation}
@@ -63,7 +62,7 @@ SAM2-UNet & SAM2 foundation model & both & 12.1 & 14.1 & 8.1 \\ \bottomrule
 \emph{A small part is learned from the data.} Networks trained without flips score higher on upright images than on the same images mirrored upside-down, by 3.4 Dice points for Polyp-PVT. This preference follows the training images. Turned upside-down, together with their labels, they reverse it: Polyp-PVT is then 2.3 points better on upside-down images [1.5, 3.1], and PraNet-V2 behaves the same way (3.3 points before, 2.0 [1.1, 2.9] the other way after). With 25, 50 and 75\% of the images turned it shifts step by step, and at 50\% neither network shows a preference. Most of it sits in the polyp: when only the polyp is turned in a test image, networks prefer the image in which the polyp, not the background, is upright.
 
 % Source: BIAS_CAUSE_1288 (tests 2 and 4).
-\emph{Most of it is instability.} This systematic bias is only 4--22\% of the mask change. The rest differs from one training run to the next, and it is not an effect of the sampling grid: shifts of up to 31 pixels change masks about half as much. An orientation that is shown in training loses its bias, so flips should remove the first part. The question is what removes the second, which is most of the problem.
+\emph{Most of it is instability.} This systematic bias is only 4--22\% of the mask change. The rest differs from one training run to the next, and it is not an effect of the sampling grid: shifts of up to 31 pixels change masks about half as much. Flips in training remove most of the first part. The question is what they leave, and what removes that.
 
 \section{From More Orientations to Agreeing Orientations}\label{sec:fct}
 % Source: PVT_FLIPS_1288 (orientations in equal shares); evidence/tables/flip_gap.tsv, column train (PVT_VANILLA 6.4, PVT_FLIP1 1.2; test 8.0).
@@ -115,10 +114,10 @@ Consistency losses are not new. They serve to learn from unlabelled images~\cite
  & \multicolumn{2}{c}{Polyp-PVT} & & \multicolumn{2}{c}{PraNet-V2} \\ \cmidrule{2-3}\cmidrule{5-6}
 Training & OI & Dice & & OI & Dice \\ \midrule
 No flips & 12.5 & 86.6 & & 15.6 & 80.5 \\
-Flips & 8.0 & 86.6 & & 11.4 & \pend{00.0} \\
-Flips, $3\times$ training & 7.9 & \pend{00.0} & & 9.8 & \pend{00.0} \\
-Three views, never compared & 7.8 & 86.9 & & 10.1 & \pend{00.0} \\
-\textbf{FCT: three views that agree} & \textbf{6.3} & \textbf{87.1} & & \textbf{8.6} & \pend{00.0} \\ \bottomrule
+Flips & 8.0 & 86.6 & & 11.4 & 82.0 \\
+Flips, $3\times$ training & 7.9 & 86.6 & & 9.8 & 82.4 \\
+Three views, never compared & 7.8 & 86.9 & & 10.1 & 82.0 \\
+\textbf{FCT: three views that agree} & \textbf{6.3} & \textbf{87.1} & & \textbf{8.6} & \textbf{82.7} \\ \bottomrule
 \end{tabular}
 \end{table}
 
@@ -131,29 +130,29 @@ Three views, never compared & 7.8 & 86.9 & & 10.1 & \pend{00.0} \\
 % Source: CEILING_1288 (PraNet-V2 at lambda 32 and 8).
 \emph{The result carries over.} On PraNet-V2, flips reach 11.4\% and, at FCT's cost, 9.8\%. FCT reaches 8.6\%, 1.19 points lower [0.39, 2.00], on every seed, and is steadier on 76\% of the images. It needs a stronger pull there: with Polyp-PVT's $\lambda=8$ it only equals the longer flips (9.8\%).
 
-% Source: flip_gap.tsv, ceiling.tsv (index per set); official Dice: pvt_fct_paired.txt, DEC-41 pending for flips 3x.
+% Source: flip_gap.tsv, ceiling.tsv (index per set); official Dice: pvt_fct_paired.txt, five_S3FUP_L80_vs_PVT_FLIP3X.txt for flips 3x.
 \begin{table}[t]\centering
 \caption{Polyp-PVT on each test set. Flips are trained at FCT's cost. For the index, the 95\% interval of flips minus FCT is above 0 on every set.}\label{tab:main}
 \footnotesize\setlength{\tabcolsep}{7pt}
 \begin{tabular}{@{}lccccccc@{}}\toprule
  & \multicolumn{3}{c}{Orientation index (\%)} & & \multicolumn{3}{c}{Dice (\%)} \\ \cmidrule{2-4}\cmidrule{6-8}
  & No flips & Flips & FCT & & No flips & Flips & FCT \\ \midrule
-Kvasir & 6.3 & 3.9 & \textbf{3.0} & & 91.9 & \pend{00.0} & 92.3 \\
-ClinicDB & 12.4 & 4.4 & \textbf{3.0} & & 93.2 & \pend{00.0} & 93.4 \\
-CVC-300 & 9.1 & 5.8 & \textbf{3.9} & & 88.8 & \pend{00.0} & 88.9 \\
-ColonDB & 16.9 & 11.7 & \textbf{9.7} & & 80.3 & \pend{00.0} & 80.8 \\
-ETIS & 17.8 & 13.7 & \textbf{11.6} & & 78.6 & \pend{00.0} & 80.2 \\ \bottomrule
+Kvasir & 6.3 & 3.9 & \textbf{3.0} & & 91.9 & 92.2 & 92.3 \\
+ClinicDB & 12.4 & 4.4 & \textbf{3.0} & & 93.2 & 92.8 & 93.4 \\
+CVC-300 & 9.1 & 5.8 & \textbf{3.9} & & 88.8 & 88.1 & 88.9 \\
+ColonDB & 16.9 & 11.7 & \textbf{9.7} & & 80.3 & 80.4 & 80.8 \\
+ETIS & 17.8 & 13.7 & \textbf{11.6} & & 78.6 & 79.7 & 80.2 \\ \bottomrule
 \end{tabular}
 \end{table}
 
 % Source: evidence/runs/worst_view.txt (_tools/worst_view.py), post hoc, 31 Dec; vanilla from cause.tsv. Dice at 352 px.
 \emph{Agreement pays off in accuracy.} FCT is trained to make orientations agree, so a lower index alone could be expected. We therefore also scored each image in the worst of its three orientations, after seeing the results above. For Polyp-PVT, this worst-case Dice is 79.8\% without flips and 84.6\% with FCT, against 83.6\% with flips at the same cost, a gain of 0.95 points [0.22, 1.68], and 83.5\% with three views that are never compared (1.06 [0.21, 1.91]). On PraNet-V2, FCT gains 1.91 points over the three views [0.58, 3.23]; the 0.88 over equal-cost flips [$-$0.11, 1.87] is not a shown gain. On Polyp-PVT, then, agreement makes the masks not only steadier but more accurate when an image is turned the wrong way.
 
-% Source: CONSISTENCY_FOLLOWUPS_1288 (22 Dec); POLYPGEN_UNWEIGHTED_1288; FLIPS_VS_FCT_BIAS_1288 (26 Dec, post hoc); DEC-41 pending.
-\emph{Steadier masks do not cost accuracy.} Pooled over PolypGen's six hospitals, FCT gains 0.62 Dice points over vanilla on Polyp-PVT [0.20, 1.04] and \pend{0.00 [0.00, 0.00]} on PraNet-V2. On the five test sets the gains are 0.57 [0.20, 0.95] and \pend{0.00 [0.00, 0.00]}. Against flips at the same cost, FCT is \pend{0.00 [0.00, 0.00]} points ahead on Polyp-PVT's five sets and \pend{0.00 [0.00, 0.00]} on PraNet-V2's. We make no claim about flips on PolypGen. Over three views without consistency, FCT's 0.21 points [$-$0.34, 0.76] are not a shown gain.
+% Source: FINAL_SCORES_1288 (DEC-41); CONSISTENCY_FOLLOWUPS_1288 (22 Dec); POLYPGEN_UNWEIGHTED_1288.
+\emph{Steadier masks do not cost accuracy.} Pooled over PolypGen's six hospitals, FCT gains 0.62 Dice points over training without flips on Polyp-PVT [0.20, 1.04] and 2.26 on PraNet-V2 [0.86, 3.65]. On the five test sets the gains are 0.57 [0.20, 0.95] and 2.17 [0.90, 3.44]. Against flips at the same cost, FCT is ahead by 0.50 points on Polyp-PVT's five sets [0.02, 0.99]; on PraNet-V2, 0.22 [$-$0.53, 0.97] is not a shown gain. We make no claim about flips on PolypGen. Over three views without consistency, no gain in upright Dice is shown on either network.
 
-% Source: FLIPS_VS_FCT_BIAS_1288 (DEC-38); PraNet-V2 values are lambda 8 until DEC-41; ORIENTATION_D4_1288.
-\emph{What flips do fix, and what remains.} For the systematic bias alone, flips are enough: they remove 75\% of Polyp-PVT's, FCT 77\%, and no difference is shown. FCT's advantage lies in the instability, of which it leaves 65\% and flips 80\%. Its reach is limited: it lowers Polyp-PVT's change under the two flips and the half turn by 40--53\%, but under quarter turns and transposes, which it never sees, by only 17--24\%.
+% Source: evidence/runs/final_bias.txt (DEC-41), FINAL_SCORES_1288; ORIENTATION_D4_1288.
+\emph{Which part does agreement fix?} On Polyp-PVT, the instability. Equal-cost flips already remove 79\% of the systematic bias, level with FCT's 77\%, but they leave 82\% of the instability and FCT 65\%. On PraNet-V2 it is the other way round: both leave 68\% of the instability, while flips leave 39\% of the bias and FCT 20\%. In both cases FCT closes the part that flips leave open. Its reach is limited to what it is shown: it lowers the change under the two flips and the half turn by 40--53\%, but under quarter turns and transposes by only 13--24\%.
 
 % Source: INDEX_POLYPGEN_1288; BIAS_MECHANISM_1288 (first version).
 \emph{The index as a warning (exploratory).} The index needs no label. With an empty mask counted as 1, it finds PolypGen masks with Dice below 0.5 with an AUROC of 0.88 to 0.94 on three networks, about as well as their own confidence. Every image contains a polyp, so false alarms on polyp-free frames are untested.

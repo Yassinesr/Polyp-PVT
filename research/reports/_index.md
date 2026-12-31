@@ -25,6 +25,7 @@
 - [Feature flip gap on the existing checkpoints (Step 1 of the feature-level check)](FEATURE_FLIP_GAP_1288.md)
 - [Origin of the feature flip asymmetry, and the position probe (feature pull cancelled)](FEATURE_ORIGIN_1288.md)
 - [Final Diagnostic Synthesis - Selection Mechanisms and Gradient Structure](FINAL_DIAGNOSTIC_SYNTHESIS.md) (Complete)
+- [Final scores for the consistency-led paper](FINAL_SCORES_1288.md)
 - [Plain flips against FCT on the systematic flip bias](FLIPS_VS_FCT_BIAS_1288.md)
 - [Rotation-and-flip baseline on the 1288 split: PVT_VANILLA_3X_FLIP, seeds 1-6](FLIP_BASELINE_1288.md)
 - [Rotation-and-flip baseline at FCT's batch: PVT_VANILLA_3X_FLIP16, seeds 1-6](FLIP_BASELINE_B16_1288.md)

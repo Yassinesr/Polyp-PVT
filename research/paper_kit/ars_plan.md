@@ -54,7 +54,7 @@ This replaces the title, question and outline above.
 - **Polyp-PVT carries the story; PraNet-V2 supports it.** Where PraNet-V2 does not support a claim, the paper says so.
 - **Limits of the claim:** equal training cost ([DEC-40](../decisions/DEC-40.md)); the orientation index, not the systematic bias alone, where flips are level with FCT; no claim about flips on PolypGen.
 - **Budgets left:** abstract 180 words, introduction 525, discussion 210.
-- Values in red wait for `run_final_scores.sh` ([DEC-41](../decisions/DEC-41.md)).
+- The values that were in red came from `run_final_scores.sh` ([DEC-41](../decisions/DEC-41.md)).
 
 **Figures and tables, 31 Dec (author):** Table 2 and Fig. 2 on turned training images were dropped as self-evident; their result is one paragraph in Section 3. Now: Fig. 1 example (a row for equal-cost flips to be added), Fig. 2 method, Fig. 3 index against training cost and consistency strength, Table 1 audit, Table 2 the five trainings on both networks, Table 3 Polyp-PVT per test set. Budgets left: abstract 190, introduction 590, discussion 250, with about half a page spare.
 
