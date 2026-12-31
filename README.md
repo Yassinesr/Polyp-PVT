@@ -1,3 +1,5 @@
+> **This fork** studies flips and flip-consistency training (FCT) on this code. Start at [research/state.md](research/state.md). Below is the original Polyp-PVT README, unchanged.
+
 # Polyp-PVT
 
 by Bo Dong, Wenhai Wang, Jinpeng Li, Deng-Ping Fan.

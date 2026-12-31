@@ -1,6 +1,6 @@
 # Polyp-PVT / FCT research repository
 
-Flip-consistency training (FCT) for polyp segmentation, tested on Polyp-PVT and PraNet-V2, built on the Polyp-PVT code of Bo Dong et al. ([README.md](README.md), upstream attribution). Read [research/state.md](research/state.md) first.
+Do flips make a polyp network give the same mask in every orientation, or must it be told that its views agree? Flip-consistency training (FCT), tested on Polyp-PVT and PraNet-V2, built on the Polyp-PVT code of Bo Dong et al. ([README.md](README.md), upstream attribution). Read [research/state.md](research/state.md) first.
 
 ## Where things live
 
@@ -32,6 +32,6 @@ Flip-consistency training (FCT) for polyp segmentation, tested on Polyp-PVT and 
 - Never edit raw evidence (`evidence/`, the `logs_*.txt` links to it, `result_map/`) or delete runs, checkpoints or datasets.
 - Rules are fixed in the launcher header before the first run. Report every pre-registered result, met or not.
 - Do not edit a launcher that is running on the server; the server fetches files with `git show`.
-- PolypGen is scored only with the owner's go-ahead. The paper draft in BACFR is frozen.
+- PolypGen is scored only with the owner's go-ahead. The paper is [research/paper_kit](research/paper_kit/README.md); the older draft in BACFR is frozen.
 - Where sources disagree, record the discrepancy; never silently pick a winner.
 - Nothing moves to the next workflow stage until the last one's check passes.

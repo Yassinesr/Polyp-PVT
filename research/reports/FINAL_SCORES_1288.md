@@ -52,3 +52,19 @@ three views          +1.15 [+0.20, +2.09] 6/6   +6.81 [+4.23, +9.38] 6/6
 
 - On Polyp-PVT the lead over equal-cost flips is not shown at the last epoch. The mean of the last ten epochs, computed at the same time, gives +1.16 [+0.01, +2.31]; the last epoch is the one to report.
 - PraNet-V2's other arms fall by 5 to 7 points from their best to their last epoch, so its large gaps there measure late-training stability as much as accuracy.
+
+## Post hoc, 31 Dec: epochs picked on Kvasir and ClinicDB only
+
+`indomain_pick.py --compare`, output `evidence/runs/final_indomain_pick.txt`. The rule dates from 2 Dec ([INDOMAIN_PICK_1288](INDOMAIN_PICK_1288.md)); it is applied here to the paper's FCT. The epoch comes from the two in-domain sets, so ColonDB, CVC-300 and ETIS play no part in it. Training-time scores, not the official evaluator.
+
+```
+FCT minus, mean of the three unseen sets   Polyp-PVT                   PraNet-V2 (lambda 32)
+vanilla                                    +0.61 [-0.14, +1.36] 5/6    +3.51 [-0.05, +7.07] 5/6
+plain flips 1x                             +0.89 [+0.14, +1.63] 5/6    +1.52 [-0.28, +3.31] 5/6
+plain flips 3x                             +1.54 [+0.32, +2.77] 5/6    +1.39 [-3.19, +5.98] 4/6
+three views                                +1.12 [-0.36, +2.59] 4/6    +0.86 [-0.63, +2.35] 4/6
+```
+
+- Polyp-PVT's lead over equal-cost flips holds on sets that did not choose the epoch. They did take part in choosing lambda 8 ([DEC-43](../decisions/DEC-43.md)).
+- Under this rule no gain over vanilla is shown on either network's unseen mean.
+- Picking on the five-set mean, the last epoch and the mean of the last ten are in the same file; all four are to be reported together.

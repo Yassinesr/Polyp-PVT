@@ -28,4 +28,5 @@ status: "Applied 26 Dec: not settled on both networks; plain flips remove about 
 - **Limits, stated now:** intervals resample images, not seeds; frames of one video are not independent. FCT costs about 3.3 times plain flips' training.
 - **Status:** Applied 26 Dec: not settled on both networks; plain flips remove about as much of the bias as FCT
 - **Outcome:** [EXP-35](../experiments/EXP-35.md). The paper leads with the bias and its cause; flip training is the remedy; FCT is its strongest version at most.
+- **Framing superseded:** 31 Dec, by [DEC-44](DEC-44.md). The measurements and the limit on the bias claim stand.
 - **Source:** cause_probe.py, _tools/flips_analysis.py

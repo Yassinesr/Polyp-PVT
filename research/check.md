@@ -1,14 +1,14 @@
 pass
 
-Written by `python -I _tools/check_records.py`. Experiments 38, claims 12, decisions 43.
+Written by `python -I _tools/check_records.py`. Experiments 38, claims 18, decisions 44.
 
 
-- 01_design: inputs about 4329 tokens
+- 01_design: inputs about 3616 tokens
 - 02_preregister: inputs about 2367 tokens
 - 03_implement: inputs about 2059 tokens
 - 04_run: inputs about 971 tokens
 - 05_score: inputs about 730 tokens
-- 06_synthesis: inputs about 3044 tokens
+- 06_synthesis: inputs about 2331 tokens
 - walk: CLM-01.md -> evidence in 2 links
 - walk: CLM-02.md -> evidence in 2 links
 - walk: CLM-03.md -> evidence in 2 links
@@ -21,3 +21,9 @@ Written by `python -I _tools/check_records.py`. Experiments 38, claims 12, decis
 - walk: CLM-10.md -> evidence in 2 links
 - walk: CLM-11.md -> evidence in 2 links
 - walk: CLM-12.md -> evidence in 2 links
+- walk: CLM-13.md -> evidence in 2 links
+- walk: CLM-14.md -> evidence in 2 links
+- walk: CLM-15.md -> evidence in 2 links
+- walk: CLM-16.md -> evidence in 2 links
+- walk: CLM-17.md -> evidence in 2 links
+- walk: CLM-18.md -> evidence in 2 links
