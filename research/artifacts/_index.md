@@ -92,6 +92,7 @@ not the official eval_dice numbers in the reports.
 | [evidence/runs/cause_analysis.txt](../../evidence/runs/cause_analysis.txt) | 5671 | 06368a00e2db |
 | [evidence/runs/cause_analysis_pn2.txt](../../evidence/runs/cause_analysis_pn2.txt) | 2427 | 3d4b1922af62 |
 | [evidence/runs/cause_followup.txt](../../evidence/runs/cause_followup.txt) | 3481 | 76886a7c4c87 |
+| [evidence/runs/ceiling_analysis.txt](../../evidence/runs/ceiling_analysis.txt) | 2247 | 4e8535d519f9 |
 | [evidence/runs/cue_analysis.txt](../../evidence/runs/cue_analysis.txt) | 4993 | bda310ac657d |
 | [evidence/runs/data_orientation.txt](../../evidence/runs/data_orientation.txt) | 875 | cc74d41aade0 |
 | [evidence/runs/fc_gpu0.out](../../evidence/runs/fc_gpu0.out) | 252049 | 68f0b6e97920 |

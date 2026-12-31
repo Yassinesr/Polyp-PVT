@@ -44,3 +44,14 @@ Phases 0 and 2 of [Academic Research Skills](https://github.com/Imbad0202/academ
 - Every number carries a `% Source:` comment naming its report.
 
 **Length, 28 Dec:** Section 2 is written (320 words). With it, each remaining section must come in about 12 words under its budget to keep 8 pages plus 2 of references (test build).
+
+## Reframed by the author, 31 Dec 2026
+
+This replaces the title, question and outline above.
+
+- **Title:** Polyps Have No Up: Why Flip Augmentation Is Not Enough for Polyp Segmentation.
+- **Argument:** an ideal network gives the same mask in every orientation; the index shows that networks do not; the training data set the systematic part; flips add diversity but never tell the network that its answers must agree, so they stop short; FCT adds that agreement and goes further.
+- **Polyp-PVT carries the story; PraNet-V2 supports it.** Where PraNet-V2 does not support a claim, the paper says so.
+- **Limits of the claim:** equal training cost ([DEC-40](../decisions/DEC-40.md)); the orientation index, not the systematic bias alone, where flips are level with FCT; no claim about flips on PolypGen.
+- **Budgets left:** abstract 180 words, introduction 525, discussion 210.
+- Values in red wait for `run_final_scores.sh` ([DEC-41](../decisions/DEC-41.md)).
