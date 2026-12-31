@@ -41,6 +41,6 @@ if [ ! -s $O/orient_gap_final.tsv ]; then
 ( head -1 $O/pairs_PVT_FLIP3X.tsv; for a in PVT_FLIP3X PRANETV2_FLIP3 PRANETV2_S3FUP_L320; do tail -n +2 $O/pairs_$a.tsv; done ) > $O/cause_pairs_final.tsv
 [ "$(wc -l < $O/cause_final.tsv)" = 14365 ] || die "cause_final.tsv has $(wc -l < $O/cause_final.tsv) lines, expected 14365"
 w=$(mktemp -d)/push; git fetch origin main && GIT_LFS_SKIP_SMUDGE=1 git worktree add --detach "$w" origin/main || die "no connection to GitHub; everything is saved, run the same command again"
-mkdir -p "$w/evidence/runs/final_scores"; cp $O/five_*.txt $O/polypgen_*.txt "$w/evidence/runs/final_scores/"; cp $O/cause_final.tsv $O/cause_pairs_final.tsv $O/orient_gap_final.tsv "$w/evidence/tables/"
+for f in $O/five_*.txt $O/polypgen_*.txt; do cp "$f" "$w/evidence/runs/final_$(basename "$f")"; done; cp $O/cause_final.tsv $O/cause_pairs_final.tsv $O/orient_gap_final.tsv "$w/evidence/tables/"
 ( cd "$w" && git add -f evidence && { git diff --cached --quiet || git commit -q -m "DEC-41: final scores, PraNet-V2's FCT at lambda 32 and equal-cost flips"; } && git push origin HEAD:main ) && echo PUSHED || echo "!! the push failed; everything is saved, run the same command again"
 git worktree remove --force "$w"

@@ -18,7 +18,7 @@ implementation_commit: "3eb4d4fbb"
 result_commit: "b9cfde054"
 launcher: "run_final_scores.sh"
 result_report: research/reports/FINAL_SCORES_1288.md
-report_sha: 9c521d256612db3030fefb4402bc27838088c5c6
+report_sha: 4611bf5e537c39f30f28030a99b08d31da499dd6
 raw_evidence: [evidence/runs/final_bias.txt, evidence/tables/cause_final.tsv, evidence/tables/cause_pairs_final.tsv, evidence/tables/orient_gap_final.tsv]
 verdict: "\"PraNet-V2's FCT at lambda 32 beats vanilla on PolypGen (+2.26 [0.86, 3.65], 5/6) and on the five sets (+2.17 [0.90, 3.44], 6/6). Against flips at equal cost, FCT's five-set Dice is higher on Polyp-PVT (+0.50 [0.02, 0.99], 5/6) and not shown on PraNet-V2 (+0.22 [-0.53, 0.97]).\""
 supersedes: "none"

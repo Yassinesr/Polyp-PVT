@@ -1,6 +1,6 @@
 # Final scores for the consistency-led paper
 
-[DEC-41](../decisions/DEC-41.md): comparisons fixed (3eb4d4fbb) before scoring. No training. Official evaluator (`seed_summary.py`), six seeds, paired, 95% t interval; outputs in `evidence/runs/final_scores/`. Bias: `evidence/runs/final_bias.txt` (`_tools/final_bias.py`), 798 images, 95% over images.
+[DEC-41](../decisions/DEC-41.md): comparisons fixed (3eb4d4fbb) before scoring. No training. Official evaluator (`seed_summary.py`), six seeds, paired, 95% t interval; outputs in `evidence/runs/final_five_*.txt` and `final_polypgen_*.txt`. Bias: `evidence/runs/final_bias.txt` (`_tools/final_bias.py`), 798 images, 95% over images.
 
 ## Verdict
 
