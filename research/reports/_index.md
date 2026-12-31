@@ -8,6 +8,7 @@
 - [Why networks change under a flip, and what the index measures](BIAS_MECHANISM_1288.md)
 - [The end of the cause search: a second mirror proof, and no single cue](BIAS_PARTS_1288.md)
 - [Binary attention screen — 2026-12-11](BINARY_ATTENTION_SCREEN.md)
+- [Can more flips replace consistency? Part 1: equal training cost](CEILING_1288.md)
 - [Compute control on the 1288 split: vanilla Polyp-PVT trained three times as long](COMPUTE_CONTROL_1288.md)
 - [Consistency follow-ups on Polyp-PVT (DEC-29): unweighted λ sweep, pull between flipped views](CONSISTENCY_FOLLOWUPS_1288.md)
 - [FCT component dissection on the 1288 split (Polyp-PVT, run_dissection.sh, GPU 0)](DISSECTION_1288.md)

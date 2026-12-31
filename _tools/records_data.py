@@ -261,4 +261,11 @@ E = [
       report='research/reports/DOSE_RESPONSE_1288.md', raw=['evidence/tables/mix.tsv', 'evidence/runs/mix_analysis.txt', 'evidence/logs/logs_PVT_VANILLA_MIX*_s*.txt', 'evidence/logs/logs_PRANETV2_VANILLA_MIX*_s*.txt'],
       verdict='"Dose response on both networks: from 25% to 75% upside-down training images the preference for upright falls by 2.44 Dice points on Polyp-PVT (95% over images 1.57 to 3.34, over runs 0.37 to 4.50) and by 2.31 on PraNet-V2 (1.43 to 3.25, 0.91 to 3.70), in order, between the two ends, at the best and at the last epoch. With half of the images turned, no preference is shown on either network."',
       related=['EXP-32', 'EXP-34']),
+ dict(id='EXP-37', title='Can more flips replace consistency? Part 1, equal training cost', date='2026-12-31', status='complete',
+      hypothesis='At equal training cost, plain flips keep a higher orientation index than FCT.', preregistered='yes, 29 Dec (DEC-40, 43933e3ed, before any run)',
+      host='Polyp-PVT, PraNet-V2', arms=['PVT_FLIP1', 'PVT_FLIP3X', 'S3', 'S3FUP_L80', 'PRANETV2_FLIP1', 'PRANETV2_FLIP3', 'PRANETV2_S3', 'PRANETV2_S3FUP_L80', 'PRANETV2_S3FUP_L160', 'PRANETV2_S3FUP_L320'], seeds='1-6 (lambda 16: 1-3)',
+      metric='orientation index, five-set mean, paired by seed', selection=ORACLE + '; lambda on PraNet-V2 on 162 held-out validation images', compute='3x (flips), 3.3x (FCT)', impl='43933e3ed', result='17b5129e3', launcher='run_ceiling.sh',
+      report='research/reports/CEILING_1288.md', raw=['evidence/tables/ceiling.tsv', 'evidence/tables/ceiling_val.tsv', 'evidence/runs/ceiling_analysis.txt', 'evidence/logs/logs_PVT_FLIP3X_s*.txt', 'evidence/logs/logs_PRANETV2_S3FUP_L320_s*.txt'],
+      verdict='"At FCT\'s training cost, plain flips stop short of FCT\'s orientation index on both networks: by 1.63 points [0.96, 2.30] on Polyp-PVT (6/6 seeds) and by 1.19 [0.39, 2.00] on PraNet-V2 (6/6), where FCT\'s strength was chosen on held-out validation images (lambda 32). FCT\'s Dice is not lower on either. Three times the flips barely move Polyp-PVT\'s index (8.03 to 7.88)."',
+      related=['EXP-35', 'EXP-17']),
 ]

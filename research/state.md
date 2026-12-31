@@ -1,10 +1,10 @@
 ---
 type: state
 description: Where the FCT research stands now - the one current status; update it whenever a result or decision lands.
-updated: 2026-12-29
+updated: 2026-12-31
 ---
 
-# Research state (29 Dec 2026)
+# Research state (31 Dec 2026)
 
 **Question.** Does FCT (flip-consistency training: three supervised flipped views, label-directed consistency, lag-or-margin) improve polyp segmentation, and what in it does the work?
 
@@ -16,7 +16,8 @@ updated: 2026-12-29
 
 Nothing running.
 
-- Pending ([DEC-40](decisions/DEC-40.md)): can more flips replace consistency? Flips at 3x on Polyp-PVT and a stronger pull on PraNet-V2, 15 runs at most; then flips at 6x.
+- Pending ([DEC-40](decisions/DEC-40.md), part 2): plain flips at six times the training, 12 runs.
+- Done 31 Dec ([EXP-37](experiments/EXP-37.md)): at equal training cost plain flips stop short of FCT's index on both networks (PraNet-V2 with lambda 32, chosen on validation images).
 - Done 28 Dec ([EXP-36](experiments/EXP-36.md), [DEC-39](decisions/DEC-39.md)): the preference for upright follows the share of upside-down training images on both networks and is gone at 50%.
 - Done 26 Dec ([EXP-35](experiments/EXP-35.md), [DEC-38](decisions/DEC-38.md)): plain flips remove about as much of the systematic bias as FCT (75-77% against 77-79%); FCT's lower index comes from less seed-to-seed instability.
 - Done 25 Dec ([EXP-34](experiments/EXP-34.md), [DEC-37](decisions/DEC-37.md)): mirror training reverses the bias on PraNet-V2 too (r = -0.61); no single property of the polyp carries it (mostly outline in the PVTv2 networks, light and colour in PraNet-V2). Cue search closed.
