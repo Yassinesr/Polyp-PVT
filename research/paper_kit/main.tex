@@ -1,11 +1,9 @@
-% Paper kit, 26 Dec 2026. Tables, equations and figures are final; every \todo is text to write.
+% Full draft, 31 Dec 2026. Each paragraph names its source in a comment.
 % llncs.cls here is Springer's generic LNCS class: replace it with the official MICCAI 2027 template before submission.
 \documentclass[runningheads]{llncs}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{graphicx,amsmath,amssymb,booktabs,array,tabularx,xcolor}
-\newcommand{\todo}[1]{{\color{red!70!black}[#1]}}
-\providecommand{\filler}[1]{}
 \begin{document}
 \title{Polyps Have No Up: Why Flip Augmentation Is Not Enough for Polyp Segmentation}
 \titlerunning{Polyps Have No Up}
@@ -14,17 +12,36 @@
 \institute{Anonymized Affiliations \\ \email{email@anonymized.com}}
 \maketitle
 \begin{abstract}
-\todo{Abstract, up to 190 words: ideal, index, cause, why flips stop short, FCT, evidence.}\filler{190}
-\keywords{Polyp segmentation \and Orientation bias \and Consistency training}
+% Source: ORIENTATION_AUDIT_1288; CEILING_1288; FINAL_SCORES_1288; POLYPGEN_UNWEIGHTED_1288.
+Polyps have no up: a segmentation network should give the same mask whichever way a colonoscopy image is turned. We introduce an orientation index that measures, without labels, how far a network is from this ideal. None of six polyp networks reaches it: mirroring the image changes their masks by 8 to 16\%. Flip augmentation, the usual answer, helps but stops short. On Polyp-PVT it lowers the index from 12.5\% to 8.0\%, and three times the training leaves it at 7.9\%. The reason is that augmentation compares each orientation with the label but never with another orientation, so nothing tells the network that its answers must agree. Flip-consistency training (FCT) adds this comparison. At about the same cost as the longer training it reaches 6.3\%, on every seed below the flips, and raises Dice in the worst orientation by 0.95 points. Showing the orientations side by side without comparing them does not help (7.8\%). The lower index carries over to PraNet-V2, and at six unseen hospitals both networks gain Dice over training without flips. More orientations are not enough; they have to agree.
+\keywords{Polyp segmentation \and Orientation \and Augmentation \and Consistency}
 \end{abstract}
 
-\section{Introduction}
-\todo{Up to 590 words with related work. Ideal: same mask in every orientation; networks fall short; flips are the usual answer and stop short; agreement has to be trained; contributions.}\filler{590}
+\section{Introduction}\label{sec:intro}
+An endoscope rolls as it advances, so the same polyp can appear any way round in the image. Its outline does not depend on that. An ideal segmentation network would therefore give the same mask whichever way the image is turned. Current networks do not. In Fig.~\ref{fig:example}, merely mirroring an image makes a strong baseline extend its mask onto material beside the polyp.
 
 \begin{figure}[t]\centering
 \includegraphics[width=.52\textwidth]{fig1_bias_example}
 \caption{One ETIS image, turned three ways, and the masks of three Polyp-PVT networks, turned back. White: label. Blue: prediction. Red: change from the upright prediction ($\Delta=1-$Dice). Flips are trained at FCT's cost; FCT makes the orientations agree. The image was picked by a fixed rule from the first and last network, before the middle one was trained.}\label{fig:example}
 \end{figure}
+
+% Source: ORIENTATION_AUDIT_1288.
+Benchmarks hide this failure, because they score every image in one orientation only. We measure it with an \emph{orientation index}: how much the mask changes when the image is mirrored. The index needs no label. It is 0 for the ideal network and 8.1\% to 15.6\% for the six polyp networks we audited.
+
+% Source: PVT_FLIPS_1288, PraNet-V2 runs (both recipes train without flips); sanchezperalta (abstract), guo2020 (augmentation sections), scribblepolyp (introduction).
+The usual answer is flip augmentation. Its idea is diversity: show each training image in several orientations, always with the matching label. For polyps, geometric augmentation can raise accuracy~\cite{sanchezperalta2020augmentation,guo2020polypfcn}, and with full labels it is even said to guarantee predictions that are consistent under the transformation~\cite{zhang2023scribblepolyp}. We find that it does not. Flips lower the index of Polyp-PVT~\cite{dong2023polyppvt} by a third, and training three times as long lowers it no further.
+
+The missing piece is not another orientation but a comparison. In augmentation, each orientation is scored against the label and never against another orientation of the same image, so nothing tells the network that its answers must agree. \emph{Flip-consistency training} (FCT) shows three orientations of each image to one network and trains it to give them the same mask. At about the same cost as the longer flip training, it brings the index well below where flips stop.
+
+% Source: titles and abstracts; guo2019thesis Sect. 5.6.5; bortsova, torpmannhagen full text; mario method section; wang2026leftright abstract, introduction, conclusion.
+\emph{Related work.} Polyp networks have advanced through attention, boundary cues and stronger encoders~\cite{fan2020pranet,wei2021sanet,kim2021uacanet,dong2023polyppvt}, not by asking whether a mask survives a turn of the image. That rotated copies of a polyp image yield different masks has been observed~\cite{guo2019thesis}; the common remedy averages several predictions at test time~\cite{guo2020polypfcn,wang2019tta}, which multiplies the cost of inference. Equivariance has been measured in natural-image networks~\cite{lenc2015equivariance}, and training flips have been shown to decide how networks tell left from right in paired organs~\cite{wang2026leftright}. Consistency under transformations serves learning with few or weak labels~\cite{li2021tcsm,bortsova2019consistency,li2025mario}, polyp detection~\cite{zhou2023consisaug} and, closest to us, fully supervised polyp segmentation~\cite{torpmannhagen2022sct}. To our knowledge, no work has measured orientation agreement across polyp networks, or asked at equal training cost whether augmentation can provide it.
+
+Our contributions are:
+\begin{itemize}
+\item an orientation index, and an audit of six polyp networks with it;
+\item evidence that more orientations do not suffice, neither with longer flip training nor when shown side by side, because they are never compared;
+\item FCT, which compares them, and a test at equal training cost: it gives steadier masks than flips on two networks and, on Polyp-PVT, higher Dice.
+\end{itemize}
 
 \section{Every Network Is Orientation-Sensitive}\label{sec:audit}
 % Source: flip_gap.py (threshold 0.5, both masks empty -> 0); ORIENTATION_AUDIT_1288.
@@ -122,7 +139,7 @@ Three views, never compared & 7.8 & 86.9 & & 10.1 & 82.0 \\
 \end{table}
 
 % Source: CEILING_1288 (DEC-40, part 1, rules fixed before the runs); flip_gap.tsv; FLIP_BASELINE_B16_1288 (6.94).
-\emph{More orientations are not enough.} Flips lower Polyp-PVT's index from 12.5\% to 8.0\% (Table~\ref{tab:ablation}). Three times the training leaves it at 7.9\% (Fig.~\ref{fig:ceiling}, left), and showing the three orientations side by side at 7.8\%. FCT reaches 6.3\%. At the same training cost, flips stay 1.63 points above it [0.96, 2.30], on every seed, a comparison we fixed before the runs. FCT is steadier on each of the five datasets (Table~\ref{tab:main}) and on 85\% of the images. Flips with rotation, at the same cost, come closer (6.9\%) but stay 0.69 points higher [0.07, 1.30].
+\emph{More orientations are not enough.} Flips lower Polyp-PVT's index from 12.5\% to 8.0\% (Table~\ref{tab:ablation}). Three times the training leaves it at 7.9\% (Fig.~\ref{fig:ceiling}, left), and showing the three orientations side by side at 7.8\%. FCT reaches 6.3\%. At the same training cost, flips stay 1.63 points above it [0.96, 2.30], on every seed, a comparison we fixed before the runs. The last epoch, which is selected on no test image, gives the same lead (1.63 [0.84, 2.43]). FCT is steadier on each of the five datasets (Table~\ref{tab:main}) and on 85\% of the images. Flips with rotation, at the same cost, come closer (6.9\%) but stay 0.69 points higher [0.07, 1.30].
 
 % Source: CEILING_1288 (S3 against S3FUP_L80; lambda sweep from flip_gap.tsv: 7.56, 7.44, 6.63, 6.73, 6.25).
 \emph{Agreement is what lowers it.} The three views and FCT see the same images; only the consistency differs, and it accounts for 1.54 points [0.79, 2.29]. The stronger it is, the lower the index tends to be (Fig.~\ref{fig:ceiling}, right).
@@ -158,9 +175,13 @@ ETIS & 17.8 & 13.7 & \textbf{11.6} & & 78.6 & 79.7 & 80.2 \\ \bottomrule
 \emph{The index as a warning (exploratory).} The index needs no label. With an empty mask counted as 1, it finds PolypGen masks with Dice below 0.5 with an AUROC of 0.88 to 0.94 on three networks, about as well as their own confidence. Every image contains a polyp, so false alarms on polyp-free frames are untested.
 
 \section{Discussion and Conclusion}
-\todo{Up to 250 words. Message to the field; limits; one closing sentence.}\filler{250}
+% Source: FLIPS_VS_FCT_BIAS_1288, FINAL_SCORES_1288, CEILING_1288, ORIENTATION_D4_1288.
+We asked what brings a polyp network closer to giving one mask per polyp, whichever way the image is turned. Flips are a good first step. They cost nothing and remove most of the learned preference for one orientation, so recipes without them should add them. But they stop short, and more of them did not help Polyp-PVT: a network can learn the right answer for every orientation of its training images without learning that its answers must agree on a new one. When agreement is part of the loss, the masks become steadier on both networks, and on Polyp-PVT also more accurate.
 
-\nocite{*} % remove once every reference is cited in the text
+\emph{Limitations.} We compared at equal cost and did not train flips for longer than that; FCT needs about 3.3 times the training time of plain flips. The gains in Dice are small, and on PraNet-V2 none is shown over equal-cost flips. FCT helps mainly for the orientations it is shown. Under quarter turns it helps much less, so the free rotation of a real endoscope remains open, and consistency over arbitrary angles is the natural next step. We tested the remedy on two networks, on a non-standard training split, and with epochs selected on the five test sets. Video and frames without polyps are untested.
+
+Polyps have no up. Showing a network every side of a polyp is not enough; it has to be told that they are the same polyp.
+
 \bibliographystyle{splncs04}
 \bibliography{references}
 \end{document}
