@@ -13,7 +13,7 @@ AI-simulated review: the [letter](author_letter.md), the [decision package](synt
 
 | # | Point | What we have | Proposed | State |
 |---|---|---|---|---|
-| 1 | Title too general | Two networks, mirrors, still images | Keep the title, or end it "for Orientation Agreement in Polyp Segmentation"; say "two networks" in the abstract | **Author to choose** |
+| 1 | Title too general | Two networks, mirrors, still images | Title kept (author, 31 Dec); say "two networks" in the abstract | Ready to write |
 | 2 | Flips on PolypGen | PraNet-V2 level in Dice; Polyp-PVT's equal-cost flips and all indices running | Report them, whatever they give; drop "We make no claim" | Agreed; waits for [DEC-42](../../../decisions/DEC-42.md) |
 | 3 | PraNet-V2's missing Dice gain not in the abstract | +0.22 [-0.53, 0.97] | Say it in the abstract | Ready to write |
 | 4 | The index is what the loss lowers | Worst-orientation Dice; epochs picked on Kvasir and ClinicDB: +1.54 [0.32, 2.77] on Polyp-PVT's unseen sets | Put these before the index's smaller details; mark the first as post hoc | Ready to write |
@@ -42,7 +42,7 @@ AI-simulated review: the [letter](author_letter.md), the [decision package](synt
 | 22 | 6.24 against 6.3 | **Not an error:** the unrounded mean is 6.254 | One word in the caption, if room |
 | 23, 24 | Seed spread in Tables 1 and 2 | Index: 0.2-0.4, PraNet-V2 1.1. Give the range in the captions; the author does not want plus-minus signs in tables | Ready |
 | 25 | Reference [21] is about uncertainty | Cite it for that | Ready |
-| 26 | Test-time averaging not compared | Inference only, on existing models | **Author to choose** |
+| 26 | Test-time averaging not compared | Not added (author, 31 Dec). Related work already says why it differs: it multiplies the cost of inference. One clause may name it as not compared | Declined |
 | 27 | FCT with rotated views | Say it was not tested | Ready |
 | 28 | Warning index against confidence | Say it adds nothing shown over confidence, or cut the paragraph for room | **Author to choose** |
 | 29 | A quantity an endoscopist uses | Say it is out of scope | Ready |
