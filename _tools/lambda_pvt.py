@@ -1,12 +1,15 @@
 """DEC-43: choose Polyp-PVT's lambda on the 162 validation images: the lowest mean index among the strengths whose Dice is
-at most 0.5 points below the best strength's. Last epoch if all 30 runs kept it, else the best epoch; both are printed."""
+at most 0.5 points below the best strength's. Seeds 1-3 of every strength, last epoch if every run kept it, else the best
+epoch; both are printed. Reads lambda_pvt_val.tsv (0.5 to 8) and lambda_pvt_val_top.tsv (16 and 32)."""
 import os, sys
 import pandas as pd
-R = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'evidence', 'tables', 'lambda_pvt_val.tsv')
-L = {'S3FUP': 0.5, 'S3FUP_L10': 1, 'S3FUP_L20': 2, 'S3FUP_L40': 4, 'S3FUP_L80': 8}
-d = pd.read_csv(R, sep='\t'); d['lam'] = d.checkpoint.str[:-3].map(L); d['dice'], d['index'] = 100 * d.dice_u, 50 * (d.gap_h + d.gap_v)
-n = d.groupby('epoch').checkpoint.nunique(); assert n['best'] == 30 and (d.groupby(['checkpoint', 'epoch']).size() == 162).all()
-use = 'last' if n.get('last', 0) == 30 else 'best'
+T = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'evidence', 'tables')
+F = sys.argv[1:] or [os.path.join(T, f) for f in ('lambda_pvt_val.tsv', 'lambda_pvt_val_top.tsv')]
+L = {'S3FUP': 0.5, 'S3FUP_L10': 1, 'S3FUP_L20': 2, 'S3FUP_L40': 4, 'S3FUP_L80': 8, 'S3FUP_L160': 16, 'S3FUP_L320': 32}
+d = pd.concat([pd.read_csv(f, sep='\t') for f in F]); d['lam'] = d.checkpoint.str[:-3].map(L); d['dice'], d['index'] = 100 * d.dice_u, 50 * (d.gap_h + d.gap_v)
+d = d[d.checkpoint.str[-1].isin(list('123'))]
+n = d.groupby('epoch').checkpoint.nunique(); assert n['best'] == 21 and (d.groupby(['checkpoint', 'epoch']).size() == 162).all(), n.to_dict()
+use = 'last' if n.get('last', 0) == 21 else 'best'
 for e in sorted(n.index, key=lambda e: e != use):
     r = d[d.epoch == e].groupby(['lam', 'checkpoint'])[['dice', 'index']].mean(); m = r.groupby('lam').mean()
     print('%s epoch, %d runs%s' % (e, n[e], ' (the rule)' if e == use else ' (for information)'))

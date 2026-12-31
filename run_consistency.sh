@@ -44,10 +44,12 @@ arms() {   # group -> lines "RUN|flags"
     unweighted) printf '%s\n' "S3FUP_L10|--fct_weit 0 --fct_weight 1.0" "S3FUP_L20|--fct_weit 0 --fct_weight 2.0" ;;
     unweighted025) printf '%s\n' "S3FUP_L025|--fct_weit 0 --fct_weight 0.25" ;;   # dropped by DEC-29, kept for the record
     unweighted_high) printf '%s\n' "S3FUP_L40|--fct_weit 0 --fct_weight 4.0" "S3FUP_L80|--fct_weit 0 --fct_weight 8.0" ;;   # DEC-30
+    unweighted16) printf '%s\n' "S3FUP_L160|--fct_weit 0 --fct_weight 16.0" ;;   # DEC-43
+    unweighted32) printf '%s\n' "S3FUP_L320|--fct_weit 0 --fct_weight 32.0" ;;   # DEC-43
     fct_high)   printf '%s\n' "S3LMUP_L40|--fct_weit 8 --fct_weight 4.0" ;;   # DEC-30: FCT's grid extended to 4
     focal)      printf '%s\n' "S3FUP_FOC2|--fct_weit 0 --fct_weight ${FOCAL_LAMBDA:-0.5} --fct_focal 2" ;;
     pair)       printf '%s\n' "S3LMUP_PAIR|--fct_weit 8 --fct_weight 0.5 --fct_pair_weight 0.5" ;;
-    *) echo "unknown group: $1 (unweighted | focal | pair | unweighted025 | unweighted_high | fct_high)" >&2; exit 1 ;;
+    *) echo "unknown group: $1 (unweighted | focal | pair | unweighted025 | unweighted_high | unweighted16 | unweighted32 | fct_high)" >&2; exit 1 ;;
   esac
 }
 

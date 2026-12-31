@@ -16,7 +16,7 @@ updated: 2026-12-31
 
 Nothing running.
 
-- Pending ([DEC-43](decisions/DEC-43.md)): Polyp-PVT's lambda chosen again on the 162 validation images, inference only; the paper uses what the rule picks.
+- Pending ([DEC-43](decisions/DEC-43.md)): Polyp-PVT's lambda chosen again on the 162 validation images among 0.5 to 32; 16 and 32 to be trained, seeds 1-3.
 - Pending ([DEC-42](decisions/DEC-42.md)): flips against FCT on PolypGen, Dice and index, inference only; reported in the paper whatever it gives.
 - Done 31 Dec ([EXP-38](experiments/EXP-38.md)): final scores; FCT ahead of vanilla on PolypGen on both networks, ahead of equal-cost flips in Dice on Polyp-PVT only.
 - Dropped 31 Dec, before any run: DEC-40 part 2 (flips at 6x). Framing: Polyp-PVT carries the story, PraNet-V2 supports it.
