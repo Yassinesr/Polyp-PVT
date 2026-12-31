@@ -37,3 +37,18 @@ PraNet-V2  flips 1x     0.23 [0.18, 0.29]    0.79 [0.75, 0.84]    +1.30 [+0.77, 
 
 - **The two networks differ.** At equal cost, FCT's lead over flips is in the instability on Polyp-PVT (2.06 [1.60, 2.53] of the mask; bias level) and in the bias on PraNet-V2 (0.49 [0.30, 0.69]; instability level). "FCT's advantage lies in the instability" holds for Polyp-PVT only.
 - **Eight orientations, PraNet-V2, seeds 1-3:** FCT lowers the change by 43% and 51% under the flips, 48% under the half turn, and 13-22% under quarter turns and transposes.
+
+## Post hoc, 31 Dec: Dice at the last epoch
+
+`_tools/last_epoch_dice.py`, output `evidence/runs/last_epoch_dice.txt`. Asked for by a mock review: no test image selects the last epoch. Values are the training-time evaluation in the logs, not the official evaluator. Lambda 8 on Polyp-PVT was still chosen on the five test sets.
+
+```
+FCT minus            Polyp-PVT                  PraNet-V2 (lambda 32)
+vanilla              +1.02 [+0.35, +1.69] 6/6   +5.96 [+4.09, +7.83] 6/6
+plain flips 1x       +0.94 [+0.47, +1.42] 6/6   +4.12 [+2.22, +6.02] 6/6
+plain flips 3x       +0.98 [-0.30, +2.26] 5/6   +6.08 [+0.69, +11.47] 6/6
+three views          +1.15 [+0.20, +2.09] 6/6   +6.81 [+4.23, +9.38] 6/6
+```
+
+- On Polyp-PVT the lead over equal-cost flips is not shown at the last epoch. The mean of the last ten epochs, computed at the same time, gives +1.16 [+0.01, +2.31]; the last epoch is the one to report.
+- PraNet-V2's other arms fall by 5 to 7 points from their best to their last epoch, so its large gaps there measure late-training stability as much as accuracy.
