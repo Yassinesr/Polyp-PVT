@@ -7,7 +7,7 @@ description: "The mock review of 31 Dec 2026, item by item: what our results say
 
 AI-simulated review: the [letter](author_letter.md), the [decision package](synthesis.md) and a [cross-check against this repository](repo_crosscheck.md). It judged the draft at 77e83ac41. The files are kept as received.
 
-"Proposed" is a suggestion; the author decides. Only item 10 has been changed in `main.tex` so far.
+"Proposed" is a suggestion; the author decides. Only items 10 and 28 have been changed in `main.tex` so far.
 
 ## Required changes
 
@@ -44,7 +44,7 @@ AI-simulated review: the [letter](author_letter.md), the [decision package](synt
 | 25 | Reference [21] is about uncertainty | Cite it for that | Ready |
 | 26 | Test-time averaging not compared | Not added (author, 31 Dec). Related work already says why it differs: it multiplies the cost of inference. One clause may name it as not compared | Declined |
 | 27 | FCT with rotated views | Say it was not tested | Ready |
-| 28 | Warning index against confidence | Say it adds nothing shown over confidence, or cut the paragraph for room | **Author to choose** |
+| 28 | Warning index against confidence | Paragraph cut (author, 31 Dec); one sentence in the discussion, as future work, without a claim | **Done in main.tex** |
 | 29 | A quantity an endoscopist uses | Say it is out of scope | Ready |
 
 ## The cross-check against this repository

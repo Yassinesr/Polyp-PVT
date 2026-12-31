@@ -27,7 +27,6 @@ For [main.tex](main.tex) as of 31 Dec 2026. "FCT" is `S3FUP_L80` on Polyp-PVT an
 | Worst-orientation Dice | [EXP-37](../experiments/EXP-37.md), post hoc note | `evidence/runs/worst_view.txt` |
 | Bias and instability left | [EXP-38](../experiments/EXP-38.md) | `evidence/runs/final_bias.txt` |
 | 40-53% and 13-24% by orientation | [EXP-29](../experiments/EXP-29.md), [EXP-38](../experiments/EXP-38.md) | `orient_gap.tsv`, `orient_gap_final.tsv` |
-| AUROC 0.88 to 0.94 | [EXP-31](../experiments/EXP-31.md) | the report |
 
 ## Not used by the paper
 
@@ -37,5 +36,6 @@ Kept as records, not deleted. Do not take a number from them for the paper.
 - **Feature origin and gradients:** EXP-10, 11, 13, 20.
 - **Shading and light:** EXP-19, and the light arms of EXP-33.
 - **ELOC, ERF, binary attention, RFB3, the A6 diagnostics (7-11 Dec):** the reports `ELOC_*`, `ERF_*`, `BINARY_ATTENTION_SCREEN`, `RFB3_*`, `PHASE*`, `FAILURE_MECHANISM_*`, `MULTIVIEW_FUSION_*`, `EXTERNAL_GENERALIZATION_*`, `FINAL_DIAGNOSTIC_SYNTHESIS`.
+- **The index as a warning of failed masks:** EXP-30, 31. Cut on 31 Dec by the author; one sentence in the discussion names it as future work.
 - **WDNet:** [DEC-28](../decisions/DEC-28.md), stopped after one vanilla run.
 - **Rules fixed in advance that were not met** are in the reports and in [CLM-06](../claims/CLM-06.md); the paper should not say that all of them were.
