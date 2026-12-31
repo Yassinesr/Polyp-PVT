@@ -6,4 +6,5 @@ Both use the final FCT, `S3FUP_L80_s1` (Polyp-PVT, seed 1), and replace versions
 - Over the 96 images FCT changes less than vanilla on 87 (median 3.0% against 5.5%). Source: `evidence/tables/cause.tsv`.
 - The earlier example, image 27, does not suit the final FCT: 2.3% left-right but 34.1% upside-down, against vanilla's 20.0% and 24.0%.
 - `fig2_method.pdf`: the method; probability maps are the final FCT's on Kvasir-SEG training image `cju30bmab08bi0835mvlr6e0r`.
-- `fig3_dose_response.pdf`: preference for upright against the share of upside-down training images ([DOSE_RESPONSE_1288](../../research/reports/DOSE_RESPONSE_1288.md)), drawn by `_tools/fig_dose.py`. It is Fig. 2 in the paper; the method is Fig. 3.
+- `fig3_ceiling.pdf`: main figure of the consistency story, Polyp-PVT index against training cost and against lambda ([CEILING_1288](../../research/reports/CEILING_1288.md)), drawn by `_tools/fig_ceiling.py`. Fig. 3 in the paper; the method is Fig. 2.
+- `extra_dose_response.pdf`: preference for upright against the share of upside-down training images ([DOSE_RESPONSE_1288](../../research/reports/DOSE_RESPONSE_1288.md)), drawn by `_tools/fig_dose.py`. Not in the paper since 31 Dec; the result is in the text.
