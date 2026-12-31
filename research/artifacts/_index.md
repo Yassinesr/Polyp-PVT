@@ -116,6 +116,7 @@ not the official eval_dice numbers in the reports.
 | [evidence/runs/final_five_S3FUP_L80_vs_PVT_FLIP3X.txt](../../evidence/runs/final_five_S3FUP_L80_vs_PVT_FLIP3X.txt) | 2090 | 5380503c1631 |
 | [evidence/runs/final_five_S3FUP_L80_vs_PVT_VANILLA.txt](../../evidence/runs/final_five_S3FUP_L80_vs_PVT_VANILLA.txt) | 2082 | 6a1d2656f654 |
 | [evidence/runs/final_five_S3FUP_L80_vs_S3.txt](../../evidence/runs/final_five_S3FUP_L80_vs_S3.txt) | 2069 | 3615537292e2 |
+| [evidence/runs/final_indomain_pick.txt](../../evidence/runs/final_indomain_pick.txt) | 22170 | dff7845b4f13 |
 | [evidence/runs/final_polypgen_PRANETV2_S3FUP_L320_vs_PRANETV2_VANILLA.txt](../../evidence/runs/final_polypgen_PRANETV2_S3FUP_L320_vs_PRANETV2_VANILLA.txt) | 2349 | f5c83e37aa9c |
 | [evidence/runs/flip3x_summary.txt](../../evidence/runs/flip3x_summary.txt) | 4185 | 5521d333c63d |
 | [evidence/runs/flips_analysis.txt](../../evidence/runs/flips_analysis.txt) | 2513 | e8d03f60036f |

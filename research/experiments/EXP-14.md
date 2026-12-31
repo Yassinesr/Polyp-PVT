@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "The three views beat random flips given the same compute."
 preregistered: "yes, 2 Dec (header of run_pranetv2_flipcontrol.sh)"
 host: "PraNet-V2 (Res2Net-50), Adam 1e-4, batch 8, 29 epochs (control: 87 epochs, 3 passes)"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [PRANETV2_FLIP3, PRANETV2_S3E, PRANETV2_S3, PRANETV2_S3LMUP, PRANETV2_VANILLA]
 seeds: "1-6"
 primary_metric: "five-set mean over the last 10 evaluations, no epoch picked"

@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "The preference for upright falls as the share of upside-down training images rises."
 preregistered: "yes, 26 Dec (DEC-39, b86e026c1, before any mixed run)"
 host: "Polyp-PVT, PraNet-V2"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [PVT_VANILLA, PVT_VANILLA_MIX25, PVT_VANILLA_MIX50, PVT_VANILLA_MIX75, PVT_VANILLA_MIRROR, PRANETV2_VANILLA, PRANETV2_VANILLA_MIX25, PRANETV2_VANILLA_MIX50, PRANETV2_VANILLA_MIX75, PRANETV2_VANILLA_MIRROR]
 seeds: "1-3 (Polyp-PVT mixes, both mirror arms); 1-6 (the rest)"
 primary_metric: "Dice upright minus Dice upside-down, change from 25% to 75%"

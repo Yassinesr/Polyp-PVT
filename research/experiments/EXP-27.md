@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "The unweighted FCT keeps the weighted FCT's 6/6 gain at PolypGen's unseen centres."
 preregistered: "yes, 20 Dec (DEC-31: reported whatever it gives); PolypGen scored with your go-ahead"
 host: "Polyp-PVT (PVT-v2-b2), AdamW 1e-4, batch 16, 99 epochs; PraNet-V2 (Res2Net-50), Adam 1e-4, batch 8, 29 epochs"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [S3FUP_L80, PVT_VANILLA, S3LMUP, PRANETV2_S3FUP_L80, PRANETV2_VANILLA, PRANETV2_S3LMUP]
 seeds: "1-6"
 primary_metric: "PolypGen pooled Dice, paired"

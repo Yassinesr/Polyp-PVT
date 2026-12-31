@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "The middle-stage flip asymmetry (EXP-11) is in the ImageNet weights rather than the architecture, and is present in the vanilla networks."
 preregistered: "yes, 14 Dec (rules in the header of feature_flip_gap.py, 300b41cb0, before either control was measured)"
 host: "Polyp-PVT (PVT-v2-b2), AdamW 1e-4, batch 16, 99 epochs; PraNet-V2 (Res2Net-50), Adam 1e-4, batch 8, 29 epochs (backbones, inference only)"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [IMAGENET, RANDOM, PVT_VANILLA, S3, PRANETV2_VANILLA, PRANETV2_S3]
 seeds: "1-6 (random weights: 3 initialisations)"
 primary_metric: "stage-3 non-remappable excess (map gap - map floor); vanilla share and pretraining ratio"

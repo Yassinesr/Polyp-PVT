@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "The flip bias is orientation-specific and shared across networks because the same images trigger it, and the per-image index flags failures without a label."
 preregistered: "yes, 22 Dec (DEC-33, before any row); checks A-D post hoc"
 host: "Polyp-PVT, PraNet-V2, ASGNet, vanilla and (first two) unweighted FCT checkpoints (inference only)"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [PVT_VANILLA, PRANETV2_VANILLA, ASGNET_VANILLA, S3FUP_L80, PRANETV2_S3FUP_L80]
 seeds: "1-3"
 primary_metric: "per-image mask change (flips, quarter turn, 4-px shift) and Dice; AUROC for Dice < 0.5"

@@ -32,9 +32,8 @@ updated: 2026-12-31
 ## Open decisions (yours and the supervisor's)
 
 1. **Supervisor's agreement** to the consistency-led framing and the title ([DEC-44](decisions/DEC-44.md)).
-2. **"Re-annotated" looks wrong.** The records and the paper call the 1,288 training images re-annotated. Checked 31 Dec: all 1,288 images and masks are identical to those of the same name in `dataset/TrainDataset1450`, and the other 162 there are `ValidationDataset`, masks identical. So the set is that split minus 162 held-out images. Not checked: whether `TrainDataset1450` itself equals the official masks. The author allows the labels to be released (31 Dec) and is to confirm the wording.
-3. **The standard 1,450-image split:** not run for the paper; a reviewer will ask.
-4. **WDNet** ([DEC-28](decisions/DEC-28.md)): not in the paper. Its rule says it is reported whatever the outcome; only `WDNET_VANILLA_s1` finished, and its log is not pushed.
+2. **Training on all 1,450 images:** not run for the paper; a reviewer will ask. The paper trains on 1,288 of them, original masks, and holds out 162 for validation (confirmed by the author, 31 Dec). Images and masks were compared one by one with `dataset/TrainDataset1450`.
+3. **WDNet** ([DEC-28](decisions/DEC-28.md)): not in the paper. Its rule says it is reported whatever the outcome; only `WDNET_VANILLA_s1` finished, and its log is not pushed.
 
 ## Rules in force
 

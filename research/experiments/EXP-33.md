@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "Networks learn the usual direction of light on a polyp, and a flip reverses it."
 preregistered: "yes, 23 Dec (DEC-36, f35585b04, before any row)"
 host: "Polyp-PVT, PraNet-V2, ASGNet (inference); Polyp-PVT (opposite-light training)"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [PVT_VANILLA, PRANETV2_VANILLA, ASGNET_VANILLA, S3FUP_L80, PVT_VANILLA_MIRROR, PVT_VANILLA_LITLOW, PVT_VANILLA_LITHIGH]
 seeds: "1-6 (mirror, opposite light: 1-3)"
 primary_metric: "share of the preference for upright (Dice) made by the polyp and by its linear shading"

@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "Unweighted consistency sat at the three views only because its λ (0.5) was never tuned."
 preregistered: "yes, 15 Dec (DEC-29, before any run)"
 host: "Polyp-PVT (PVT-v2-b2), AdamW 1e-4, batch 16, 99 epochs"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [S3FUP_L10, S3FUP_L20, S3FUP, S3, S3LMUP]
 seeds: "1-6"
 primary_metric: "five-set mean Dice, paired"

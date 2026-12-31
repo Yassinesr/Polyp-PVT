@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "The unweighted consistency, at the λ Polyp-PVT picked, gives PraNet-V2 the gain the weighted FCT did."
 preregistered: "yes, 20 Dec (DEC-31; λ fixed by DEC-30 before any run)"
 host: "PraNet-V2 (Res2Net-50), Adam 1e-4, batch 8, 29 epochs"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [PRANETV2_S3FUP_L80, PRANETV2_VANILLA, PRANETV2_S3LMUP]
 seeds: "1-6"
 primary_metric: "five-set mean Dice, paired (official eval_dice)"

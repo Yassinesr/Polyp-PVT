@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "The flip bias is a systematic preference made in the encoder, and its direction is set by the polyp training data."
 preregistered: "yes, 22 Dec (DEC-35, c448c1571, before any row); follow-up post hoc"
 host: "Polyp-PVT, PraNet-V2, ASGNet (inference); Polyp-PVT (mirror training)"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [PVT_VANILLA, PRANETV2_VANILLA, ASGNET_VANILLA, S3FUP_L80, PVT_VANILLA_MIRROR]
 seeds: "1-6 (mirror 1-3)"
 primary_metric: "correlation of the systematic mask change, vanilla against mirror-trained, upside-down flip"

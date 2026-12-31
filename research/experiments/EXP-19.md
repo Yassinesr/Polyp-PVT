@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "The networks use the polyp brightness bump as a shortcut (a bare bright bump fools them), which a training-time shading swap could remove."
 preregistered: "yes, 7 Dec (rule in the header of gate_a_shading_probe.py, revised in 5995de76b before any run)"
 host: "Polyp-PVT (PVT-v2-b2), AdamW 1e-4, batch 16, 99 epochs; PraNet-V2 (Res2Net-50), Adam 1e-4, batch 8, 29 epochs (checkpoints, inference only)"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [PVT_VANILLA, PRANETV2_VANILLA]
 seeds: "1-6"
 primary_metric: "D1 Dice(exaggerate) - Dice(flatten) on bright polyps; D2 new hits of a round bright vs dark bump at a background site"

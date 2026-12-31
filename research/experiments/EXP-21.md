@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "The rotation-and-flip baseline (EXP-03) lost to FCT because it ran at batch 8 without AMP."
 preregistered: "no"
 host: "Polyp-PVT (PVT-v2-b2), AdamW 1e-4 constant, batch 16, AMP, 298 epochs (297 run), with RandomRotation + flips"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [PVT_VANILLA_3X_FLIP16, PVT_VANILLA, PVT_VANILLA_3X_FLIP, S3, S3LMUP]
 seeds: "1-6"
 primary_metric: "five-set mean Dice, paired (official eval_dice)"

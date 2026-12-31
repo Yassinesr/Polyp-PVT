@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "Networks are biased under orientations other than the two flips, most under those pretraining never shows."
 preregistered: "yes, 20 Dec (DEC-31, descriptive)"
 host: "Polyp-PVT, PraNet-V2, ASGNet, vanilla checkpoints (inference only)"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [PVT_VANILLA, PRANETV2_VANILLA, ASGNET_VANILLA]
 seeds: "1-3"
 primary_metric: "mask change under each of the 7 non-trivial D4 transforms (orient_gap.py), test mean"

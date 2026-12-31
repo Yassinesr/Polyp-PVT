@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "FCT's gain is not the extra supervised passes its three views give."
 preregistered: "no"
 host: "Polyp-PVT (PVT-v2-b2), AdamW 1e-4, batch 16, 99 epochs (297 epochs here)"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [PVT_VANILLA_3X, PVT_VANILLA, S3LMUP]
 seeds: "1-6"
 primary_metric: "five-set mean Dice, paired"

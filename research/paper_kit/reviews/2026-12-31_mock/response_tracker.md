@@ -7,7 +7,7 @@ description: "The mock review of 31 Dec 2026, item by item: what our results say
 
 AI-simulated review: the [letter](author_letter.md), the [decision package](synthesis.md) and a [cross-check against this repository](repo_crosscheck.md). It judged the draft at 77e83ac41. The files are kept as received.
 
-"Proposed" is a suggestion; the author decides. Nothing in `main.tex` has been changed for the review yet.
+"Proposed" is a suggestion; the author decides. Only item 10 has been changed in `main.tex` so far.
 
 ## Required changes
 
@@ -21,8 +21,8 @@ AI-simulated review: the [letter](author_letter.md), the [decision package](synt
 | 6 | Dice only at the best epoch | Four epoch rules for every arm ([FINAL_SCORES_1288](../../../reports/FINAL_SCORES_1288.md)) | Report the last epoch and the in-domain pick beside the best epoch, the unfavourable ones too | Ready to write |
 | 7 | Closest prior work not described | Full text read | One sentence on what it studied, one on what it left open | Ready to write |
 | 8 | Supervised consistency is known (AugMix and others) | Not cited | Cite; call ours a controlled test of that idea for orientation | Ready; references to be checked first |
-| 9 | Release the split and labels | The author allows it (31 Dec). The masks equal those of the 1,450-image folder, so the list of 1,288 and 162 file names may be all that is new | Release the two lists, anonymised, with the code | Wording waits for 10 |
-| 10 | Who re-annotated, how, why; the test images | No sign of re-annotation: images and masks identical to the 1,450-image folder ([state](../../../state.md), open decision 2). Test images: Kvasir 100, ClinicDB 62 | "1,288 of the 1,450 images of the usual training split; the other 162 are held out for validation" | **Author to confirm** |
+| 9 | Release the split and labels | Nothing was re-annotated, so the masks are the public ones | Release the lists of the 1,288 and 162 file names, anonymised, with the code | Agreed; one sentence to add |
+| 10 | Who re-annotated, how, why; the test images | "Re-annotated" was wrong: the masks are the original ones (author, 31 Dec). Test images: Kvasir 100, ClinicDB 62, the usual ones | Setup now says 1,288 of the usual 1,450, the other 162 held out for validation | **Done in main.tex** |
 | 11 | Bias and instability not defined | `cause_probe.py`; intervals over 798 images | One equation and one sentence | Ready to write |
 | 12 | Endoscopes roll, mirrors do not; light turns with the camera | Half and quarter turns probed; no fixed-light test | Present mirrors as a probe, not as a roll; add the light to the limits | Ready to write |
 

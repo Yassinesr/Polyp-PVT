@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "FCT gains Dice over vanilla on PolypGen with PraNet-V2 at lambda 32, and does not lose Dice to equal-cost flips."
 preregistered: "comparisons fixed 31 Dec (DEC-41, 3eb4d4fbb, before scoring)"
 host: "Polyp-PVT, PraNet-V2 (inference only)"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [PVT_VANILLA, PVT_FLIP1, PVT_FLIP3X, S3, S3FUP_L80, PRANETV2_VANILLA, PRANETV2_FLIP1, PRANETV2_FLIP3, PRANETV2_S3, PRANETV2_S3FUP_L80, PRANETV2_S3FUP_L320]
 seeds: "1-6"
 primary_metric: "meanDic, PolypGen pooled and five-set mean, paired by seed"

@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "Flip-consistency training also lowers the bias under quarter turns and transposes, which it never sees."
 preregistered: "no (descriptive, DEC-31 probe extended to FCT)"
 host: "Polyp-PVT (PVT-v2-b2), AdamW 1e-4, batch 16, 99 epochs; PraNet-V2 (Res2Net-50), Adam 1e-4, batch 8, 29 epochs (inference only)"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [S3FUP_L80, PRANETV2_S3FUP_L80, PVT_VANILLA, PRANETV2_VANILLA]
 seeds: "1-3"
 primary_metric: "mask change under each of the 7 non-trivial D4 transforms (orient_gap.py), test mean"

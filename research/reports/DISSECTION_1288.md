@@ -405,3 +405,5 @@ your goal (all 5 sets won, one by >= 0.001):
   seed 6: won 4/5
   seed means: won 4/5
 ```
+
+**Note, 31 Dec 2026.** "Re-annotated" above is wrong: the 1,288 training masks are the original ones, a subset of the usual 1,450 ([data](../../map/objects/data.md)). No number changes.

@@ -8,7 +8,7 @@ status: "exploratory, n = 1, no verdict"
 hypothesis: "Pilot variants of FCT (gates, error weights, plain consistency, weight 0.5 or 2, the 1,450 split)."
 preregistered: "no"
 host: "Polyp-PVT (PVT-v2-b2), AdamW 1e-4, batch 16, 99 epochs"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [S3F, S3F_EMA, S3GATE, S3BGATE, S3ERR, S3W05, S3W05_1450, S3W2, S3_r2, S3SIGY]
 seeds: "1 (S3SIGY: 2; S3_r2 stopped after 2 evaluations)"
 primary_metric: "logged five-set mean only"

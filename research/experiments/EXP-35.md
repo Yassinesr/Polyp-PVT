@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "FCT removes clearly more of the systematic flip bias than plain flip augmentation."
 preregistered: "yes, 26 Dec (DEC-38, 432936100, before any plain-flips row); instability follow-up post hoc"
 host: "Polyp-PVT, PraNet-V2 (inference only)"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [PVT_VANILLA, PVT_FLIP1, S3, S3FUP_L80, PRANETV2_VANILLA, PRANETV2_FLIP1, PRANETV2_S3, PRANETV2_S3FUP_L80]
 seeds: "1-6"
 primary_metric: "systematic mask change (repeats across seeds), mean of both flips"

@@ -48,7 +48,7 @@ def render(e):
         '---', 'type: experiment', 'id: ' + e['id'], 'title: ' + q(e['title']),
         'description: ' + q(date + ': ' + (e['verdict'] if len(e['verdict']) <= 160 else e['verdict'][:157].rsplit(' ', 1)[0] + ' ...')),
         'date: ' + date, 'status: ' + q(e['status']), 'hypothesis: ' + q(e['hypothesis']),
-        'preregistered: ' + q(e['preregistered']), 'host: ' + q(e['host']), 'training_split: "1,288 re-annotated images"',
+        'preregistered: ' + q(e['preregistered']), 'host: ' + q(e['host']), 'training_split: "1,288 of the 1,450 images of the usual training split"',
         'experiment_arms: ' + yaml_list(e['arms']), 'seeds: ' + q(e['seeds']), 'primary_metric: ' + q(e['metric']),
         'checkpoint_selection: ' + q(e['selection']), 'compute_matching: ' + q(e['compute']),
         'implementation_commit: ' + q(e['impl']), 'result_commit: ' + q(e['result']), 'launcher: ' + q(e['launcher']),

@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "Stock orientation augmentation (rotation within ±90° plus flips) is the fair augmentation baseline for FCT."
 preregistered: "no"
 host: "Polyp-PVT (PVT-v2-b2), AdamW 1e-4 constant, batch 8, AMP off, 300 epochs (299 run), with RandomRotation + flips (from the logs)"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [PVT_VANILLA_3X_FLIP, PVT_VANILLA, S3LMUP, S3]
 seeds: "1-6"
 primary_metric: "five-set mean Dice, paired"

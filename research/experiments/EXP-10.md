@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "Middle backbone stages keep a flip asymmetry the output consistency does not remove (room for a feature pull)."
 preregistered: "yes (rule in the feature_flip_gap.py header, c6dc104d7)"
 host: "Polyp-PVT and PraNet-V2 checkpoints (inference)"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [PVT_VANILLA, S3, S3LMUP, PRANETV2_VANILLA, PRANETV2_S3, PRANETV2_S3LMUP]
 seeds: "1-6"
 primary_metric: "per-stage gap and map gap against mirror-averaged floors"

@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "FCT is not sensitive to λ."
 preregistered: "no"
 host: "Polyp-PVT (PVT-v2-b2), AdamW 1e-4, batch 16, 99 epochs"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [S3LMUP_L025, S3LMUP_L10, S3LMUP_L20, S3LMUP, PVT_VANILLA]
 seeds: "1-6"
 primary_metric: "five-set mean Dice, paired"

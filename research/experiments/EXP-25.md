@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "Unweighted consistency keeps rising with λ past FCT."
 preregistered: "yes, 18 Dec (DEC-30, before any run)"
 host: "Polyp-PVT (PVT-v2-b2), AdamW 1e-4, batch 16, 99 epochs"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [S3FUP_L40, S3FUP_L80, S3LMUP_L40, S3FUP_L20, S3LMUP, S3]
 seeds: "1-6"
 primary_metric: "five-set mean Dice, paired"

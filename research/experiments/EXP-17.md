@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "FCT beats plain flips on unseen hospitals (PolypGen pooled)."
 preregistered: "yes, 4 and 5 Dec, before any PolypGen score of the flip runs"
 host: "Polyp-PVT (PVT-v2-b2), AdamW 1e-4, batch 16, 99 epochs; PraNet-V2 (Res2Net-50), Adam 1e-4, batch 8, 29 epochs"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [S3LMUP, PVT_FLIP1, PVT_VANILLA, PRANETV2_S3LMUP, PRANETV2_FLIP1, PRANETV2_FLIP3, PRANETV2_VANILLA]
 seeds: "1-6"
 primary_metric: "PolypGen pooled Dice (1,411 images), paired"

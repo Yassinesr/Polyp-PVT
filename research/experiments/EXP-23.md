@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "Pulling each flipped view toward the other, with the label-aware weight, adds Dice on top of FCT."
 preregistered: "yes, 15 Dec (DEC-29, before any run)"
 host: "Polyp-PVT (PVT-v2-b2), AdamW 1e-4, batch 16, 99 epochs"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [S3LMUP_PAIR, S3LMUP, S3, S3FUP]
 seeds: "1-6"
 primary_metric: "five-set mean Dice, paired"

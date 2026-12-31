@@ -71,7 +71,7 @@ The paper's framing is the open decision. "FCT beats flip augmentation" is not s
 **Recipes:**
 - **Polyp-PVT:** AdamW 1e-4, batch 16, 99 epochs, constant learning rate, multi-scale 0.75/1/1.25, drop path 0.1, AMP.
 - **PraNet-V2:** Adam, batch 8, 29 epochs, otherwise the same.
-- **Training data:** 1,288 images, re-annotated. This is not the standard 1,450-image split, and the vanilla baselines were never compared with published scores.
+- **Training data:** 1,288 images, re-annotated (**wrong, corrected 31 Dec 2026:** the masks are the original ones; see [data](../../map/objects/data.md)). This is not the standard 1,450-image split, and the vanilla baselines were never compared with published scores.
 
 **Hosts:**
 - HGM (third network) was planned. Its status is unknown to Claude, and a council advised cutting it.

@@ -8,7 +8,7 @@ status: "complete; S3UP logs not in the repo (its scores are in the report)"
 hypothesis: "FCT (three views + label-directed consistency + lag-or-margin) beats vanilla; the ladder shows which part carries the gain."
 preregistered: "no (the ladder was planned; FCT vs vanilla was the first test)"
 host: "Polyp-PVT (PVT-v2-b2), AdamW 1e-4, batch 16, 99 epochs"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [PVT_VANILLA, S3, S3UP, S3LM, S3LMUP, S3FUP, S3RELUP]
 seeds: "1-6"
 primary_metric: "five-set mean Dice (eval_dice.py), paired by seed"
@@ -18,7 +18,7 @@ implementation_commit: "not recorded"
 result_commit: "not recorded"
 launcher: "run_dissection.sh"
 result_report: research/reports/DISSECTION_1288.md
-report_sha: 8b9630d1e87fab3877f5a39276b6678330f5bcee
+report_sha: fed923f80c68d4965cee8c9187b00cfc58d735c0
 raw_evidence: [evidence/logs/logs_PVT_VANILLA_s*.txt, evidence/logs/logs_S3_s*.txt, evidence/logs/logs_S3LMUP_s*.txt, evidence/logs/logs_S3LM_s*.txt, evidence/logs/logs_S3FUP_s*.txt, evidence/logs/logs_S3RELUP_s*.txt, evidence/runs/seeds_s3lmup.out, evidence/runs/seeds_s3lm.out]
 verdict: "PVT_VANILLA -> S3LMUP, five-set mean: \"+0.0052 [ +0.0015, +0.0090] 0.016 0.011 6/6 yes\"; ETIS \"+0.0165 [ +0.0088, +0.0242]\". S3 -> S3LMUP: \"+0.0016 [ -0.0030, +0.0062] ... 3/6 no\"."
 supersedes: "none"

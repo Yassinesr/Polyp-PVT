@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "At equal training cost, plain flips keep a higher orientation index than FCT."
 preregistered: "yes, 29 Dec (DEC-40, 43933e3ed, before any run)"
 host: "Polyp-PVT, PraNet-V2"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [PVT_FLIP1, PVT_FLIP3X, S3, S3FUP_L80, PRANETV2_FLIP1, PRANETV2_FLIP3, PRANETV2_S3, PRANETV2_S3FUP_L80, PRANETV2_S3FUP_L160, PRANETV2_S3FUP_L320]
 seeds: "1-6 (lambda 16: 1-3)"
 primary_metric: "orientation index, five-set mean, paired by seed"

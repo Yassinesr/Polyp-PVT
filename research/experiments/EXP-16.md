@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "Plain flips beat vanilla on Polyp-PVT; FCT beats plain flips."
 preregistered: "yes, 4 Dec (flips − vanilla before any run; FCT − flips after launch, before any run finished)"
 host: "Polyp-PVT (PVT-v2-b2), AdamW 1e-4, batch 16, 99 epochs"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [PVT_FLIP1, PVT_VANILLA, S3LMUP]
 seeds: "1-6"
 primary_metric: "five-set mean over the last 10 evaluations, no epoch picked"

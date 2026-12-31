@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "FCT's unseen-set gains survive picking the epoch on Kvasir + ClinicDB only."
 preregistered: "yes (rule fixed before the script was first run); a reporting check, not a new test"
 host: "Polyp-PVT (PVT-v2-b2), AdamW 1e-4, batch 16, 99 epochs; PraNet-V2 (Res2Net-50), Adam 1e-4, batch 8, 29 epochs"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [PVT_VANILLA, S3, S3LMUP, PRANETV2_VANILLA, PRANETV2_S3, PRANETV2_S3LMUP]
 seeds: "1-6"
 primary_metric: "unseen mean (ColonDB, CVC-300, ETIS) from logged per-epoch Dice"

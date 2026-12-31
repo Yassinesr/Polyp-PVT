@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "The middle-stage asymmetry is learned in training, not inherited from ImageNet."
 preregistered: "yes, 1 Dec 13:40 UTC (kill and position rules in the script header; tracker D17)"
 host: "ImageNet backbones and views-alone checkpoints (inference)"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [IMAGENET, S3, PRANETV2_S3]
 seeds: "1-6"
 primary_metric: "inherited share of non-remappable excess, stage 3"

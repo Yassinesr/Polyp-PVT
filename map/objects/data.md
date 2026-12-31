@@ -4,12 +4,12 @@ cluster: data
 universe: live
 status: verified 2026-12-06
 entity: utils/dataloader.py
-description: Training split (1,288 re-annotated images), five test sets, PolypGen, and the loader.
+description: Training split (1,288 of the usual 1,450 images), five test sets, PolypGen, and the loader.
 ---
 
 # Data
 
-`dataset/TrainDataset/` holds 1,288 re-annotated images (not the standard 1,450: no result is comparable with published numbers). `dataset/TestDataset/` holds Kvasir (100), CVC-ClinicDB (62), CVC-ColonDB (380), CVC-300 (60), ETIS-LaribPolypDB (196). PolypGen (six centres, 1,411 single frames) is prepared by `prep_polypgen.py` outside the repo (`/PolypGen/` is ignored).
+`dataset/TrainDataset/` holds 1,288 of the 1,450 images of the usual training split, with their original masks (corrected 31 Dec 2026: earlier records call them re-annotated); the other 162 are `dataset/ValidationDataset/`. Trained on fewer images than usual, so no result is comparable with published numbers. `dataset/TestDataset/` holds Kvasir (100), CVC-ClinicDB (62), CVC-ColonDB (380), CVC-300 (60), ETIS-LaribPolypDB (196). PolypGen (six centres, 1,411 single frames) is prepared by `prep_polypgen.py` outside the repo (`/PolypGen/` is ignored).
 
 ## Why this shape
 

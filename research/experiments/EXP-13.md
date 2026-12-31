@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "Flipped views give gradients alike enough (r ≥ 0.5) for a cross-view sharpness step to be worth a run."
 preregistered: "yes (rule in grad_cos_check.py's header)"
 host: "PraNet-V2 (Res2Net-50), Adam 1e-4, batch 8, 29 epochs (checkpoints)"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [PRANETV2_S3]
 seeds: "1-6"
 primary_metric: "r = (cos(up, flip) − cos(up, other)) / (1 − cos(up, other))"

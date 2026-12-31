@@ -8,7 +8,7 @@ status: "complete (five-set output only in raw evidence)"
 hypothesis: "The lag-or-margin factor a (--fct_lm_a), and the graded trust weight of S3SIG (--fct_weit 6: 1 where the upright is right, 1 + p_o on a missed polyp pixel, 1 - p_o on a false positive), change FCT little."
 preregistered: "no"
 host: "Polyp-PVT (PVT-v2-b2), AdamW 1e-4, batch 16, 99 epochs"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [S3LMUP_A05, S3LMUP_A10, S3LMUP_A15, S3LMUP, S3SIG, PVT_VANILLA]
 seeds: "1-6"
 primary_metric: "five-set mean Dice, paired; PolypGen pooled"

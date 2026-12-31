@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "The orientation index, with an empty mask counted as fully unstable, flags failed masks without a label on images and checkpoints not used to find the correction."
 preregistered: "yes, 22 Dec (DEC-34, 251def997, before any row); per-centre check post hoc; PolypGen scored with your go-ahead"
 host: "Polyp-PVT, PraNet-V2, ASGNet, vanilla and (first two) unweighted FCT checkpoints (inference only)"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [PVT_VANILLA, PRANETV2_VANILLA, ASGNET_VANILLA, S3FUP_L80, PRANETV2_S3FUP_L80]
 seeds: "4-6"
 primary_metric: "AUROC of the corrected index for Dice < 0.5, PolypGen pooled"

@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "Orientation bias is not specific to the PraNet family: every polyp network trained on the same split changes its mask under a flip."
 preregistered: "no (existing checkpoints, measured right after each run trained)"
 host: "six networks, each with its paper's loss and recipe, on the 1,288 split: PraNet-V2, Polyp-PVT, PVT-CASCADE, HGM, ASGNet, SAM2-UNet"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [PRANETV2_VANILLA, PVT_VANILLA, CASCADE_VANILLA, HGM_VANILLA, ASGNET_VANILLA, SAM2UNET_VANILLA]
 seeds: "1-6 (HGM 1-3)"
 primary_metric: "mask change under a flip (flip_gap.py), test-set mean"

@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "The polyp data set the direction in PraNet-V2 too; one property of the polyp (light, detail, rim or outline) carries most of the bias."
 preregistered: "yes, 24 Dec (DEC-37, f93100352, before any row)"
 host: "Polyp-PVT, PraNet-V2, ASGNet (inference); PraNet-V2 (mirror training)"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [PVT_VANILLA, PRANETV2_VANILLA, ASGNET_VANILLA, S3FUP_L80, PVT_VANILLA_MIRROR, PRANETV2_VANILLA_MIRROR]
 seeds: "1-6 (mirror 1-3)"
 primary_metric: "correlation of the systematic change, vanilla against mirror-trained; part of the preference per property, against a left-right control edit"

@@ -8,7 +8,7 @@ status: "complete; host dropped afterwards"
 hypothesis: "FCT transfers to a third network (ASGNet, PVTv2-b3)."
 preregistered: "no"
 host: "ASGNet (PVTv2-b3), Adam 1e-4, batch 40 (8x5 accum), 80 epochs, fp32"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [ASGNET_VANILLA, ASGNET_S3LMUP]
 seeds: "1-6"
 primary_metric: "five-set mean Dice, paired"
@@ -18,7 +18,7 @@ implementation_commit: "not recorded"
 result_commit: "not recorded"
 launcher: "run_1288.sh, run_seeds.sh"
 result_report: research/reports/ASGNET_1288.md
-report_sha: c981aeb88d263ce21f9e74a3ded886578ca505d5
+report_sha: ad82a8afcbb044f4224bf9845e7b06ab080d5950
 raw_evidence: [evidence/logs/logs_ASGNET_*_s*.txt, evidence/runs/seeds_hosts.out]
 verdict: "Report table: five-set \"mean 0.8584+-0.0042 0.8615+-0.0033 +0.0031 [ +0.0000, +0.0061] 0.049 0.203 5/6 yes\"; ETIS \"+0.0169 [ +0.0008, +0.0330]\". ASGNet already flips in its own recipe."
 supersedes: "none"

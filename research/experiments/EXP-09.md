@@ -8,7 +8,7 @@ status: "complete"
 hypothesis: "On PraNet-V2 the consistency adds Dice beyond the three supervised views (FCT − views alone > 0)."
 preregistered: "yes, 30 Nov (header of run_pranetv2_views.sh, ede876b9f)"
 host: "PraNet-V2 (Res2Net-50), Adam 1e-4, batch 8, 29 epochs"
-training_split: "1,288 re-annotated images"
+training_split: "1,288 of the 1,450 images of the usual training split"
 experiment_arms: [PRANETV2_S3, PRANETV2_S3LMUP, PRANETV2_VANILLA]
 seeds: "1-6"
 primary_metric: "five-set mean Dice, paired"
