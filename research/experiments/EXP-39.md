@@ -18,7 +18,7 @@ implementation_commit: "cdfa2015c"
 result_commit: "f84743df6"
 launcher: "run_polypgen_flips.sh"
 result_report: research/reports/POLYPGEN_FLIPS_1288.md
-report_sha: b6c6bfa35712a61115d08c08651876bb22b5ca53
+report_sha: 26e8c5aed467f89d46d9f080067f94e0ae599449
 raw_evidence: [evidence/tables/polypgen_index.tsv, evidence/runs/polypgen_flips.txt]
 verdict: "\"At unseen hospitals, FCT's masks are steadier than those of flips at equal training cost on Polyp-PVT: 1.36 index points [0.75, 1.98], 6/6, and 1.41 [0.77, 2.04] with empty masks counted as unstable. On PraNet-V2 the lead is 2.06 [1.31, 2.81], 6/6, but 1.82 [-0.68, 4.31] with that check, so by the rule no claim is made. Dice is level on both networks.\""
 supersedes: "none"

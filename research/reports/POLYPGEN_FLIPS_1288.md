@@ -41,3 +41,22 @@ flips 3x             +0.59 [-0.05, +1.23] 5/6    +1.26 [-0.06, +2.58] 5/6
 - The worst-view lead over equal-cost flips, shown on Polyp-PVT's five sets, is not shown here.
 - PraNet-V2 finds nothing on some images, and how often varies between seeds; that is what widens its check.
 - If [DEC-43](../decisions/DEC-43.md) picks another lambda for Polyp-PVT, its FCT rows are measured again.
+
+## Post hoc, 1 Jan 2027: how much it depends on one hospital or a few images
+
+`_tools/polypgen_robust.py`, output `evidence/runs/polypgen_robust.txt`. Index, equal-cost flips minus FCT, points. Not planned in DEC-42.
+
+```
+             Polyp-PVT                     PraNet-V2
+C1  n=251    +1.45 [+1.07, +1.84] 6/6      +1.84 [+1.36, +2.31] 6/6
+C2  n=270    +0.90 [-0.02, +1.83] 5/6      +2.17 [+0.95, +3.38] 6/6
+C3  n=455    +0.91 [+0.27, +1.55] 6/6      +1.82 [+0.70, +2.94] 6/6
+C4  n=146    +1.39 [-0.09, +2.86] 5/6      +1.77 [-1.64, +5.18] 3/6
+C5  n=206    +2.67 [+0.84, +4.50] 6/6      +2.89 [+1.27, +4.51] 5/6
+C6  n=83     +1.74 [+0.64, +2.84] 6/6      +2.17 [+0.81, +3.53] 6/6
+```
+
+- Polyp-PVT: the lead is in the same direction at every hospital, shown at four of six, and 1.14 to 1.58 with any one hospital left out. Resampling images and seeds together: +1.36 [+0.79, +1.94].
+- The typical image improves less than the mean: median +0.55. Trimming 5% at both ends leaves +1.21; dropping only the 5% of images that favour FCT most leaves +0.50.
+- Frames of one patient are not independent, and no grouping by patient was used, so every interval over images is somewhat too narrow.
+- Only the best epoch was scored on PolypGen.

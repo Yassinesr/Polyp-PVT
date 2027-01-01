@@ -137,6 +137,7 @@ not the official eval_dice numbers in the reports.
 | [evidence/runs/orient_gpu0.out](../../evidence/runs/orient_gpu0.out) | 508466 | b1c381268e97 |
 | [evidence/runs/part_analysis.txt](../../evidence/runs/part_analysis.txt) | 3932 | 8c45855c8e7e |
 | [evidence/runs/polyp_shading.txt](../../evidence/runs/polyp_shading.txt) | 2791 | 33dd9a35f386 |
+| [evidence/runs/polypgen_flips.txt](../../evidence/runs/polypgen_flips.txt) | 1815 | 0da81e49b2c7 |
 | [evidence/runs/polypgen_pranetv2_summary.txt](../../evidence/runs/polypgen_pranetv2_summary.txt) | 2363 | c6e5923c370e |
 | [evidence/runs/pranetv2_flipcontrol_summary.txt](../../evidence/runs/pranetv2_flipcontrol_summary.txt) | 15349 | 67067c1021ed |
 | [evidence/runs/pranetv2_orient_summary.txt](../../evidence/runs/pranetv2_orient_summary.txt) | 15386 | 2e062e5ba6ec |
