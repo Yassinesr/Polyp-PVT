@@ -23,6 +23,7 @@ For [main.tex](main.tex) as of 1 Jan 2027. "FCT" is `S3FUP_L80` on Polyp-PVT and
 | 85% of the images; Table 3, index | [EXP-37](../experiments/EXP-37.md) | computed from `ceiling.tsv` (mean over seeds per image) |
 | Table 2 and 3, Dice; 0.50, 0.22, 0.57, 2.17 | [EXP-38](../experiments/EXP-38.md) | `evidence/runs/final_five_*.txt` |
 | PolypGen 2.26 (PraNet-V2) | [EXP-38](../experiments/EXP-38.md) | `evidence/runs/final_polypgen_*.txt` |
+| PolypGen, same direction at all six hospitals (post hoc) | [EXP-39](../experiments/EXP-39.md) | `evidence/runs/polypgen_robust.txt` |
 | PolypGen: index, 1.36, 2.06, 1.82; flips' Dice, -0.10, 0.00; Table 3, last row; 0.59 | [EXP-39](../experiments/EXP-39.md) | `evidence/tables/polypgen_index.tsv`, `evidence/runs/polypgen_flips.txt`, `final_polypgen_*.txt` |
 | Last epoch and in-domain pick: 0.98, 1.02, 6.08, 1.54, 0.61 | [EXP-38](../experiments/EXP-38.md), post hoc notes | `evidence/runs/last_epoch_dice.txt`, `final_indomain_pick.txt` |
 | PolypGen 0.62 (Polyp-PVT) | [EXP-27](../experiments/EXP-27.md) | the report |
