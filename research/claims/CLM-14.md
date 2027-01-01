@@ -19,4 +19,4 @@ experiments: [EXP-37, EXP-39]
 
 **Safe version (what the paper can say):** At FCT's training cost, flips leave a higher orientation index than FCT on both networks, and on Polyp-PVT also at unseen hospitals.
 
-**Discrepancies and caveats:** equal cost only; flips trained longer than that were not run. With lambda 8, PraNet-V2's FCT only equals the longer flips. Polyp-PVT's lambda 8 was chosen by Dice on the test sets; [DEC-43](../decisions/DEC-43.md) chooses it again. FCT's loss lowers the index directly.
+**Discrepancies and caveats:** equal cost only; flips trained longer than that were not run. With lambda 8, PraNet-V2's FCT only equals the longer flips. Polyp-PVT's lambda 8 was first chosen by Dice on the test sets and confirmed on validation images ([EXP-40](../experiments/EXP-40.md)). FCT's loss lowers the index directly.

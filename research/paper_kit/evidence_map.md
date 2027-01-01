@@ -16,7 +16,7 @@ For [main.tex](main.tex) as of 1 Jan 2027. "FCT" is `S3FUP_L80` on Polyp-PVT and
 | Sect. 3, only the polyp turned: 1.7 and 1.6 | [EXP-33](../experiments/EXP-33.md) | the report, post hoc check |
 | Sect. 3, systematic part 4-22%; shifts | [EXP-32](../experiments/EXP-32.md) | the report |
 | Sect. 4, training images 6.4 to 1.2% | [EXP-35](../experiments/EXP-35.md) | `flip_gap.tsv`, column `train` |
-| Sect. 4, lambda 8 | [EXP-25](../experiments/EXP-25.md) | being checked: [DEC-43](../decisions/DEC-43.md) |
+| Sect. 4, lambda 8; Fig. 3 at 16 and 32 | [EXP-40](../experiments/EXP-40.md) | `evidence/runs/lambda_pvt.txt`, `evidence/tables/lambda_pvt_test_*.tsv` |
 | Sect. 4, lambda 32 on 162 validation images | [EXP-37](../experiments/EXP-37.md) | `evidence/tables/ceiling_lambda.txt` |
 | Fig. 1 | [figures note](../../evidence/figures/README.md) | `evidence/tables/cause.tsv`, `ceiling.tsv` |
 | Fig. 3; Table 2, index; 1.63, 1.54, 1.19; last epoch | [EXP-37](../experiments/EXP-37.md) | `evidence/tables/ceiling.tsv`, `evidence/runs/ceiling_analysis.txt` |

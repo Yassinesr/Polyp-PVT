@@ -282,4 +282,11 @@ E = [
       report='research/reports/POLYPGEN_FLIPS_1288.md', raw=['evidence/tables/polypgen_index.tsv', 'evidence/runs/polypgen_flips.txt'],
       verdict='"At unseen hospitals, FCT\'s masks are steadier than those of flips at equal training cost on Polyp-PVT: 1.36 index points [0.75, 1.98], 6/6, and 1.41 [0.77, 2.04] with empty masks counted as unstable. On PraNet-V2 the lead is 2.06 [1.31, 2.81], 6/6, but 1.82 [-0.68, 4.31] with that check, so by the rule no claim is made. Dice is level on both networks."',
       related=['EXP-38', 'EXP-37', 'EXP-17']),
+ dict(id='EXP-40', title="Polyp-PVT's lambda chosen on validation images, 0.5 to 32", date='2027-01-01', status='complete',
+      hypothesis='Lambda 8, first chosen on the test sets, is also the choice on held-out images.', preregistered='rule fixed 31 Dec (DEC-43, bee4b3748; 16 and 32 added at 165619ac8, before any row)',
+      host='Polyp-PVT', arms=['S3FUP', 'S3FUP_L10', 'S3FUP_L20', 'S3FUP_L40', 'S3FUP_L80', 'S3FUP_L160', 'S3FUP_L320'], seeds='1-3',
+      metric='orientation index and Dice on 162 validation images', selection='last epoch (the rule); best five-set epoch for information', compute='equal across strengths', impl='165619ac8', result='e22b236ea', launcher='run_lambda_pvt.sh',
+      report='research/reports/LAMBDA_PVT_1288.md', raw=['evidence/runs/lambda_pvt.txt', 'evidence/tables/lambda_pvt_val.tsv', 'evidence/tables/lambda_pvt_val_16.tsv', 'evidence/tables/lambda_pvt_val_32.tsv', 'evidence/tables/lambda_pvt_test_16.tsv', 'evidence/tables/lambda_pvt_test_32.tsv'],
+      verdict='"The rule picks lambda 8 for Polyp-PVT: at the last epoch it has the lowest index (2.02%), level with 16 (2.05%), and its Dice is within 0.5 points of the best. At the best epoch, which the rule does not use, it would pick 32."',
+      related=['EXP-37', 'EXP-25']),
 ]

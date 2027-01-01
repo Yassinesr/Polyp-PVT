@@ -50,7 +50,7 @@ The draft fills 8 pages plus references within 2: anything added must replace so
 ## Rules for the text
 
 - *Orientation index* is the whole mask change. *Systematic bias* is the part that repeats across seeds, 4-22% of it; the rest is *instability*. Never use one for the other.
-- FCT means the unweighted version, lambda 8 on Polyp-PVT and 32 on PraNet-V2, until [DEC-43](../decisions/DEC-43.md) is applied. The earlier version is not mentioned.
+- FCT means the unweighted version, lambda 8 on Polyp-PVT and 32 on PraNet-V2 ([DEC-43](../decisions/DEC-43.md)). The earlier version is not mentioned.
 - Dice against flips: say which cost, which epoch rule and which network ([CLM-06](../claims/CLM-06.md)).
 - "First" is limited to measuring orientation agreement across polyp networks, with "to our knowledge".
 - Every number carries a `% Source:` comment and a line in the [evidence map](evidence_map.md).

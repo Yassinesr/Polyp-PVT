@@ -4,7 +4,7 @@ id: DEC-43
 tracker_id: D43
 date: 2026-12-31
 description: "Polyp-PVT's lambda is chosen again, on the 162 held-out validation images among seven strengths from 0.5 to 32; the paper uses the one the rule picks."
-status: "Decided (you); run pending"
+status: "Applied 1 Jan 2027: lambda 8 stays (level with 16); no number changes"
 ---
 
 # DEC-43 (tracker D43) Polyp-PVT's lambda, chosen without the test sets
@@ -20,5 +20,6 @@ status: "Decided (you); run pending"
 - **Test sets:** 16 and 32 are also probed on the five test sets (`lambda_pvt_test_16.tsv`, `lambda_pvt_test_32.tsv`), for the figure; those rows play no part in the choice.
 - **Order, 1 Jan 2027:** 32 is measured before 16 is trained, at the author's request. 0.5 to 8 had been seen by then. The rule is unchanged and is applied once all seven are in.
 - **Analysis:** `_tools/lambda_pvt.py`, committed with this record.
-- **Status:** Decided (you); run pending
+- **Status:** Applied 1 Jan 2027: lambda 8 stays (level with 16); no number changes
+- **Outcome:** [EXP-40](../experiments/EXP-40.md)
 - **Source:** run_consistency.sh (`unweighted16`, `unweighted32`), run_lambda_pvt.sh

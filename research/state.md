@@ -27,7 +27,7 @@ updated: 2027-01-01
 
 ## Pending
 
-- [DEC-43](decisions/DEC-43.md): Polyp-PVT's lambda chosen again on the 162 validation images, among 0.5 to 32. 0.5 to 8 measured, 32 trained, 16 to be trained, seeds 1-3. The paper uses what the rule picks.
+Nothing is running. Done 1 Jan: PolypGen ([EXP-39](experiments/EXP-39.md)) and Polyp-PVT's lambda ([EXP-40](experiments/EXP-40.md): 8 stays, chosen on validation images). Proposed, not decided: FCT without Eq. 4 on Polyp-PVT, and PraNet-V2 with epochs picked on the validation images ([second mock review](paper_kit/reviews/2027-01-01_mock2/response_tracker.md)).
 
 ## Open decisions (yours and the supervisor's)
 

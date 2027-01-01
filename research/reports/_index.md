@@ -35,6 +35,7 @@
 - [Gradient similarity of the flipped views: the cross-view sharpness step is dropped (2 Dec 2026)](GRAD_COS_1288.md)
 - [The corrected orientation index on PolypGen: a label-free warning of failed masks](INDEX_POLYPGEN_1288.md)
 - [In-domain re-pick: epochs chosen without the unseen test sets (2 Dec 2026)](INDOMAIN_PICK_1288.md)
+- [Polyp-PVT's consistency strength, chosen on validation images](LAMBDA_PVT_1288.md)
 - [Sweep of FCT's consistency weight λ on Polyp-PVT (1288 split), seeds 1-6](LAMBDA_SWEEP_1288.md)
 - [External multi-view fusion analysis — 2026-12-11](MULTIVIEW_FUSION_EXTERNAL_ANALYSIS_2026-12-11.md)
 - [Orientation-bias audit across six polyp networks](ORIENTATION_AUDIT_1288.md)

@@ -87,14 +87,14 @@ SAM2-UNet~\cite{xiong2024sam2unet} & SAM2 foundation model & both & 12.1 & 14.1 
 \emph{What flip augmentation does.} Each time an image is drawn, it is shown upright or mirrored either way. On the training images this nearly brings agreement: flips lower Polyp-PVT's index there from 6.4\% to 1.2\%. On test images the index stays at 8.0\%. The network has learned the right answer for each training image in each orientation, not that its answers must agree.
 
 % Source: _fct_v2_step in Train_noaug.py.
-Nothing in the loss tells the network that two of its answers contradict each other, even when the orientations are shown side by side. What is missing is a term that compares them.
+Nothing in the loss tells the network that two of its answers contradict each other, even when the orientations are shown side by side.
 
 \begin{figure}[t]\centering
 \includegraphics[width=.62\textwidth]{fig2_method}
 \caption{FCT. One network sees three orientations; its outputs are flipped back. Orange: flipped views pulled toward the upright one (stop-gradient, sg). Blue: upright pulled toward the better flipped view, where closer to the label. Green: label.}\label{fig:method}
 \end{figure}
 
-\emph{Flip-consistency training (FCT)} adds it (Fig.~\ref{fig:method}). Every step shows all three orientations of each image to one network. Inference is unchanged and uses the upright image only. Let $p^{T}=T^{-1}f(Tx)$ be the prediction for orientation $T$, flipped back, $z^{T}$ its logits, $y$ the label and $I$ the upright view. Each view is supervised with the network's own loss $\ell_{net}$:
+\emph{Flip-consistency training (FCT)} adds a term that compares them (Fig.~\ref{fig:method}). Every step shows all three orientations of each image to one network. Inference is unchanged and uses the upright image only. Let $p^{T}=T^{-1}f(Tx)$ be the prediction for orientation $T$, flipped back, $z^{T}$ its logits, $y$ the label and $I$ the upright view. Each view is supervised with the network's own loss $\ell_{net}$:
 \begin{equation}\label{eq:sup}
 \mathcal{L}_{sup}=\tfrac13\sum_{T\in\{I,H,V\}}\ell_{net}\big(p^{T},y\big).
 \end{equation}
@@ -110,8 +110,8 @@ where $e^{T}_i=|p^{T}_i-y_i|$ and $p^{*}_i$ is the flipped prediction with the s
 \begin{equation}\label{eq:total}
 \mathcal{L}=\mathcal{L}_{sup}+\tfrac{\lambda}{2}\big(\mathcal{L}_{cons}^{H}+\mathcal{L}_{cons}^{V}+\mathcal{L}_{up}\big).
 \end{equation}
-% PROVISIONAL until DEC-43 is complete (16 and 32 on Polyp-PVT). Source: evidence/runs/lambda_pvt_partial.txt; CONSISTENCY_FOLLOWUPS_1288 (sweep on Polyp-PVT); CEILING_1288 (lambda on PraNet-V2, 162 validation images); Train_noaug.py (warm-up).
-The weight $\lambda$ sets how strongly the views must agree. We chose it by the lowest index on 162 held-out validation images, among values whose Dice there is within 0.5 points of the best: 8 for Polyp-PVT, from $\{0.5,1,2,4,8\}$, and 32 for PraNet-V2, from $\{8,16,32\}$. For Polyp-PVT this confirms a first choice made by Dice on the five test sets. $\lambda$ rises linearly from 0 over the first 300 iterations. FCT shows each image three times per epoch. The equal-cost flips of Section~\ref{sec:exp} are therefore trained for three times as many epochs, so that both see every image 297 times (Polyp-PVT) or 87 times (PraNet-V2).
+% Source: LAMBDA_PVT_1288 (EXP-40, DEC-43); CEILING_1288 (PraNet-V2, DEC-40); Train_noaug.py (warm-up).
+The weight $\lambda$ sets how strongly the views must agree. We take the value with the lowest index on the 162 validation images, if its Dice there is within 0.5 points of the best. For Polyp-PVT this gives 8 among $\{0.5,1,2,4,8,16,32\}$ at the last epoch, level with 16; at the best epoch it would give 32. We had first picked 8 by Dice on the test sets. PraNet-V2 takes 32 among $\{8,16,32\}$, at the best epoch. $\lambda$ rises linearly from 0 over the first 300 iterations. FCT shows each image three times per epoch, so equal-cost flips are trained for three times as many epochs: both see every image 297 times (Polyp-PVT) or 87 times (PraNet-V2).
 
 % Source: torpmannhagen2022sct (full text), wu2026mepva (abstract, introduction), zhu2023goodstudent (full text).
 Such losses exist, for augmented copies~\cite{torpmannhagen2022sct} or simulated camera motion~\cite{wu2026mepva}, and two networks have taught each other where one is more accurate~\cite{zhu2023goodstudent}. What has not been shown is that agreement must be asked for: that the same orientations, seen as often but never compared, do not bring it.
@@ -122,7 +122,7 @@ Such losses exist, for augmented copies~\cite{torpmannhagen2022sct} or simulated
 
 \begin{figure}[t]\centering
 \includegraphics[width=.78\textwidth]{fig_ceiling}
-\caption{More orientations are not enough; they have to agree (Polyp-PVT). Left: longer training does not lower the index. Right: the same three orientations; only the strength of the consistency changes. Small dots: single runs.}\label{fig:ceiling}
+\caption{More orientations are not enough; they have to agree (Polyp-PVT). Left: longer training does not lower the index. Right: the same three orientations; only the strength of the consistency changes. Small dots: single runs (six; three at 16 and 32).}\label{fig:ceiling}
 \end{figure}
 
 \begin{table}[t]\centering
@@ -144,7 +144,7 @@ Flips and rotation, $3\times$ training & 6.9 & 86.5 & & -- & -- \\
 \emph{More orientations are not enough.} Flips lower Polyp-PVT's index from 12.5\% to 8.0\% (Table~\ref{tab:ablation}). Three times the training leaves it at 7.9\% (Fig.~\ref{fig:ceiling}, left), and showing the three orientations side by side at 7.8\%. FCT reaches 6.3\%. At the same training cost, flips stay 1.63 points above it [0.96, 2.30], on every seed.$^\dagger$ The last epoch, selected on no test image, gives the same lead (1.63 [0.84, 2.43]). FCT is steadier on each of the five datasets (Table~\ref{tab:main}) and on 85\% of the images. Flips with rotation, run on Polyp-PVT only, come closer but stay 0.68 points higher [0.07, 1.30].
 
 % Source: CEILING_1288 (S3 against S3FUP_L80; lambda sweep from flip_gap.tsv: 7.56, 7.44, 6.63, 6.73, 6.25).
-\emph{Agreement is what lowers it.} The three views and FCT see the same images; only the consistency terms differ, and they account for 1.54 points [0.79, 2.29]. One of them, Eq.~\eqref{eq:up}, also uses the label, and we did not separate its share. The stronger it is, the lower the index tends to be (Fig.~\ref{fig:ceiling}, right).
+\emph{Agreement is what lowers it.} The three views and FCT see the same images; only the consistency terms differ, and they account for 1.54 points [0.79, 2.29]. One of them, Eq.~\eqref{eq:up}, also uses the label, and we did not separate its share. The stronger the consistency, the lower the index tends to be (Fig.~\ref{fig:ceiling}, right), down to 5.4\% at $\lambda=32$.
 
 % Source: CEILING_1288 (PraNet-V2 at lambda 32 and 8).
 \emph{The result carries over.} On PraNet-V2, flips reach 11.4\% and, at FCT's cost, 9.8\%. FCT reaches 8.6\%, 1.19 points lower [0.39, 2.00], on every seed.$^\dagger$ With $\lambda=8$ it reaches 9.8\%: this network needs a stronger pull, and values above 32 were not tried. Its seeds vary more, and the lead is less certain at the last epoch (1.44 [$-$2.22, 5.10]).
