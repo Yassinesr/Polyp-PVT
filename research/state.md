@@ -27,7 +27,8 @@ updated: 2027-01-01
 
 ## Pending
 
-Nothing is running. Done 1 Jan: PolypGen ([EXP-39](experiments/EXP-39.md)) and Polyp-PVT's lambda ([EXP-40](experiments/EXP-40.md): 8 stays, chosen on validation images). Proposed, not decided: FCT without Eq. 4 on Polyp-PVT, and PraNet-V2 with epochs picked on the validation images ([second mock review](paper_kit/reviews/2027-01-01_mock2/response_tracker.md)).
+- [DEC-45](decisions/DEC-45.md): the main comparison again with epochs picked on the validation images, and FCT without Eq. 4; 30 runs, about 54 h on two GPUs, to be started.
+- Done 1 Jan: PolypGen ([EXP-39](experiments/EXP-39.md)) and Polyp-PVT's lambda ([EXP-40](experiments/EXP-40.md): 8 stays, chosen on validation images).
 
 ## Open decisions (yours and the supervisor's)
 

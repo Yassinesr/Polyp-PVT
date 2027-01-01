@@ -133,6 +133,7 @@ not the official eval_dice numbers in the reports.
 | [evidence/runs/grad_cos_pranetv2.txt](../../evidence/runs/grad_cos_pranetv2.txt) | 14524 | 2c86ee2cdf4c |
 | [evidence/runs/index_test_checks.txt](../../evidence/runs/index_test_checks.txt) | 1263 | 15c8befd34cb |
 | [evidence/runs/index_test_polypgen.txt](../../evidence/runs/index_test_polypgen.txt) | 3380 | d6096d2b58a6 |
+| [evidence/runs/lambda_pvt.txt](../../evidence/runs/lambda_pvt.txt) | 1064 | 5fe7416b7036 |
 | [evidence/runs/lambda_summary.txt](../../evidence/runs/lambda_summary.txt) | 12708 | 685fc7d6a924 |
 | [evidence/runs/last_epoch_dice.txt](../../evidence/runs/last_epoch_dice.txt) | 1331 | ce7d2018a5f8 |
 | [evidence/runs/mix_analysis.txt](../../evidence/runs/mix_analysis.txt) | 3599 | b166e477432d |
