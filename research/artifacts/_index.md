@@ -117,7 +117,11 @@ not the official eval_dice numbers in the reports.
 | [evidence/runs/final_five_S3FUP_L80_vs_PVT_VANILLA.txt](../../evidence/runs/final_five_S3FUP_L80_vs_PVT_VANILLA.txt) | 2082 | 6a1d2656f654 |
 | [evidence/runs/final_five_S3FUP_L80_vs_S3.txt](../../evidence/runs/final_five_S3FUP_L80_vs_S3.txt) | 2069 | 3615537292e2 |
 | [evidence/runs/final_indomain_pick.txt](../../evidence/runs/final_indomain_pick.txt) | 22170 | dff7845b4f13 |
+| [evidence/runs/final_polypgen_PRANETV2_S3FUP_L320_vs_PRANETV2_FLIP1.txt](../../evidence/runs/final_polypgen_PRANETV2_S3FUP_L320_vs_PRANETV2_FLIP1.txt) | 2319 | e93aa7461aa2 |
+| [evidence/runs/final_polypgen_PRANETV2_S3FUP_L320_vs_PRANETV2_FLIP3.txt](../../evidence/runs/final_polypgen_PRANETV2_S3FUP_L320_vs_PRANETV2_FLIP3.txt) | 2319 | c6b41593aa23 |
 | [evidence/runs/final_polypgen_PRANETV2_S3FUP_L320_vs_PRANETV2_VANILLA.txt](../../evidence/runs/final_polypgen_PRANETV2_S3FUP_L320_vs_PRANETV2_VANILLA.txt) | 2349 | f5c83e37aa9c |
+| [evidence/runs/final_polypgen_S3FUP_L80_vs_PVT_FLIP1.txt](../../evidence/runs/final_polypgen_S3FUP_L80_vs_PVT_FLIP1.txt) | 2289 | 73ef542ad3a6 |
+| [evidence/runs/final_polypgen_S3FUP_L80_vs_PVT_FLIP3X.txt](../../evidence/runs/final_polypgen_S3FUP_L80_vs_PVT_FLIP3X.txt) | 2291 | d4fa665fe32a |
 | [evidence/runs/flip3x_summary.txt](../../evidence/runs/flip3x_summary.txt) | 4185 | 5521d333c63d |
 | [evidence/runs/flips_analysis.txt](../../evidence/runs/flips_analysis.txt) | 2513 | e8d03f60036f |
 | [evidence/runs/flips_followup.txt](../../evidence/runs/flips_followup.txt) | 1089 | 164b560efac0 |
@@ -175,11 +179,13 @@ not the official eval_dice numbers in the reports.
 | [evidence/tables/feature_origin.tsv](../../evidence/tables/feature_origin.tsv) | 13120 | 35f7a37c87f5 |
 | [evidence/tables/flip_gap.tsv](../../evidence/tables/flip_gap.tsv) | 18080 | fe8d35b275f4 |
 | [evidence/tables/indomain_pick.txt](../../evidence/tables/indomain_pick.txt) | 8862 | 1babd1a47c26 |
+| [evidence/tables/lambda_pvt_val.tsv](../../evidence/tables/lambda_pvt_val.tsv) | 891444 | a56a11079445 |
 | [evidence/tables/mix.tsv](../../evidence/tables/mix.tsv) | 6149814 | 4d9b158396a4 |
 | [evidence/tables/orient_gap.tsv](../../evidence/tables/orient_gap.tsv) | 4055 | 4374099b27e6 |
 | [evidence/tables/orient_gap_fct.tsv](../../evidence/tables/orient_gap_fct.tsv) | 5363 | fc8ffc599eef |
 | [evidence/tables/orient_gap_final.tsv](../../evidence/tables/orient_gap_final.tsv) | 3335 | fec0ae65eed7 |
 | [evidence/tables/part.tsv](../../evidence/tables/part.tsv) | 4673186 | db92500ffcdf |
+| [evidence/tables/polypgen_index.tsv](../../evidence/tables/polypgen_index.tsv) | 7787310 | 3ee455989880 |
 | [evidence/measurements/final_diagnostics_cpu.json](../../evidence/measurements/final_diagnostics_cpu.json) | 2674592 | 58d60d3fe1dc |
 | [evidence/measurements/measurement_A_full.json](../../evidence/measurements/measurement_A_full.json) | 91386 | 8589faace80f |
 | [evidence/measurements/measurement_A_results.json](../../evidence/measurements/measurement_A_results.json) | 7941 | da5ed5772c82 |

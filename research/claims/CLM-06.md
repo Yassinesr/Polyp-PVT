@@ -28,6 +28,6 @@ The three tests above used the earlier FCT and plain flips at normal cost.
 | last epoch | +0.98 [-0.29, +2.26], 5/6 | +6.08 [+0.69, +11.47], 6/6 |
 | mean of the last 10 | +1.16 [+0.01, +2.31], 5/6 | +2.85 [+1.99, +3.70], 6/6 |
 
-On the three unseen sets with the epoch picked on Kvasir and ClinicDB: Polyp-PVT +1.54 [+0.32, +2.77], 5/6; PraNet-V2 +1.39 [-3.19, +5.98]. PolypGen: PraNet-V2 0.00 [-1.01, +1.01]; Polyp-PVT pending ([DEC-42](../decisions/DEC-42.md)). PraNet-V2's other trainings decline late, so its last two rows measure stability of training as much as accuracy.
+On the three unseen sets with the epoch picked on Kvasir and ClinicDB: Polyp-PVT +1.54 [+0.32, +2.77], 5/6; PraNet-V2 +1.39 [-3.19, +5.98]. PolypGen: PraNet-V2 0.00 [-1.01, +1.01]; Polyp-PVT -0.10 [-0.60, +0.40] ([POLYPGEN_FLIPS_1288](../reports/POLYPGEN_FLIPS_1288.md)). PraNet-V2's other trainings decline late, so its last two rows measure stability of training as much as accuracy.
 
 **Safe version (what the paper can say):** On Polyp-PVT, FCT is ahead of equal-cost flips by 0.50 Dice points on the five sets; on PraNet-V2 no gain is shown. The claim that carries the paper is the orientation index ([CLM-14](CLM-14.md)), not Dice.

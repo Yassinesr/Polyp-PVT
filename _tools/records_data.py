@@ -275,4 +275,11 @@ E = [
       report='research/reports/FINAL_SCORES_1288.md', raw=['evidence/runs/final_bias.txt', 'evidence/tables/cause_final.tsv', 'evidence/tables/cause_pairs_final.tsv', 'evidence/tables/orient_gap_final.tsv'],
       verdict='"PraNet-V2\'s FCT at lambda 32 beats vanilla on PolypGen (+2.26 [0.86, 3.65], 5/6) and on the five sets (+2.17 [0.90, 3.44], 6/6). Against flips at equal cost, FCT\'s five-set Dice is higher on Polyp-PVT (+0.50 [0.02, 0.99], 5/6) and not shown on PraNet-V2 (+0.22 [-0.53, 0.97])."',
       related=['EXP-37', 'EXP-35']),
+ dict(id='EXP-39', title='Flips against FCT at unseen hospitals: orientation index and Dice', date='2027-01-01', status='complete',
+      hypothesis='At equal training cost, FCT leaves a lower orientation index than flips on PolypGen.', preregistered='rule fixed 31 Dec (DEC-42, cdfa2015c, before any row)',
+      host='Polyp-PVT, PraNet-V2 (inference only)', arms=['PVT_VANILLA', 'PVT_FLIP1', 'PVT_FLIP3X', 'S3', 'S3FUP_L80', 'PRANETV2_VANILLA', 'PRANETV2_FLIP1', 'PRANETV2_FLIP3', 'PRANETV2_S3', 'PRANETV2_S3FUP_L320'], seeds='1-6',
+      metric='orientation index (Eq. 1), pooled over 1,411 images, paired by seed', selection=ORACLE + '; PolypGen used for no choice', compute='n/a (inference)', impl='cdfa2015c', result='f84743df6', launcher='run_polypgen_flips.sh',
+      report='research/reports/POLYPGEN_FLIPS_1288.md', raw=['evidence/tables/polypgen_index.tsv', 'evidence/runs/polypgen_flips.txt'],
+      verdict='"At unseen hospitals, FCT\'s masks are steadier than those of flips at equal training cost on Polyp-PVT: 1.36 index points [0.75, 1.98], 6/6, and 1.41 [0.77, 2.04] with empty masks counted as unstable. On PraNet-V2 the lead is 2.06 [1.31, 2.81], 6/6, but 1.82 [-0.68, 4.31] with that check, so by the rule no claim is made. Dice is level on both networks."',
+      related=['EXP-38', 'EXP-37', 'EXP-17']),
 ]

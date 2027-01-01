@@ -43,6 +43,7 @@
 - [Phase 1 Scientific Verification](PHASE1_VERIFICATION.md) (Complete)
 - [Phase 4-5 Evidence Synthesis and Competing Mechanistic Hypotheses](PHASE4_SYNTHESIS.md) (Complete)
 - [PolypGen, single frames (C1-C6, 1,411 images): FCT and its parts on Polyp-PVT](POLYPGEN_1288.md)
+- [Flips against FCT at unseen hospitals: same Dice, steadier masks on Polyp-PVT](POLYPGEN_FLIPS_1288.md)
 - [PolypGen per image: FCT (S3LMUP) against vanilla, Polyp-PVT, seeds 1-6](POLYPGEN_PER_IMAGE.md)
 - [PolypGen for the unweighted FCT (DEC-31)](POLYPGEN_UNWEIGHTED_1288.md)
 - [PraNet-V2 with the unweighted consistency (DEC-31)](PRANETV2_UNWEIGHTED_1288.md)

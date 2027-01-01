@@ -1,10 +1,10 @@
 ---
 type: state
 description: Where the FCT research stands now - the one current status; update it whenever a result or decision lands.
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 
-# Research state (31 Dec 2026)
+# Research state (1 Jan 2027)
 
 **Question.** An ideal network gives the same mask whichever way an image is turned. Do flips in training get a polyp network there, or does it have to be told that its views must agree?
 
@@ -15,6 +15,7 @@ updated: 2026-12-31
 3. Showing the views side by side without comparing them is not enough: 7.8% ([CLM-15](claims/CLM-15.md)).
 4. PraNet-V2 supports this: 8.6% for FCT against 9.8% for equal-cost flips, with lambda 32 chosen on validation images.
 5. In Dice, FCT is ahead of training without flips on both networks, unseen hospitals included ([CLM-01](claims/CLM-01.md)). Ahead of equal-cost flips: on Polyp-PVT only, and not under every way of picking the epoch ([CLM-06](claims/CLM-06.md)).
+6. At unseen hospitals FCT and flips give the same Dice; on Polyp-PVT FCT's masks are steadier, by 1.36 index points [0.75, 1.98] ([EXP-39](experiments/EXP-39.md)).
 
 **What must not be claimed.** That FCT beats flips in Dice at unseen hospitals or on PraNet-V2 ([CLM-06](claims/CLM-06.md), [CLM-07](claims/CLM-07.md)); that the consistency adds upright Dice over the three views ([CLM-03](claims/CLM-03.md)); that FCT's lead always lies in the instability ([CLM-16](claims/CLM-16.md)); that it handles free rotation ([EXP-29](experiments/EXP-29.md)); that the consistency loss is new.
 
@@ -26,8 +27,7 @@ updated: 2026-12-31
 
 ## Pending
 
-- [DEC-42](decisions/DEC-42.md): flips against FCT on PolypGen, Dice and index, inference only. Reported in the paper whatever it gives.
-- [DEC-43](decisions/DEC-43.md): Polyp-PVT's lambda chosen again on the 162 validation images, among 0.5 to 32; 16 and 32 to be trained, seeds 1-3. The paper uses what the rule picks.
+- [DEC-43](decisions/DEC-43.md): Polyp-PVT's lambda chosen again on the 162 validation images, among 0.5 to 32. 0.5 to 8 measured, 32 trained, 16 to be trained, seeds 1-3. The paper uses what the rule picks.
 
 ## Open decisions (yours and the supervisor's)
 
@@ -39,7 +39,7 @@ updated: 2026-12-31
 
 - Checkpoint for the paper's tables: best five-set epoch ([DEC-15](decisions/DEC-15.md)), with the last epoch reported beside it.
 - Six seeds, paired; 95% t interval, exact permutation p ([DEC-07](decisions/DEC-07.md)).
-- PolypGen is scored only with your go-ahead ([DEC-24](decisions/DEC-24.md)); given for DEC-41 and DEC-42.
+- PolypGen is scored only with your go-ahead ([DEC-24](decisions/DEC-24.md)); given for DEC-41 and DEC-42, both done.
 - The older paper draft in the BACFR repository is frozen.
 
 ## Where the history is

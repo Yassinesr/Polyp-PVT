@@ -4,7 +4,7 @@ id: DEC-42
 tracker_id: D42
 date: 2026-12-31
 description: "Flips against FCT on PolypGen, Dice and orientation index, on both networks; to be reported in the paper whichever way it turns out. Replaces the decision to keep flips' PolypGen results out."
-status: "Decided (you); run pending"
+status: "Applied 1 Jan 2027: steadier masks than flips on Polyp-PVT; no claim on PraNet-V2; Dice level on both"
 ---
 
 # DEC-42 (tracker D42) Flips on PolypGen are measured and reported
@@ -17,5 +17,6 @@ status: "Decided (you); run pending"
 - **Check:** the same with an empty upright mask counted as 1 ([DEC-34](DEC-34.md)). If the two versions disagree on a network, the paper says so and makes no claim for it.
 - **Secondary, reported whatever they give:** official Dice of FCT against flips and equal-cost flips; index against vanilla, flips and three views; Dice in the worst orientation.
 - **Analysis:** `_tools/polypgen_flips.py`, committed with this record. Best epochs, which PolypGen never picked.
-- **Status:** Decided (you); run pending
+- **Status:** Applied 1 Jan 2027: steadier masks than flips on Polyp-PVT; no claim on PraNet-V2; Dice level on both
+- **Outcome:** [EXP-39](../experiments/EXP-39.md)
 - **Source:** run_polypgen_flips.sh

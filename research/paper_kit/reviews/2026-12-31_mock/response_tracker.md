@@ -7,7 +7,9 @@ description: "The mock review of 31 Dec 2026, item by item: what our results say
 
 AI-simulated review: the [letter](author_letter.md), the [decision package](synthesis.md) and a [cross-check against this repository](repo_crosscheck.md). It judged the draft at 77e83ac41. The files are kept as received.
 
-"Proposed" is a suggestion; the author decides. Only items 10 and 28 have been changed in `main.tex` so far.
+**Revised on 1 Jan 2027.** Done in `main.tex`: 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13 (left out of the abstract), 14, 15 (availability sentence), 16, 18, 19, 20, 21, 25, 27, 28, 29; and D5, D6, D7, E10, E11 of the cross-check. Kept as it was: 1 (title; the abstract names both networks), 22. Declined: 26. Left: **5 and 17**, which wait for [DEC-43](../../../decisions/DEC-43.md); **23, 24**, seed spread, no room yet; E7, no room yet.
+
+In the tables, "Proposed" is what was suggested on 31 Dec.
 
 ## Required changes
 
