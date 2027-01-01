@@ -17,7 +17,8 @@ status: "Decided (you); run pending"
 - **Epoch:** the last one, so that no test image enters the choice; the best epoch if any of the 21 runs did not keep its last. Both are reported.
 - **Then:** the paper uses the strength the rule picks, in every table, whatever that does to the results. If it is 8, no number changes, and the paper says how 8 was chosen, the first choice on the test sets included. If it is 16 or 32, seeds 4-6 are trained, and Dice, index, bias and PolypGen are measured again for it.
 - **Limits, stated now:** the choice comes after the test results of 0.5 to 8 are known. 32 is the strongest strength tried on either network; no stronger one is tried after this.
-- **Test sets:** 16 and 32 are also probed on the five test sets (`lambda_pvt_test_top.tsv`), for the figure; those rows play no part in the choice.
+- **Test sets:** 16 and 32 are also probed on the five test sets (`lambda_pvt_test_16.tsv`, `lambda_pvt_test_32.tsv`), for the figure; those rows play no part in the choice.
+- **Order, 1 Jan 2027:** 32 is measured before 16 is trained, at the author's request. 0.5 to 8 had been seen by then. The rule is unchanged and is applied once all seven are in.
 - **Analysis:** `_tools/lambda_pvt.py`, committed with this record.
 - **Status:** Decided (you); run pending
 - **Source:** run_consistency.sh (`unweighted16`, `unweighted32`), run_lambda_pvt.sh
