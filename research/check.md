@@ -4,7 +4,7 @@ Written by `python -I _tools/check_records.py`. Experiments 39, claims 18, decis
 
 
 - 01_design: inputs about 3652 tokens
-- 02_preregister: inputs about 2367 tokens
+- 02_preregister: inputs about 2426 tokens
 - 03_implement: inputs about 2059 tokens
 - 04_run: inputs about 971 tokens
 - 05_score: inputs about 730 tokens

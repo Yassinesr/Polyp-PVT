@@ -28,6 +28,7 @@ For [main.tex](main.tex) as of 1 Jan 2027. "FCT" is `S3FUP_L80` on Polyp-PVT and
 | PolypGen: index, 1.36, 2.06, 1.82; flips' Dice, -0.10, 0.00; Table 3, last row; 0.59 | [EXP-39](../experiments/EXP-39.md) | `evidence/tables/polypgen_index.tsv`, `evidence/runs/polypgen_flips.txt`, `final_polypgen_*.txt` |
 | Last epoch and in-domain pick: 0.98, 1.02, 1.54, 0.61 | [EXP-38](../experiments/EXP-38.md), post hoc notes | `evidence/runs/last_epoch_dice.txt`, `final_indomain_pick.txt` |
 | PolypGen 0.62 (Polyp-PVT) | [EXP-27](../experiments/EXP-27.md) | the report |
+| Test-time augmentation: -0.04 and 0.05 | [note](../notes/2027-01-01_test_time_augmentation.md) | `evidence/logs/logs_measure_C.txt` |
 | Worst-orientation Dice | [EXP-37](../experiments/EXP-37.md), post hoc note | `evidence/runs/worst_view.txt` |
 | Bias and instability left | [EXP-38](../experiments/EXP-38.md) | `evidence/runs/final_bias.txt` |
 | 40-53% and 13-24% by orientation: both networks, against no flips, seeds 1-3 | [EXP-29](../experiments/EXP-29.md), [EXP-38](../experiments/EXP-38.md) | `orient_gap.tsv`, `orient_gap_fct.tsv`, `orient_gap_final.tsv` |

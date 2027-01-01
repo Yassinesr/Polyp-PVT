@@ -16,7 +16,7 @@ The [letter](author_letter.md), the [decision package](synthesis.md) and the [nu
 | 5 | Flips with rotation missing from Table 2 | Row added; not run on PraNet-V2 | Done |
 | 7 | Lambda picked on the test sets | Picked on validation images; provisional until [DEC-43](../../../decisions/DEC-43.md) | Waits |
 | 8 | Eq. 4 uses the label, so agreement is not isolated | Said in the text. Needs **an arm without Eq. 4** | **Runs proposed** |
-| 9 | Test-time averaging | Author: not added. Scope stated (one pass), nnU-Net cited | Done |
+| 9 | Test-time averaging | Named as test-time augmentation; scope stated (one pass), nnU-Net cited; our December result added: no Dice gain on the validation images ([note](../../../notes/2027-01-01_test_time_augmentation.md)). Index and time not measured | Done |
 | 10 | Roll against mirrors | Mirrors named as the exact test and a first step toward any roll | Done |
 | 11 | "Same Dice", "no cost" | "No difference shown", "no loss shown" | Done |
 | 12 | Values per hospital | Range given (0.9 to 2.7); all six in [POLYPGEN_FLIPS_1288](../../../reports/POLYPGEN_FLIPS_1288.md) | In part, no room |
