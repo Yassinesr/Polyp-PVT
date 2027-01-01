@@ -27,6 +27,8 @@ Phases 0 and 2 of [Academic Research Skills](https://github.com/Imbad0202/academ
 - **Polyp-PVT carries the story; PraNet-V2 supports it.** Where PraNet-V2 does not support a claim, the paper says so.
 - **Limits of the claim:** equal training cost ([DEC-40](../decisions/DEC-40.md)); the orientation index, not the systematic bias alone, where flips are level with FCT. Flips on PolypGen are reported whatever they give ([DEC-42](../decisions/DEC-42.md)).
 
+**Kept on course, 1 Jan 2027 (author):** the discussion opens with agreement; prior consistency losses are named without disowning ours; what PraNet-V2 does not show is gathered in one paragraph at the end of Section 5 and one clause of the abstract.
+
 ## Outline
 
 | Section | Its one job | Shown by |
