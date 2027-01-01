@@ -46,7 +46,7 @@ Our contributions are:
 
 \section{Every Network Is Orientation-Sensitive}\label{sec:audit}
 % Source: flip_gap.py (threshold 0.5, both masks empty -> 0); ORIENTATION_AUDIT_1288.
-For an ideal network, the mask turns with the image. The \emph{orientation index} (OI) measures how far a network is from this. Let $m(x)$ be the binary mask predicted for image $x$, and let $H$ and $V$ mirror the image left-right and upside-down. It is the mean disagreement between the mask of the original (upright) image and each mirrored prediction, turned back:
+For an ideal network, the mask turns with the image. The \emph{orientation index} (OI) measures how far a network is from this. Let $m(x)$ be the binary mask predicted for image $x$, and let $H$ and $V$ mirror the image left-right and upside-down. The index is the mean disagreement between the mask of the original (upright) image and each mirrored prediction, turned back:
 \begin{equation}\label{eq:oi}
 \mathrm{OI}(x)=\tfrac12\sum_{T\in\{H,V\}}\Big(1-\mathrm{Dice}\big(m(x),\,T^{-1}m(Tx)\big)\Big).
 \end{equation}
@@ -111,7 +111,7 @@ where $e^{T}_i=|p^{T}_i-y_i|$ and $p^{*}_i$ is the flipped prediction with the s
 \mathcal{L}=\mathcal{L}_{sup}+\tfrac{\lambda}{2}\big(\mathcal{L}_{cons}^{H}+\mathcal{L}_{cons}^{V}+\mathcal{L}_{up}\big).
 \end{equation}
 % PROVISIONAL until DEC-43 is complete (16 and 32 on Polyp-PVT). Source: evidence/runs/lambda_pvt_partial.txt; CONSISTENCY_FOLLOWUPS_1288 (sweep on Polyp-PVT); CEILING_1288 (lambda on PraNet-V2, 162 validation images); Train_noaug.py (warm-up).
-The weight $\lambda$ sets how strongly the views must agree. We chose it by the lowest index on 162 held-out validation images, among values whose Dice there is within 0.5 points of the best: 8 for Polyp-PVT, from $\{0.5,1,2,4,8\}$, and 32 for PraNet-V2, from $\{8,16,32\}$. For Polyp-PVT this confirms a first choice made by Dice on the five test sets. It rises linearly from 0 over the first 300 iterations. FCT shows each image three times per epoch. The equal-cost flips of Section~\ref{sec:exp} are therefore trained for three times as many epochs, so that both see every image 297 times (Polyp-PVT) or 87 times (PraNet-V2).
+The weight $\lambda$ sets how strongly the views must agree. We chose it by the lowest index on 162 held-out validation images, among values whose Dice there is within 0.5 points of the best: 8 for Polyp-PVT, from $\{0.5,1,2,4,8\}$, and 32 for PraNet-V2, from $\{8,16,32\}$. For Polyp-PVT this confirms a first choice made by Dice on the five test sets. $\lambda$ rises linearly from 0 over the first 300 iterations. FCT shows each image three times per epoch. The equal-cost flips of Section~\ref{sec:exp} are therefore trained for three times as many epochs, so that both see every image 297 times (Polyp-PVT) or 87 times (PraNet-V2).
 
 % Source: torpmannhagen2022sct (full text), wu2026mepva (abstract, introduction), zhu2023goodstudent (full text).
 Such losses exist, for augmented copies~\cite{torpmannhagen2022sct} or simulated camera motion~\cite{wu2026mepva}, and two networks have taught each other where one is more accurate~\cite{zhu2023goodstudent}. What has not been shown is that agreement must be asked for: that the same orientations, seen as often but never compared, do not bring it.
