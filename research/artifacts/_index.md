@@ -139,6 +139,7 @@ not the official eval_dice numbers in the reports.
 | [evidence/runs/polyp_shading.txt](../../evidence/runs/polyp_shading.txt) | 2791 | 33dd9a35f386 |
 | [evidence/runs/polypgen_flips.txt](../../evidence/runs/polypgen_flips.txt) | 1815 | 0da81e49b2c7 |
 | [evidence/runs/polypgen_pranetv2_summary.txt](../../evidence/runs/polypgen_pranetv2_summary.txt) | 2363 | c6e5923c370e |
+| [evidence/runs/polypgen_robust.txt](../../evidence/runs/polypgen_robust.txt) | 1324 | 368ae3f9e57f |
 | [evidence/runs/pranetv2_flipcontrol_summary.txt](../../evidence/runs/pranetv2_flipcontrol_summary.txt) | 15349 | 67067c1021ed |
 | [evidence/runs/pranetv2_orient_summary.txt](../../evidence/runs/pranetv2_orient_summary.txt) | 15386 | 2e062e5ba6ec |
 | [evidence/runs/pranetv2_views_polypgen_summary.txt](../../evidence/runs/pranetv2_views_polypgen_summary.txt) | 19803 | f3915fa16049 |
